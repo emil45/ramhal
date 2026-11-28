@@ -818,6 +818,9 @@
   .checkout-fields {
     padding: 1.25rem;
   }
+  .schedule-plate {
+    padding: 1.25rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-book,
