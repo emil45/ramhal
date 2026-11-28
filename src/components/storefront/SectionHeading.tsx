@@ -18,6 +18,7 @@ export function SectionHeading({
       <div className="min-w-0">
         {eyebrow ? <p className="eyebrow mb-3">{eyebrow}</p> : null}
         <Tag className={Tag === 'h1' ? 'type-display' : 'type-title'}>{children}</Tag>
+        <span className="section-rule" aria-hidden />
         {description ? <p className="mt-3 max-w-2xl text-base text-muted-foreground">{description}</p> : null}
       </div>
       {action}

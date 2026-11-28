@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { CoverImage } from '@/components/storefront/CoverImage'
+import { HebrewToday } from '@/components/storefront/HebrewToday'
 import { LessonCard } from '@/components/storefront/LessonCard'
 import { NewsCard } from '@/components/storefront/NewsCard'
 import { ProductCard } from '@/components/storefront/ProductCard'
@@ -59,11 +60,65 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const studyHallImage = typeof place?.heroImage === 'object' ? place.heroImage : null
   const portrait = typeof rabbi?.heroImage === 'object' ? rabbi.heroImage : null
 
+  const renderBookStage = (priority: boolean) =>
+    heroBooks.length > 0 ? (
+      <figure className="hero-library">
+        <div className="hero-book-stage">
+          {heroBooks.map(({ book, image }, index) => (
+            <Link
+              key={book.id}
+              href={bookPath(locale, book.urlSlug)}
+              className={`hero-book hero-book-${index + 1}`}
+              aria-label={book.displayTitle}
+            >
+              {image ? (
+                <PageImage
+                  media={image}
+                  alt={book.displayTitle}
+                  fill
+                  sizes="(min-width: 1024px) 300px, 40vw"
+                  className="object-contain"
+                  priority={priority}
+                />
+              ) : (
+                <CoverImage
+                  book={{ bookLanguage: book.bookLanguage, categorySlug: book.category?.slug }}
+                  cover={typeof book.cover === 'object' ? book.cover : null}
+                  title={book.displayTitle}
+                  sizes="300px"
+                  priority={priority}
+                />
+              )}
+            </Link>
+          ))}
+        </div>
+        <figcaption className="hero-library-caption">{dict.home.shelfCaption}</figcaption>
+      </figure>
+    ) : null
+  const hallPhoto = studyHallImage ? (
+    <figure className="hero-photo">
+      <div className="plate">
+        <div className="hero-photo-image">
+          <PageImage
+            media={studyHallImage}
+            alt={dict.nav.beitRamhal}
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+            priority
+          />
+        </div>
+      </div>
+      <figcaption className="photo-caption">{dict.home.placeEyebrow}</figcaption>
+    </figure>
+  ) : null
+
   return (
     <div>
       <section className="home-hero">
         <div className="page-container home-hero-grid">
           <div className="home-hero-copy">
+            <HebrewToday locale={locale} className="hero-date" />
             <p className="eyebrow">
               {dict.home.heroEyebrow} <span aria-hidden> / </span> {dict.home.since}
             </p>
@@ -84,40 +139,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
               </Link>
             </div>
           </div>
-          {heroBooks.length > 0 ? (
-            <figure className="hero-library">
-              <div className="hero-book-stage">
-                {heroBooks.map(({ book, image }, index) => (
-                  <Link
-                    key={book.id}
-                    href={bookPath(locale, book.urlSlug)}
-                    className={`hero-book hero-book-${index + 1}`}
-                    aria-label={book.displayTitle}
-                  >
-                    {image ? (
-                      <PageImage
-                        media={image}
-                        alt={book.displayTitle}
-                        fill
-                        sizes="(min-width: 1024px) 300px, 40vw"
-                        className="object-contain"
-                        priority
-                      />
-                    ) : (
-                      <CoverImage
-                        book={{ bookLanguage: book.bookLanguage, categorySlug: book.category?.slug }}
-                        cover={typeof book.cover === 'object' ? book.cover : null}
-                        title={book.displayTitle}
-                        sizes="300px"
-                        priority
-                      />
-                    )}
-                  </Link>
-                ))}
-              </div>
-              <figcaption className="hero-library-caption">{dict.home.shelfCaption}</figcaption>
-            </figure>
-          ) : null}
+          {hallPhoto ?? renderBookStage(true)}
         </div>
       </section>
 
@@ -165,18 +187,13 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                 </SectionHeading>
               </div>
               {portrait ? (
-                <Link
-                  href={localePath(locale, '/rabbi-chriqui')}
-                  className="teaching-portrait"
-                  aria-label={dict.home.meetRabbi}
-                >
-                  <PageImage
-                    media={portrait}
-                    alt={dict.nav.chriqui}
-                    fill
-                    sizes="100px"
-                    className="object-cover"
-                  />
+                <Link href={localePath(locale, '/rabbi-chriqui')} className="teaching-portrait">
+                  <span className="plate">
+                    <span className="teaching-portrait-image">
+                      <PageImage media={portrait} alt="" fill sizes="200px" className="object-cover" />
+                    </span>
+                  </span>
+                  <span className="teaching-portrait-name">{dict.home.rabbiName}</span>
                 </Link>
               ) : null}
             </div>
@@ -189,19 +206,53 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         </section>
       ) : null}
 
+      {(schedule.shiurim?.length ?? 0) > 0 || (schedule.prayers?.length ?? 0) > 0 ? (
+        <section id="schedule" className="schedule-section">
+          <div className="page-container grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+            <div>
+              <p className="eyebrow">{dict.nav.beitRamhal}</p>
+              <h2 className="type-title mt-3">{dict.home.visitTitle}</h2>
+              <p className="mt-3 text-muted-foreground">{dict.home.visitIntroduction}</p>
+            </div>
+            <div className="schedule-plate grid gap-8 sm:grid-cols-2">
+              {[
+                {
+                  title: dict.home.shiurimTitle,
+                  items: (schedule.shiurim ?? []).map((item) => ({
+                    title: `${item.title} · ${item.days}`,
+                    time: item.time,
+                  })),
+                },
+                {
+                  title: dict.home.prayersTitle,
+                  items: (schedule.prayers ?? []).map((item) => ({ title: item.name, time: item.time })),
+                },
+              ]
+                .filter((group) => group.items.length > 0)
+                .map((group) => (
+                  <div key={group.title}>
+                    <h3 className="type-subheading mb-2 text-teal-deep">{group.title}</h3>
+                    <ul>
+                      {group.items.map((item, index) => (
+                        <li
+                          key={index}
+                          className="schedule-row"
+                        >
+                          <span>{item.title}</span>
+                          <span className="schedule-time">{item.time}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="page-container section-space">
         <div className="place-feature">
-          {studyHallImage ? (
-            <div className="place-feature-image">
-              <PageImage
-                media={studyHallImage}
-                alt={dict.nav.beitRamhal}
-                fill
-                sizes="(min-width: 1024px) 60vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          ) : null}
+          {hallPhoto ? renderBookStage(false) : null}
           <div className="place-feature-copy">
             <p className="eyebrow">{dict.home.placeEyebrow}</p>
             <h2 className="type-title mt-4">{dict.home.placeTitle}</h2>
@@ -221,61 +272,23 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       </section>
 
       {news.length > 0 ? (
-        <section id="news" className="page-container section-space border-t border-border">
+        <section id="news" className="page-container section-space border-t border-rule">
           <SectionHeading eyebrow={dict.home.updatesEyebrow}>{dict.home.updatesTitle}</SectionHeading>
           <ul className="grid gap-6 md:grid-cols-3">
             {news.map((item) => (
               <li key={`${item.kind}-${item.id}`}>
-                <NewsCard item={item} intlTag={intlTag} imageLabel={dict.home.viewAnnouncement} />
+                <NewsCard
+                  item={item}
+                  locale={locale}
+                  intlTag={intlTag}
+                  imageLabel={dict.home.viewAnnouncement}
+                />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {(schedule.shiurim?.length ?? 0) > 0 || (schedule.prayers?.length ?? 0) > 0 ? (
-        <section id="schedule" className="schedule-section">
-          <div className="page-container grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-            <div>
-              <p className="eyebrow">{dict.nav.beitRamhal}</p>
-              <h2 className="type-title mt-3">{dict.home.visitTitle}</h2>
-              <p className="mt-3 text-muted-foreground">{dict.home.visitIntroduction}</p>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2">
-              {[
-                {
-                  title: dict.home.shiurimTitle,
-                  items: (schedule.shiurim ?? []).map((item) => ({
-                    title: `${item.title} · ${item.days}`,
-                    time: item.time,
-                  })),
-                },
-                {
-                  title: dict.home.prayersTitle,
-                  items: (schedule.prayers ?? []).map((item) => ({ title: item.name, time: item.time })),
-                },
-              ]
-                .filter((group) => group.items.length > 0)
-                .map((group) => (
-                  <div key={group.title}>
-                    <h3 className="mb-3 font-medium text-teal-deep">{group.title}</h3>
-                    <ul>
-                      {group.items.map((item, index) => (
-                        <li
-                          key={index}
-                          className="flex items-baseline justify-between gap-3 border-b border-border py-2.5 text-sm"
-                        >
-                          <span>{item.title}</span>
-                          <span className="shrink-0 text-muted-foreground">{item.time}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
     </div>
   )
 }

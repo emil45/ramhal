@@ -137,7 +137,7 @@ Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif ti
   Keep the strongest colours in the original photography and reserve `destructive` red for errors.
 - Forbidden: dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
   that reads as a SaaS landing page.
-- Type: David Libre (titles), Assistant (UI and text). Use `type-display|title|heading|subheading|
+- Type: Frank Ruhl Libre (titles), Heebo (UI and text), chosen for clarity at reading sizes. Use `type-display|title|heading|subheading|
   prose`, never ad-hoc `text-2xl font-serif`. Headings are weight 500, never bold; no letter-spacing
   on Hebrew. On shadcn `CardTitle`/`EmptyTitle`/`FieldLegend` write the utility with a trailing `!`.
 - Layout: `page-container`, `py-12` between sections, 4px scale, radius `0.25rem`. `SectionHeading`
