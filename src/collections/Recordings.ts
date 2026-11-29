@@ -1,5 +1,6 @@
 import { refuseReadOnlyMediaDelete, refuseReadOnlyMediaUpload } from './hooks/refuseReadOnlyMediaWrites.ts'
 import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
+import { setRecordingDownloadName } from './hooks/setRecordingDownloadName.ts'
 
 import type { CollectionConfig } from 'payload'
 
@@ -28,7 +29,7 @@ export const Recordings: CollectionConfig = {
     read: () => true,
   },
   hooks: {
-    afterChange: [revalidateStorefront],
+    afterChange: [setRecordingDownloadName, revalidateStorefront],
     afterDelete: [revalidateStorefront],
     beforeChange: [refuseReadOnlyMediaUpload],
     beforeDelete: [refuseReadOnlyMediaDelete],

@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { Headphones, Play } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -21,7 +21,7 @@ import { getPageBySlug } from '@/lib/content/pagesData'
 import { getSchedule } from '@/lib/content/scheduleData'
 import { getCourses } from '@/lib/courses/coursesData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
-import { bookPath, cataloguePath, coursesPath, localePath } from '@/lib/locale/routes'
+import { bookPath, cataloguePath, coursesPath, localePath, recordingsPath } from '@/lib/locale/routes'
 
 const HOME_BOOK_COUNT = 8
 const HERO_BOOK_COUNT = 3
@@ -178,9 +178,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   eyebrow={dict.home.teachingEyebrow}
                   description={dict.home.teachingIntroduction}
                   action={
-                    <Link href={coursesPath(locale)} className="text-link">
-                      {dict.home.allLessons}
-                    </Link>
+                    <div className="flex flex-col items-start gap-1">
+                      <Link href={coursesPath(locale)} className="text-link">
+                        {dict.home.allLessons}
+                      </Link>
+                      <Link href={recordingsPath(locale)} className="text-link">
+                        <Headphones className="size-4" aria-hidden />
+                        {dict.nav.recordings}
+                      </Link>
+                    </div>
                   }
                 >
                   {dict.home.teachingTitle}

@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import { SocialIcon } from '@/components/storefront/SocialIcon'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
-import { cataloguePath, coursesPath, donatePath, localePath, questionsPath } from '@/lib/locale/routes'
+import { cataloguePath, coursesPath, donatePath, localePath, questionsPath, recordingsPath } from '@/lib/locale/routes'
 
 import type { Dictionary } from '@/app/(frontend)/dictionary'
 import type { Locale } from '@/lib/locale/locale'
@@ -14,6 +14,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
   const links = [
     { href: cataloguePath(locale), label: dict.nav.catalogue },
     { href: coursesPath(locale), label: dict.nav.courses },
+    { href: recordingsPath(locale), label: dict.nav.recordings },
     { href: questionsPath(locale), label: dict.nav.questions },
     { href: localePath(locale, '/beit-ramhal'), label: dict.nav.beitRamhal },
     { href: localePath(locale, '/ramhal'), label: dict.nav.ramhal },

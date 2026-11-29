@@ -9,14 +9,14 @@ import { getRecordedSeries } from '@/lib/courses/recordingsData'
 import { isLocale } from '@/lib/locale/locale'
 import { recordedSeriesPath } from '@/lib/locale/routes'
 
-export async function generateMetadata({ params }: PageProps<'/[locale]/courses/recordings'>): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<'/[locale]/recordings'>): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const dict = getDictionary(locale)
   return { title: dict.recordings.title, description: dict.recordings.lead }
 }
 
-export default async function RecordingsPage({ params }: PageProps<'/[locale]/courses/recordings'>) {
+export default async function RecordingsPage({ params }: PageProps<'/[locale]/recordings'>) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const dict = getDictionary(locale)

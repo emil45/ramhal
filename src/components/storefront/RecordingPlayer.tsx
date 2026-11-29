@@ -7,6 +7,7 @@ import { getDictionary } from '@/app/(frontend)/dictionary'
 import { Button } from '@/components/ui/button'
 import { DirectionProvider } from '@/components/ui/direction'
 import { Slider } from '@/components/ui/slider'
+import { downloadFileName } from '@/lib/courses/downloadName'
 import { nextPlaybackRate, rememberedPositionKey, resumePosition, SKIP_SECONDS, skipTo } from '@/lib/courses/playback'
 import { formatClock } from '@/lib/courses/recordings'
 
@@ -179,7 +180,7 @@ export function RecordingPlayer({
         {lessons.map((lesson, index) => {
           const isCurrent = index === currentIndex
           return (
-            <li key={lesson.id}>
+            <li key={lesson.id} className="recording-list-item">
               <Button
                 variant="ghost"
                 className="recording-row"
@@ -199,6 +200,15 @@ export function RecordingPlayer({
                   <span className="recording-row-duration">{formatClock(lesson.durationSeconds)}</span>
                 ) : null}
               </Button>
+              <a
+                href={lesson.url}
+                download={downloadFileName(lesson.title)}
+                className="recording-row-download"
+                aria-label={`${labels.download}: ${lesson.title}`}
+                title={labels.download}
+              >
+                <Download className="size-5" aria-hidden />
+              </a>
             </li>
           )
         })}
@@ -223,7 +233,7 @@ export function RecordingPlayer({
               {current ? (
                 <a
                   href={current.url}
-                  download
+                  download={downloadFileName(current.title)}
                   className="grid size-10 place-items-center rounded-md text-teal hover:bg-muted"
                   aria-label={labels.download}
                   title={labels.download}

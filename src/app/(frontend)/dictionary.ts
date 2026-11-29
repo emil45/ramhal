@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/locale/locale'
 // dictionary is the right size. No i18n library earns its keep here.
 const DICTIONARIES = {
   he: {
-    nav: { home: 'מכון רמח״ל', catalogue: 'ספרים', courses: 'שיעורים בספרים', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
+    nav: { home: 'מכון רמח״ל', catalogue: 'ספרים', courses: 'שיעורים בספרים', recordings: 'שיעורי שמע', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
     catalogue: {
       title: 'חנות הספרים',
       intro: 'כתבי הרמח״ל ופירושיהם. משלוח בארץ ואיסוף מבית רמח״ל.',
@@ -71,19 +71,19 @@ const DICTIONARIES = {
       imageOf: (position: number, total: number) => `תמונה ${position} מתוך ${total}`,
     },
     recordings: {
-      title: 'שיעורים מוקלטים',
+      title: 'שיעורי שמע',
       eyebrow: 'להאזנה',
-      lead: 'שיעורי הרב מרדכי שריקי בכתבי הרמח״ל, במועדי השנה ובנושאים כלליים, בעברית ובצרפתית. מאזינים בבית, בדרך או בטלפון.',
+      lead: 'שיעורי הרב מרדכי שריקי בכתבי הרמח״ל, במועדי השנה ובנושאים כלליים, בעברית ובצרפתית. מאזינים כאן, או מורידים כל שיעור לטלפון או לנגן MP3.',
       teacher: 'הרב מרדכי שריקי',
       languageTitle: { he: 'שיעורים בעברית', fr: 'שיעורים בצרפתית' },
       topics: { books: 'עיון בספרים', festivals: 'חגים ומועדים', themes: 'נושאים כלליים', meditation: 'מדיטציה' },
       lessonCount: (count: number) => (count === 1 ? 'שיעור אחד' : `${count} שיעורים`),
       hours: (count: number) => (count === 1 ? 'שעה' : count === 2 ? 'שעתיים' : `${count} שעות`),
       minutes: (count: number) => `${count} דקות`,
-      allRecordings: 'לכל השיעורים המוקלטים',
+      allRecordings: 'לכל שיעורי השמע',
       bookInStore: 'הספר בחנות',
-      calloutTitle: 'שיעורים להאזנה',
-      calloutBody: 'ארכיון השיעורים המוקלטים של המכון, מסודר לפי ספרים ונושאים.',
+      calloutTitle: 'שיעורי שמע',
+      calloutBody: 'כל השיעורים המוקלטים, להאזנה ולהורדה, בלי וידאו ובלי יוטיוב. מסודרים לפי ספרים ונושאים.',
       bookListen: 'להאזנה לשיעורים על הספר',
       emptySeries: 'בסדרה זו עדיין אין שיעורים.',
       player: {
@@ -245,7 +245,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'בעמוד זה', viewSchedule: 'ללוח השיעורים והתפילות' },
   },
   en: {
-    nav: { home: 'Machon Ramhal', catalogue: 'Books', courses: 'Lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
+    nav: { home: 'Machon Ramhal', catalogue: 'Books', courses: 'Lessons', recordings: 'Audio lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
     catalogue: {
       title: 'Bookshop',
       intro: 'The Ramhal’s writings and commentaries.',
@@ -313,19 +313,19 @@ const DICTIONARIES = {
       imageOf: (position: number, total: number) => `Image ${position} of ${total}`,
     },
     recordings: {
-      title: 'Recorded lessons',
+      title: 'Audio lessons',
       eyebrow: 'Listen',
-      lead: 'Rabbi Mordechai Chriqui’s lessons on the works of the Ramhal, the festivals and general themes, in Hebrew and French. Listen at home, on the way, or on your phone.',
+      lead: 'Rabbi Mordechai Chriqui’s lessons on the works of the Ramhal, the festivals and general themes, in Hebrew and French. Listen here, or download any lesson to your phone or MP3 player.',
       teacher: 'Rabbi Mordechai Chriqui',
       languageTitle: { he: 'Lessons in Hebrew', fr: 'Lessons in French' },
       topics: { books: 'Studying the books', festivals: 'Festivals', themes: 'General themes', meditation: 'Meditation' },
       lessonCount: (count: number) => (count === 1 ? 'One lesson' : `${count} lessons`),
       hours: (count: number) => (count === 1 ? 'About an hour' : `About ${count} hours`),
       minutes: (count: number) => `${count} minutes`,
-      allRecordings: 'All recorded lessons',
+      allRecordings: 'All audio lessons',
       bookInStore: 'Book in the store',
-      calloutTitle: 'Lessons to listen to',
-      calloutBody: 'The institute’s archive of recorded lessons, arranged by book and theme.',
+      calloutTitle: 'Audio lessons',
+      calloutBody: 'Every recorded lesson, to listen to or download, with no video and no YouTube. Arranged by book and theme.',
       bookListen: 'Listen to lessons on this book',
       emptySeries: 'This series has no lessons yet.',
       player: {
@@ -487,7 +487,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'On this page', viewSchedule: 'View classes and prayer times' },
   },
   fr: {
-    nav: { home: 'Institut Ramhal', catalogue: 'Livres', courses: 'Cours', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
+    nav: { home: 'Institut Ramhal', catalogue: 'Livres', courses: 'Cours', recordings: 'Cours audio', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
     catalogue: {
       title: 'Librairie',
       intro: 'Les écrits du Ramhal et leurs commentaires.',
@@ -555,19 +555,19 @@ const DICTIONARIES = {
       imageOf: (position: number, total: number) => `Image ${position} sur ${total}`,
     },
     recordings: {
-      title: 'Cours enregistrés',
+      title: 'Cours audio',
       eyebrow: 'À écouter',
-      lead: 'Les cours du Rav Mordekhaï Chriqui sur l’œuvre du Ramhal, les fêtes et des thèmes généraux, en hébreu et en français. À écouter chez soi, en route ou sur son téléphone.',
+      lead: 'Les cours du Rav Mordekhaï Chriqui sur l’œuvre du Ramhal, les fêtes et des thèmes généraux, en hébreu et en français. À écouter ici, ou à télécharger sur son téléphone ou son lecteur MP3.',
       teacher: 'Rav Mordekhaï Chriqui',
       languageTitle: { he: 'Cours en hébreu', fr: 'Cours en français' },
       topics: { books: 'Étude des livres', festivals: 'Les fêtes', themes: 'Thèmes généraux', meditation: 'Méditation' },
       lessonCount: (count: number) => (count === 1 ? 'Un cours' : `${count} cours`),
       hours: (count: number) => (count === 1 ? 'Environ une heure' : `Environ ${count} heures`),
       minutes: (count: number) => `${count} minutes`,
-      allRecordings: 'Tous les cours enregistrés',
+      allRecordings: 'Tous les cours audio',
       bookInStore: 'Le livre en boutique',
-      calloutTitle: 'Cours à écouter',
-      calloutBody: 'Les archives des cours enregistrés de l’institut, classées par livre et par thème.',
+      calloutTitle: 'Cours audio',
+      calloutBody: 'Tous les cours enregistrés, à écouter ou à télécharger, sans vidéo ni YouTube. Classés par livre et par thème.',
       bookListen: 'Écouter les cours sur ce livre',
       emptySeries: 'Cette série ne contient pas encore de cours.',
       player: {

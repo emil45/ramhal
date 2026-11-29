@@ -12,15 +12,15 @@ export const RecordingSeries: CollectionConfig = {
   slug: 'recording-series',
   typescript: { interface: 'RecordingSeries' },
   labels: {
-    singular: 'סדרת שיעורים מוקלטים',
-    plural: 'שיעורים מוקלטים',
+    singular: 'סדרת שיעורי שמע',
+    plural: 'שיעורי שמע',
   },
   // Drag-and-drop in the list sets the order the series appear on the site.
   orderable: true,
   admin: {
     group: 'תוכן',
     description:
-      'שיעורי השמע שבעמוד ״שיעורים מוקלטים״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.',
+      'הסדרות שבעמוד ״שיעורי שמע״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'language', 'topic', 'relatedBooks'],
   },

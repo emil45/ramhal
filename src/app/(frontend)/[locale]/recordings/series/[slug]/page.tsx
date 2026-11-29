@@ -18,7 +18,7 @@ export async function generateStaticParams() {
   return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
-export async function generateMetadata({ params }: PageProps<'/[locale]/courses/recordings/[slug]'>): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<'/[locale]/recordings/series/[slug]'>): Promise<Metadata> {
   const { locale, slug } = await params
   if (!isLocale(locale)) return {}
   const found = await getRecordedSeriesBySlug(decodeURIComponent(slug))
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
   return { title: `${found.series.title} · ${dict.recordings.title}` }
 }
 
-export default async function RecordedSeriesPage({ params }: PageProps<'/[locale]/courses/recordings/[slug]'>) {
+export default async function RecordedSeriesPage({ params }: PageProps<'/[locale]/recordings/series/[slug]'>) {
   const rawParams = await params
   const locale = rawParams.locale
   // Next does not decode a non-ASCII dynamic segment; see the book page.

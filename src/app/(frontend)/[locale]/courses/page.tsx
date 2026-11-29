@@ -113,6 +113,22 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/cours
           ) : null}
         </div>
       </section>
+      {recordedSeriesSlugs.length > 0 ? (
+        <section className="border-b border-border bg-paper-quiet">
+          <div className="page-container flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between py-12">
+            <div className="flex items-start gap-4">
+              <Headphones className="mt-1 size-7 shrink-0 text-teal" aria-hidden />
+              <div>
+                <h2 className="type-title">{dict.recordings.calloutTitle}</h2>
+                <p className="mt-2 max-w-xl text-base text-muted-foreground">{dict.recordings.calloutBody}</p>
+              </div>
+            </div>
+            <Link href={recordingsPath(locale)} className={buttonVariants({ size: 'lg' })}>
+              {dict.recordings.allRecordings}
+            </Link>
+          </div>
+        </section>
+      ) : null}
       <section className="page-container section-space">
         <SectionHeading eyebrow={dict.nav.chriqui}>{content.seriesTitle}</SectionHeading>
         <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
@@ -159,22 +175,6 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/cours
           })}
         </div>
       </section>
-      {recordedSeriesSlugs.length > 0 ? (
-        <section className="border-t border-border bg-study-paper">
-          <div className="page-container section-space flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-start gap-4">
-              <Headphones className="mt-1 size-7 shrink-0 text-teal" aria-hidden />
-              <div>
-                <h2 className="type-title">{dict.recordings.calloutTitle}</h2>
-                <p className="mt-2 max-w-xl text-base text-muted-foreground">{dict.recordings.calloutBody}</p>
-              </div>
-            </div>
-            <Link href={recordingsPath(locale)} className={buttonVariants({ size: 'lg' })}>
-              {dict.recordings.allRecordings}
-            </Link>
-          </div>
-        </section>
-      ) : null}
     </article>
   )
 }

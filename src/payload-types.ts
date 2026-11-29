@@ -738,7 +738,7 @@ export interface Page {
   createdAt: string;
 }
 /**
- * שיעורי השמע שבעמוד ״שיעורים מוקלטים״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.
+ * הסדרות שבעמוד ״שיעורי שמע״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "recording-series".
