@@ -29,17 +29,22 @@ function item(id: string, image: Media | null): NewsItem {
 }
 
 describe('splitFeaturedNews', () => {
-  it('leads with the first item that has a poster and keeps the rest in order', () => {
-    const result = splitFeaturedNews([item('1', null), item('2', poster), item('3', poster), item('4', null)])
+  it('leads with the first poster and follows it with the other posters in order', () => {
+    const result = splitFeaturedNews([item('1', poster), item('2', poster), item('3', poster)])
 
-    expect(result.featured?.id).toBe('2')
-    expect(result.rest.map(({ id }) => id)).toEqual(['1', '3', '4'])
+    expect(result.featured?.id).toBe('1')
+    expect(result.rest.map(({ id }) => id)).toEqual(['2', '3'])
   })
 
-  it('features nothing when no item has a poster', () => {
-    const news = [item('1', null), item('2', null)]
+  it('leaves out every item without a poster', () => {
+    const result = splitFeaturedNews([item('1', null), item('2', poster), item('3', null), item('4', poster)])
 
-    expect(splitFeaturedNews(news)).toEqual({ featured: null, rest: news })
+    expect(result.featured?.id).toBe('2')
+    expect(result.rest.map(({ id }) => id)).toEqual(['4'])
+  })
+
+  it('shows nothing when no item has a poster', () => {
+    expect(splitFeaturedNews([item('1', null), item('2', null)])).toEqual({ featured: null, rest: [] })
   })
 
   it('returns nothing for an empty stream', () => {

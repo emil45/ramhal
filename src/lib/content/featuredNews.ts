@@ -5,14 +5,10 @@ export type FeaturedNews = {
   rest: NewsItem[]
 }
 
-/** The first item in the stream with a poster leads the homepage at full size;
- * every other item, in stream order, follows it as a card. An item without an
- * image cannot lead, because the lead is the poster itself. */
+/** Homepage news is told in posters: an item without an image is not shown.
+ * The first poster in the stream leads the page at full size, and the others
+ * follow it, in stream order, as cards. */
 export function splitFeaturedNews(news: NewsItem[]): FeaturedNews {
-  const featuredIndex = news.findIndex((item) => item.image !== null)
-  if (featuredIndex === -1) return { featured: null, rest: news }
-  return {
-    featured: news[featuredIndex],
-    rest: news.filter((_, index) => index !== featuredIndex),
-  }
+  const [featured = null, ...rest] = news.filter((item) => item.image !== null)
+  return { featured, rest }
 }

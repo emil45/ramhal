@@ -118,18 +118,16 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
 
   return (
     <div>
-      {news.length > 0 ? (
+      {featuredNews ? (
         <section id="news" className="home-news">
           <div className="page-container">
             <SectionHeading eyebrow={dict.home.updatesEyebrow}>{dict.home.updatesTitle}</SectionHeading>
-            {featuredNews ? (
-              <NewsPoster
-                item={featuredNews}
-                locale={locale}
-                intlTag={intlTag}
-                imageLabel={dict.home.viewAnnouncement}
-              />
-            ) : null}
+            <NewsPoster
+              item={featuredNews}
+              locale={locale}
+              intlTag={intlTag}
+              imageLabel={dict.home.viewAnnouncement}
+            />
             {moreNews.length > 0 ? (
               <NewsCarousel
                 items={moreNews}
