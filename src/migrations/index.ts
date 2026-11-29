@@ -24,6 +24,7 @@ import * as migration_20261103_190029_color_name_not_localized from './20261103_
 import * as migration_20261104_150427_shipping_amounts_per_currency from './20261104_150427_shipping_amounts_per_currency';
 import * as migration_20261118_151208_shop_publisher_sale_new from './20261118_151208_shop_publisher_sale_new';
 import * as migration_20261118_200100_featured_on_homepage from './20261118_200100_featured_on_homepage';
+import * as migration_20261129_005907_recorded_lessons from './20261129_005907_recorded_lessons';
 
 export const migrations = [
   {
@@ -155,5 +156,10 @@ export const migrations = [
     up: migration_20261118_200100_featured_on_homepage.up,
     down: migration_20261118_200100_featured_on_homepage.down,
     name: '20261118_200100_featured_on_homepage',
+  },
+  {
+    up: migration_20261129_005907_recorded_lessons.up,
+    down: migration_20261129_005907_recorded_lessons.down,
+    name: '20261129_005907_recorded_lessons'
   },
 ];

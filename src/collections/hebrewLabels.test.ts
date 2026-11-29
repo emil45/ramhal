@@ -15,6 +15,8 @@ import { MockPaymentSessions } from './MockPaymentSessions'
 import { Orders } from './Orders'
 import { Pages } from './Pages'
 import { PaymentEvents } from './PaymentEvents'
+import { RecordingSeries } from './RecordingSeries'
+import { Recordings } from './Recordings'
 import { Series } from './Series'
 import { Users } from './Users'
 import { CoursesPage } from '../globals/CoursesPage'
@@ -40,6 +42,8 @@ const collections: CollectionConfig[] = [
   Orders,
   Pages,
   PaymentEvents,
+  RecordingSeries,
+  Recordings,
   Series,
   Users,
 ]

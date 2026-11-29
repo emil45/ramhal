@@ -74,6 +74,8 @@ export interface Config {
     events: Event;
     pages: Page;
     series: Series;
+    'recording-series': RecordingSeries;
+    recordings: Recording;
     lessons: Lesson;
     articles: Article;
     media: Media;
@@ -90,6 +92,9 @@ export interface Config {
     books: {
       lessonSeries: 'series';
     };
+    'recording-series': {
+      recordings: 'recordings';
+    };
   };
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
@@ -99,6 +104,8 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
+    'recording-series': RecordingSeriesSelect<false> | RecordingSeriesSelect<true>;
+    recordings: RecordingsSelect<false> | RecordingsSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -731,6 +738,69 @@ export interface Page {
   createdAt: string;
 }
 /**
+ * שיעורי השמע שבעמוד ״שיעורים מוקלטים״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recording-series".
+ */
+export interface RecordingSeries {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * נוצרת אוטומטית משם הסדרה. אם משנים אותה, קישורים ישנים לסדרה יפסיקו לעבוד.
+   */
+  slug: string;
+  language: 'he' | 'fr';
+  /**
+   * לפי הנושא מקובצות הסדרות בעמוד.
+   */
+  topic: 'books' | 'festivals' | 'themes' | 'meditation';
+  /**
+   * הספר שהסדרה מלמדת, אם יש. בעמוד הסדרה יופיע קישור לספר, ובעמוד הספר — קישור להאזנה.
+   */
+  relatedBooks?: (number | Book)[] | null;
+  /**
+   * גוררים שורה כדי לשנות את סדר השיעורים. כדי להוסיף שיעור — ״הוספת חדש״ ובחירת קובץ MP3.
+   */
+  recordings?: {
+    docs?: (number | Recording)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * קובצי השמע של השיעורים המוקלטים. בדרך כלל נוח יותר להוסיף שיעור מתוך עמוד הסדרה.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordings".
+ */
+export interface Recording {
+  id: number;
+  _recordings_recordings_order?: string | null;
+  prefix?: string | null;
+  title: string;
+  series: number | RecordingSeries;
+  /**
+   * לא חובה. כשממולא, האורך מוצג ליד השיעור ברשימה.
+   */
+  durationSeconds?: number | null;
+  legacyPath?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessons".
  */
@@ -983,6 +1053,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'series';
         value: number | Series;
+      } | null)
+    | ({
+        relationTo: 'recording-series';
+        value: number | RecordingSeries;
+      } | null)
+    | ({
+        relationTo: 'recordings';
+        value: number | Recording;
       } | null)
     | ({
         relationTo: 'lessons';
@@ -1383,6 +1461,44 @@ export interface SeriesSelect<T extends boolean = true> {
   lessonCount?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recording-series_select".
+ */
+export interface RecordingSeriesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  language?: T;
+  topic?: T;
+  relatedBooks?: T;
+  recordings?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordings_select".
+ */
+export interface RecordingsSelect<T extends boolean = true> {
+  _recordings_recordings_order?: T;
+  prefix?: T;
+  title?: T;
+  series?: T;
+  durationSeconds?: T;
+  legacyPath?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
