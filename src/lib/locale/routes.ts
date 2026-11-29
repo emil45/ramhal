@@ -37,11 +37,25 @@ export function localizedPagePath(current: Locale, target: Locale, segments: rea
   if (section === CATALOGUE_SEGMENT[current]) return cataloguePath(target)
   if (section === BOOK_SEGMENT[current] && slug) return bookPath(target, slug)
   if (segments.length === 1 && SHARED_PAGE_SEGMENTS.includes(section)) return localePath(target, `/${section}`)
+  // Recorded series are one language each and shared by every site, so the same address works in all three.
+  if (section === 'courses' && segments[1] === RECORDINGS_SEGMENT) {
+    return segments[2] ? recordedSeriesPath(target, segments[2]) : recordingsPath(target)
+  }
   return localePath(target, '/')
 }
 
 export function coursesPath(locale: Locale): string {
   return localePath(locale, '/courses')
+}
+
+const RECORDINGS_SEGMENT = 'recordings'
+
+export function recordingsPath(locale: Locale): string {
+  return localePath(locale, `/courses/${RECORDINGS_SEGMENT}`)
+}
+
+export function recordedSeriesPath(locale: Locale, slug: string): string {
+  return localePath(locale, `/courses/${RECORDINGS_SEGMENT}/${slug}`)
 }
 
 export function donatePath(locale: Locale): string {
