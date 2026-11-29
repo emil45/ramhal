@@ -63,7 +63,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const studyHallImage = typeof place?.heroImage === 'object' ? place.heroImage : null
   const portrait = typeof rabbi?.heroImage === 'object' ? rabbi.heroImage : null
 
-  const renderBookStage = (priority: boolean) =>
+  const bookStage =
     heroBooks.length > 0 ? (
       <figure className="hero-library">
         <div className="hero-book-stage">
@@ -81,7 +81,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   fill
                   sizes="(min-width: 1024px) 300px, 40vw"
                   className="object-contain"
-                  priority={priority}
+                  priority
                 />
               ) : (
                 <CoverImage
@@ -89,7 +89,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   cover={typeof book.cover === 'object' ? book.cover : null}
                   title={book.displayTitle}
                   sizes="300px"
-                  priority={priority}
+                  priority
                 />
               )}
             </Link>
@@ -169,7 +169,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
               </Link>
             </div>
           </div>
-          {hallPhoto ?? renderBookStage(true)}
+          {hallPhoto ?? bookStage}
         </div>
       </section>
 
@@ -285,27 +285,6 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </div>
         </section>
       ) : null}
-
-      <section className="page-container section-space">
-        <div className="place-feature">
-          {hallPhoto ? renderBookStage(false) : null}
-          <div className="place-feature-copy">
-            <p className="eyebrow">{dict.home.placeEyebrow}</p>
-            <h2 className="type-title mt-4">{dict.home.placeTitle}</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              {dict.home.placeIntroduction}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-              <Link href={localePath(locale, '/beit-ramhal')} className="text-link">
-                {dict.home.discoverPlace}
-              </Link>
-              <Link href={localePath(locale, '/rabbi-chriqui')} className="text-link">
-                {dict.home.meetRabbi}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }
