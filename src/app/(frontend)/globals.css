@@ -560,6 +560,63 @@
 .place-feature-copy {
   padding-inline-end: 1rem;
 }
+/* The news leads the homepage: the newest poster at full width, framed like
+   a plate, sized so that it fits the first screen with the heading above it. */
+.home-news {
+  padding-block: 2rem 3.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+.home-news .section-heading {
+  margin-block-end: 1.75rem;
+}
+.news-poster {
+  margin: 0;
+}
+.news-poster-frame {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.news-poster-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(64svh, 720px);
+}
+.news-poster-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.375rem 1.25rem;
+  margin-block-start: 1rem;
+  text-align: center;
+}
+.home-news [data-slot='carousel'] {
+  margin-block-start: 2.5rem;
+}
+/* Phones swipe; the arrows are for a pointer, outside the cards' text. */
+.news-carousel-control {
+  display: none;
+}
+@media (min-width: 768px) {
+  .news-carousel-control {
+    display: inline-flex;
+    inset-block: 0;
+    margin-block: auto;
+  }
+  .news-carousel-control[data-slot='carousel-previous'] {
+    inset-inline-start: -1.25rem;
+  }
+  .news-carousel-control[data-slot='carousel-next'] {
+    inset-inline-end: -1.25rem;
+  }
+  .news-carousel-control:disabled {
+    visibility: hidden;
+  }
+}
 .news-card {
   height: 100%;
   border-block-start: 1px solid var(--rule);

@@ -523,7 +523,14 @@ export interface Announcement {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * הפריט הראשון עם תמונה מוצג בראש דף הבית בגודל מלא. למחשב עדיף פוסטר לרוחב, ביחס 16:9 (למשל 1600×900).
+   */
   image?: (number | null) | Media;
+  /**
+   * לא חובה. פוסטר לאורך, ביחס 4:5 (למשל 1080×1350), שמוצג בטלפון במקום התמונה הרגילה. בלעדיו הטלפון מציג את התמונה הרגילה.
+   */
+  mobileImage?: (number | null) | Media;
   link?: {
     label?: string | null;
     url?: string | null;
@@ -558,7 +565,14 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * הפריט הראשון עם תמונה מוצג בראש דף הבית בגודל מלא. למחשב עדיף פוסטר לרוחב, ביחס 16:9 (למשל 1600×900).
+   */
   image?: (number | null) | Media;
+  /**
+   * לא חובה. פוסטר לאורך, ביחס 4:5 (למשל 1080×1350), שמוצג בטלפון במקום התמונה הרגילה. בלעדיו הטלפון מציג את התמונה הרגילה.
+   */
+  mobileImage?: (number | null) | Media;
   link?: {
     label?: string | null;
     url?: string | null;
@@ -1277,6 +1291,7 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   title?: T;
   body?: T;
   image?: T;
+  mobileImage?: T;
   link?:
     | T
     | {
@@ -1297,6 +1312,7 @@ export interface EventsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   image?: T;
+  mobileImage?: T;
   link?:
     | T
     | {

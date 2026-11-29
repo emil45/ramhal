@@ -55,6 +55,20 @@ export const Announcements: CollectionConfig = {
               type: 'upload',
               relationTo: 'media',
               label: 'תמונה',
+              admin: {
+                description:
+                  'הפריט הראשון עם תמונה מוצג בראש דף הבית בגודל מלא. למחשב עדיף פוסטר לרוחב, ביחס 16:9 (למשל 1600×900).',
+              },
+            },
+            {
+              name: 'mobileImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'תמונה לטלפון',
+              admin: {
+                description:
+                  'לא חובה. פוסטר לאורך, ביחס 4:5 (למשל 1080×1350), שמוצג בטלפון במקום התמונה הרגילה. בלעדיו הטלפון מציג את התמונה הרגילה.',
+              },
             },
             {
               name: 'link',
