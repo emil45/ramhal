@@ -16,6 +16,7 @@ type StreamAnnouncement = {
   displayTitle?: string | null
   body?: RichTextContent | null
   image?: number | Media | null
+  mobileImage?: number | Media | null
   link?: NewsLink | null
   startsAt: string
 }
@@ -26,6 +27,7 @@ type StreamEvent = {
   displayTitle?: string | null
   description?: RichTextContent | null
   image?: number | Media | null
+  mobileImage?: number | Media | null
   link?: NewsLink | null
   startsAt: string
   location?: string | null
@@ -37,6 +39,9 @@ export type NewsItem = {
   title: string
   body: RichTextContent | null
   image: Media | null
+  // A portrait crop of the same poster for narrow screens; without one, phones
+  // are shown `image`.
+  mobileImage: Media | null
   link: { label: string; url: string } | null
   date: string
   location: string | null
@@ -62,6 +67,7 @@ export function buildNewsStream(announcements: StreamAnnouncement[], events: Str
       title: announcement.title ?? announcement.displayTitle ?? '',
       body: announcement.body ?? null,
       image: resolveImage(announcement.image),
+      mobileImage: resolveImage(announcement.mobileImage),
       link: resolveLink(announcement.link),
       date: announcement.startsAt,
       location: null,
@@ -72,6 +78,7 @@ export function buildNewsStream(announcements: StreamAnnouncement[], events: Str
       title: event.title ?? event.displayTitle ?? '',
       body: event.description ?? null,
       image: resolveImage(event.image),
+      mobileImage: resolveImage(event.mobileImage),
       link: resolveLink(event.link),
       date: event.startsAt,
       location: event.location ?? null,
