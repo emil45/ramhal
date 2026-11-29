@@ -551,15 +551,6 @@
   background: var(--teal);
   color: var(--primary-foreground);
 }
-.place-feature {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: 4rem;
-}
-.place-feature-copy {
-  padding-inline-end: 1rem;
-}
 /* The news leads the homepage: the newest poster at full width, framed like
    a plate, sized so that it fits the first screen with the heading above it. */
 .home-news {
@@ -784,9 +775,6 @@
   .hero-book-stage {
     height: 330px;
   }
-  .place-feature {
-    gap: 2rem;
-  }
 }
 @media (max-width: 767px) {
   .section-space {
@@ -843,13 +831,6 @@
   .teaching-portrait .plate {
     align-self: auto;
     width: 6rem;
-  }
-  .place-feature {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  .place-feature-copy {
-    padding: 0;
   }
   .book-detail {
     padding-block-start: 1.25rem;
