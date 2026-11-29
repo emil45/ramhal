@@ -1,6 +1,6 @@
 'use client'
 
-import { Headphones } from 'lucide-react'
+import { ChevronLeft, Play } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -86,13 +86,13 @@ export function RecordedSeriesBrowser({ shelves, locale }: { shelves: readonly L
       <div className="flex flex-col gap-10">
         {visibleGroups.map((group) => (
           <section key={group.topic} aria-labelledby={`recording-topic-${group.topic}`}>
-            <h2 id={`recording-topic-${group.topic}`} className="type-heading mb-3">
+            <h2 id={`recording-topic-${group.topic}`} className="recording-topic-heading type-heading">
               {dict.topics[group.topic]}
             </h2>
-            <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="recording-series-index">
               {group.series.map((series) => (
                 <li key={series.id}>
-                  <SeriesTile series={series} locale={locale} />
+                  <SeriesEntry series={series} locale={locale} />
                 </li>
               ))}
             </ul>
@@ -133,17 +133,22 @@ function TopicButton({
   )
 }
 
-function SeriesTile({ series, locale }: { series: RecordedSeriesSummary; locale: Locale }) {
+// One line of the index, as in a sefer's table of contents: a play mark, the
+// course's name with its length beneath, and an arrow pointing into the page.
+function SeriesEntry({ series, locale }: { series: RecordedSeriesSummary; locale: Locale }) {
   const dict = getDictionary(locale).recordings
   return (
-    <Link href={recordedSeriesPath(locale, series.slug)} className="recording-series-tile">
-      <span className="recording-series-title type-subheading" lang={series.language}>
-        {series.title}
+    <Link href={recordedSeriesPath(locale, series.slug)} className="recording-series-entry">
+      <span className="recording-series-mark" aria-hidden>
+        <Play className="size-4" fill="currentColor" />
       </span>
-      <span className="recording-series-meta">
-        <Headphones className="hidden size-4 shrink-0 sm:block" aria-hidden />
-        {describeSeries(series, dict)}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="recording-series-title type-subheading" lang={series.language}>
+          {series.title}
+        </span>
+        <span className="recording-series-meta">{describeSeries(series, dict)}</span>
       </span>
+      <ChevronLeft className="recording-series-arrow ltr:rotate-180" aria-hidden />
     </Link>
   )
 }

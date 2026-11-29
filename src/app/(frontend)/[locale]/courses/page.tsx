@@ -1,4 +1,4 @@
-import { Headphones, ListVideo, Play } from 'lucide-react'
+import { ListVideo, Play } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -14,10 +14,9 @@ import { getSocialLinks } from '@/lib/content/siteSettingsData'
 import { socialLinkForPlatform, youtubePlaylistsUrl } from '@/lib/content/socialLinks'
 import { editionForLocale } from '@/lib/courses/courses'
 import { getCourses, getCoursesPageText } from '@/lib/courses/coursesData'
-import { getRecordedSeriesSlugs } from '@/lib/courses/recordingsData'
 import { playlistUrl, playlistVideoUrl, videoThumbnailUrl } from '@/lib/courses/youtubeLinks'
 import { isLocale } from '@/lib/locale/locale'
-import { bookPath, recordingsPath } from '@/lib/locale/routes'
+import { bookPath } from '@/lib/locale/routes'
 
 const CONTENT = {
   he: { youtubeChannel: 'לערוץ ביוטיוב', seriesTitle: 'סדרות השיעורים', book: 'הספר בחנות' },
@@ -37,12 +36,11 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/cours
   if (!isLocale(locale)) notFound()
   const content = CONTENT[locale]
   const dict = getDictionary(locale)
-  const [pageText, courses, books, socialLinks, recordedSeriesSlugs] = await Promise.all([
+  const [pageText, courses, books, socialLinks] = await Promise.all([
     getCoursesPageText(locale),
     getCourses(locale),
     getCatalogueBooks(locale),
     getSocialLinks(locale),
-    getRecordedSeriesSlugs(),
   ])
   const booksById = new Map(books.map((book) => [book.id, book]))
   const youtubeLink = socialLinkForPlatform(socialLinks, 'youtube')
@@ -113,22 +111,6 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/cours
           ) : null}
         </div>
       </section>
-      {recordedSeriesSlugs.length > 0 ? (
-        <section className="border-b border-border bg-paper-quiet">
-          <div className="page-container flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between py-12">
-            <div className="flex items-start gap-4">
-              <Headphones className="mt-1 size-7 shrink-0 text-teal" aria-hidden />
-              <div>
-                <h2 className="type-title">{dict.recordings.calloutTitle}</h2>
-                <p className="mt-2 max-w-xl text-base text-muted-foreground">{dict.recordings.calloutBody}</p>
-              </div>
-            </div>
-            <Link href={recordingsPath(locale)} className={buttonVariants({ size: 'lg' })}>
-              {dict.recordings.allRecordings}
-            </Link>
-          </div>
-        </section>
-      ) : null}
       <section className="page-container section-space">
         <SectionHeading eyebrow={dict.nav.chriqui}>{content.seriesTitle}</SectionHeading>
         <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
