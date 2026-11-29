@@ -1,4 +1,4 @@
-import { ChevronLeft, PackageCheck, Store, Truck } from 'lucide-react'
+import { ChevronLeft, Headphones, PackageCheck, Store, Truck } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -20,9 +20,10 @@ import { collectBookImages } from '@/lib/books/bookImages'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
 import { shelfOf } from '@/lib/books/catalogueView'
-import { BOOK_SEGMENT, cataloguePath } from '@/lib/locale/routes'
+import { BOOK_SEGMENT, cataloguePath, recordedSeriesPath } from '@/lib/locale/routes'
 import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
+import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { findShippingZone } from '@/lib/shop/shipping'
 import { getShippingZones } from '@/lib/shop/shippingData'
@@ -49,8 +50,9 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   const dict = getDictionary(locale)
   const [book, contact] = await Promise.all([getCatalogueBookBySlug(locale, slug), getContactDetails(locale)])
   if (!book) notFound()
-  const [courses, relatedCandidates, shippingZones] = await Promise.all([
+  const [courses, recordedSeries, relatedCandidates, shippingZones] = await Promise.all([
     getCoursesForBook(locale, book.id),
+    getRecordedSeriesForBook(book.id),
     getRelatedBooks(locale, book),
     getShippingZones(),
   ])
@@ -175,6 +177,16 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
 
             {courses.map((course) => (
               <BookCourseCallout key={course.id} course={course} dict={dict} />
+            ))}
+
+            {recordedSeries.map((series) => (
+              <Link key={series.slug} href={recordedSeriesPath(locale, series.slug)} className="text-link">
+                <Headphones className="size-4" aria-hidden />
+                {dict.recordings.bookListen}
+                <span className="font-normal text-muted-foreground" lang={series.language}>
+                  ({series.title})
+                </span>
+              </Link>
             ))}
 
             {book.description ? (

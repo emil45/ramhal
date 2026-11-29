@@ -28,6 +28,8 @@ import { MockPaymentSessions } from './collections/MockPaymentSessions.ts'
 import { Orders } from './collections/Orders.ts'
 import { Pages } from './collections/Pages.ts'
 import { PaymentEvents } from './collections/PaymentEvents.ts'
+import { RecordingSeries } from './collections/RecordingSeries.ts'
+import { RECORDINGS_PREFIX, Recordings } from './collections/Recordings.ts'
 import { Series } from './collections/Series.ts'
 import { Users } from './collections/Users.ts'
 import { CoursesPage } from './globals/CoursesPage.ts'
@@ -42,14 +44,26 @@ import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/medi
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
 import { readServerUrl } from './lib/platform/serverUrl.ts'
 
-// Covers and page images are a few hundred KB; a larger file is almost always
-// an unoptimised original that would slow every page it appears on. Media is the
-// only upload collection, so Payload's one global limit is Media's limit.
-const MEDIA_UPLOAD_LIMIT_BYTES = 10 * 1024 * 1024
+// Payload has one global limit for files sent through the server. Covers and page
+// images are a few hundred KB, so 10 MB caught unoptimised originals; a lecture
+// at the speech encoding Recordings use is about 22 MB an hour, and the longest
+// run past three hours. Deployed uploads go straight to the bucket (clientUploads
+// below), so this limit governs local development and the import.
+const UPLOAD_LIMIT_BYTES = 120 * 1024 * 1024
 
 const mediaStorage = readMediaStorageSettings(process.env)
 const writableMediaStorage = mediaStorage?.access === 'read-write' ? mediaStorage : null
 const googleSignIn = readGoogleSignInConfig(process.env)
+
+function storageForCollection(prefix?: string) {
+  if (mediaStorage === null) return true
+  return {
+    disablePayloadAccessControl: true as const,
+    prefix,
+    generateFileURL: ({ filename, prefix: storedPrefix }: { filename: string; prefix?: string }) =>
+      getPublicMediaUrl(mediaStorage.publicUrl, storedPrefix, filename),
+  }
+}
 const serverUrl = readServerUrl()
 
 // The order here is the order of the admin navigation: Payload lists the groups
@@ -64,6 +78,8 @@ const collections: CollectionConfig[] = [
   Events,
   Pages,
   Series,
+  RecordingSeries,
+  Recordings,
   Lessons,
   Articles,
   Media,
@@ -135,7 +151,7 @@ export default buildConfig({
     // Two writers of one schema, so there is now exactly one.
     push: false,
   }),
-  upload: { limits: { fileSize: MEDIA_UPLOAD_LIMIT_BYTES } },
+  upload: { limits: { fileSize: UPLOAD_LIMIT_BYTES } },
   sharp,
   plugins: [
     s3Storage({
@@ -146,13 +162,8 @@ export default buildConfig({
       // a function invocation for every cover.
       clientUploads: writableMediaStorage !== null,
       collections: {
-        media:
-          mediaStorage === null
-            ? true
-            : {
-                disablePayloadAccessControl: true,
-                generateFileURL: ({ filename, prefix }) => getPublicMediaUrl(mediaStorage.publicUrl, prefix, filename),
-              },
+        media: storageForCollection(),
+        recordings: storageForCollection(RECORDINGS_PREFIX),
       },
       bucket: writableMediaStorage?.bucket ?? '',
       config: {

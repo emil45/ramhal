@@ -14,6 +14,7 @@ import {
   donatePath,
   localePath,
   questionsPath,
+  recordingsPath,
 } from '@/lib/locale/routes'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +30,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
       alsoActiveUnder: [localePath(locale, `/${BOOK_SEGMENT[locale]}`)],
     },
     { href: coursesPath(locale), label: dict.nav.courses },
+    { href: recordingsPath(locale), label: dict.nav.recordings },
     { href: questionsPath(locale), label: dict.nav.questions },
     { href: localePath(locale, '/beit-ramhal'), label: dict.nav.beitRamhal },
     { href: localePath(locale, '/ramhal'), label: dict.nav.ramhal },

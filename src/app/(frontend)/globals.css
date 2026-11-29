@@ -832,3 +832,126 @@
     transform: none;
   }
 }
+/* Recorded lessons. The list reads like a sefer's table of contents: numbered
+   lines on paper divided by hairlines, the lesson playing marked in teal. */
+.recording-series-list {
+  border-block-start: 1px solid var(--rule);
+}
+.recording-series-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-block: 0.875rem;
+  border-block-end: 1px solid var(--rule);
+}
+.recording-series-link:hover .recording-series-title {
+  color: var(--teal);
+}
+.recording-series-meta {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.recording-list {
+  border-block-start: 1px solid var(--rule);
+}
+.recording-list-item {
+  display: flex;
+  align-items: stretch;
+  border-block-end: 1px solid var(--rule);
+}
+.recording-row-download {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  flex-shrink: 0;
+  color: var(--teal);
+}
+.recording-row-download:hover {
+  background: var(--muted);
+}
+.storefront .recording-row {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: 3.5rem;
+  gap: 0.875rem;
+  justify-content: flex-start;
+  padding-block: 0.75rem;
+  padding-inline: 0.25rem;
+  border-radius: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  white-space: normal;
+  text-align: start;
+}
+.recording-row[aria-current='true'] {
+  color: var(--teal);
+  background: var(--study-paper);
+}
+.recording-row-marker {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  flex-shrink: 0;
+  color: var(--teal);
+}
+.recording-row-number {
+  font-size: 0.875rem;
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+}
+.recording-row-title {
+  flex: 1;
+  min-width: 0;
+}
+.recording-row-duration {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* The player sits over the foot of the page like a bookmark ribbon across a
+   page: ivory, a brass rule on top, and stays clear of the phone's home bar. */
+.recording-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  background: var(--card);
+  border-block-start: 1px solid var(--gold);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+.recording-bar[hidden] {
+  display: none;
+}
+.recording-bar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+}
+.recording-bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.recording-bar-time {
+  min-width: 3.25rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.storefront .recording-bar-play {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.recording-bar-spacer {
+  height: 11rem;
+}

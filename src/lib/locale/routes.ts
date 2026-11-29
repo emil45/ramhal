@@ -28,6 +28,7 @@ export function cataloguePath(locale: Locale): string {
 
 const SHARED_PAGE_SEGMENTS = [
   'beit-ramhal', 'cart', 'courses', 'donate', 'press', 'privacy', 'questions-and-answers', 'rabbi-chriqui', 'ramhal',
+  'recordings',
 ]
 
 /** Switch language from the locale layout. Book slugs are shared across locales. */
@@ -37,11 +38,30 @@ export function localizedPagePath(current: Locale, target: Locale, segments: rea
   if (section === CATALOGUE_SEGMENT[current]) return cataloguePath(target)
   if (section === BOOK_SEGMENT[current] && slug) return bookPath(target, slug)
   if (segments.length === 1 && SHARED_PAGE_SEGMENTS.includes(section)) return localePath(target, `/${section}`)
+  // Recorded series are one language each and shared by every site, so the same address works in all three.
+  const seriesSlug = segments[2]
+  if (section === RECORDINGS_SEGMENT && slug === RECORDED_SERIES_SEGMENT && seriesSlug) {
+    return recordedSeriesPath(target, seriesSlug)
+  }
   return localePath(target, '/')
 }
 
 export function coursesPath(locale: Locale): string {
   return localePath(locale, '/courses')
+}
+
+const RECORDINGS_SEGMENT = 'recordings'
+// A series sits one level further down than a book (/recordings/series/<slug>,
+// not /recordings/<slug>): at the book page's depth, Next resolved a series with
+// a Hebrew slug to the book route [bookWord]/[slug] and answered 404.
+const RECORDED_SERIES_SEGMENT = 'series'
+
+export function recordingsPath(locale: Locale): string {
+  return localePath(locale, `/${RECORDINGS_SEGMENT}`)
+}
+
+export function recordedSeriesPath(locale: Locale, slug: string): string {
+  return localePath(locale, `/${RECORDINGS_SEGMENT}/${RECORDED_SERIES_SEGMENT}/${slug}`)
 }
 
 export function donatePath(locale: Locale): string {

@@ -67,6 +67,12 @@ describe('localizedPagePath', () => {
     expect(localizedPagePath('he', 'en', ['ספר', encodeURIComponent(slug)])).toBe(`/en/book/${encodeURIComponent(slug)}`)
   })
 
+  it('keeps a listener on the recorded lessons, which every language shares', () => {
+    const slug = encodeURIComponent('דעת-תבונות')
+    expect(localizedPagePath('he', 'fr', ['recordings'])).toBe('/fr/recordings')
+    expect(localizedPagePath('fr', 'he', ['recordings', 'series', slug])).toBe(`/recordings/series/${slug}`)
+  })
+
   it('keeps shared pages and falls back to home for payment links', () => {
     expect(localizedPagePath('en', 'fr', ['cart'])).toBe('/fr/cart')
     expect(localizedPagePath('he', 'en', ['order', 'token'])).toBe('/en')
