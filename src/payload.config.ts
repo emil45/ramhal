@@ -30,6 +30,7 @@ import { Pages } from './collections/Pages.ts'
 import { PaymentEvents } from './collections/PaymentEvents.ts'
 import { RecordingSeries } from './collections/RecordingSeries.ts'
 import { RECORDINGS_PREFIX, Recordings } from './collections/Recordings.ts'
+import { appendRecordingDownloadName } from './collections/hooks/setRecordingDownloadName.ts'
 import { Series } from './collections/Series.ts'
 import { Users } from './collections/Users.ts'
 import { CoursesPage } from './globals/CoursesPage.ts'
@@ -173,6 +174,8 @@ export default buildConfig({
         credentials: { accessKeyId: writableMediaStorage?.accessKeyId ?? '', secretAccessKey: writableMediaStorage?.secretAccessKey ?? '' },
       },
     }),
+    // Must come after s3Storage: it adds a hook that needs the file already in the bucket.
+    appendRecordingDownloadName,
     // Google sign-in for the admin panel — see CLAUDE.md. The
     // package is a single-maintainer auth plugin pinned to an exact version
     // in package.json; an upgrade is a diff to read, not a number to bump.

@@ -3,7 +3,7 @@ import { CopyObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { attachmentDisposition } from '../../lib/courses/downloadName.ts'
 import { readMediaStorageSettings } from '../../lib/platform/mediaStorage.ts'
 
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import type { Recording } from '../../payload-types.ts'
 
 /**
@@ -37,4 +37,30 @@ export const setRecordingDownloadName: CollectionAfterChangeHook<Recording> = as
     }),
   )
   return doc
+}
+
+/**
+ * Adds setRecordingDownloadName as the last afterChange hook of Recordings. The
+ * storage plugin uploads the file in an afterChange hook it appends to the
+ * collection's own, so a hook declared on the collection runs before the file is
+ * in the bucket and finds nothing to copy. Listed after the storage plugin in
+ * payload.config.ts, this runs once the upload is done.
+ */
+export function appendRecordingDownloadName<SiteConfig extends { collections?: CollectionConfig[] }>(
+  config: SiteConfig,
+): SiteConfig {
+  return {
+    ...config,
+    collections: (config.collections ?? []).map((collection) =>
+      collection.slug === 'recordings'
+        ? {
+            ...collection,
+            hooks: {
+              ...collection.hooks,
+              afterChange: [...(collection.hooks?.afterChange ?? []), setRecordingDownloadName],
+            },
+          }
+        : collection,
+    ),
+  }
 }

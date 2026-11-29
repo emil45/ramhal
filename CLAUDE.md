@@ -30,7 +30,9 @@ repo. A book page presents a *work* (text, sources, the כתר מרדכי commen
   database tool connection alone.
 - **No service may ever charge money.** Neon free and Vercel Hobby stop at their limits; Cloudflare R2
   has no cap, so nothing may depend on R2 Infrequent Access and the audio archive stays under 10 GB
-  or is decided separately.
+  or is decided separately. Decided 2026-11-29: the recorded lessons (`recordings/` in `ramhal-media`,
+  about 19 GB at 48 kbps mono) are the one deliberate exception, paid R2 Standard storage at roughly
+  $0.15 a month on the account owner's card. Anything else that would push R2 past 10 GB is a new decision.
 
 ## Code rules
 
