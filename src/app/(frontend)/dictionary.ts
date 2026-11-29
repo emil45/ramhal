@@ -86,8 +86,6 @@ const DICTIONARIES = {
       minutes: (count: number) => `${count} דקות`,
       allRecordings: 'לכל שיעורי השמע',
       bookInStore: 'הספר בחנות',
-      calloutTitle: 'שיעורי שמע',
-      calloutBody: 'כל השיעורים המוקלטים, להאזנה ולהורדה, בלי וידאו ובלי יוטיוב. מסודרים לפי ספרים ונושאים.',
       bookListen: 'להאזנה לשיעורים על הספר',
       emptySeries: 'בסדרה זו עדיין אין שיעורים.',
       player: {
@@ -330,8 +328,6 @@ const DICTIONARIES = {
       minutes: (count: number) => `${count} minutes`,
       allRecordings: 'All audio lessons',
       bookInStore: 'Book in the store',
-      calloutTitle: 'Audio lessons',
-      calloutBody: 'Every recorded lesson, to listen to or download, with no video and no YouTube. Arranged by book and theme.',
       bookListen: 'Listen to lessons on this book',
       emptySeries: 'This series has no lessons yet.',
       player: {
@@ -574,8 +570,6 @@ const DICTIONARIES = {
       minutes: (count: number) => `${count} minutes`,
       allRecordings: 'Tous les cours audio',
       bookInStore: 'Le livre en boutique',
-      calloutTitle: 'Cours audio',
-      calloutBody: 'Tous les cours enregistrés, à écouter ou à télécharger, sans vidéo ni YouTube. Classés par livre et par thème.',
       bookListen: 'Écouter les cours sur ce livre',
       emptySeries: 'Cette série ne contient pas encore de cours.',
       player: {

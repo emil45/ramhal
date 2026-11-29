@@ -889,43 +889,77 @@
     padding-inline: 0;
   }
 }
-/* Two tiles to a row even on a phone, so a language's few dozen courses fit in
-   a few screens. */
-.recording-series-tile {
+/* The courses of a topic read like a sefer's table of contents: entries on
+   hairlines under a brass-ruled heading, flowing into columns on wider screens. */
+.recording-topic-heading {
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--gold);
+}
+.recording-series-index {
+  display: grid;
+  column-gap: 2.5rem;
+}
+@media (min-width: 48rem) {
+  .recording-series-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .recording-series-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.recording-series-entry {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.875rem;
   height: 100%;
-  min-height: 5.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--rule);
-  border-block-start: 2px solid var(--gold);
-  border-radius: var(--radius);
-  background: var(--background);
+  min-height: 4.5rem;
+  padding-block: 0.75rem;
+  padding-inline: 0.25rem;
+  border-block-end: 1px solid var(--rule);
+  transition: background-color 150ms;
+}
+.recording-series-entry:hover {
+  background: var(--paper-quiet);
+}
+.recording-series-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: var(--teal);
+  background: var(--study-paper);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.recording-series-entry:hover .recording-series-mark {
+  color: var(--primary-foreground);
+  background: var(--teal);
 }
 .recording-series-title {
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-@media (min-width: 40rem) {
-  .recording-series-tile {
-    padding: 0.875rem 1rem;
-  }
-}
-.recording-series-tile:hover {
-  border-color: var(--teal);
-}
-.recording-series-tile:hover .recording-series-title {
+.recording-series-entry:hover .recording-series-title {
   color: var(--teal);
 }
 .recording-series-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
+}
+.recording-series-arrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.recording-series-entry:hover .recording-series-arrow {
+  color: var(--teal);
 }
 .recording-list {
   border-block-start: 1px solid var(--rule);
