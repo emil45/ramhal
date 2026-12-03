@@ -117,9 +117,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   return (
     <div>
       {newsPosters.length > 0 ? (
-        <section id="news" className="home-news">
+        <section id="news" className="home-news" aria-label={dict.home.updatesTitle}>
           <div className="page-container">
-            <SectionHeading eyebrow={dict.home.updatesEyebrow}>{dict.home.updatesTitle}</SectionHeading>
             <NewsCarousel
               items={newsPosters}
               locale={locale}

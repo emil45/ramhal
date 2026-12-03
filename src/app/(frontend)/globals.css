@@ -551,14 +551,11 @@
   background: var(--teal);
   color: var(--primary-foreground);
 }
-/* The news leads the homepage: each poster at full width, framed like a
-   plate, sized so that it fits the first screen with the heading above it. */
+/* The news leads the homepage with no heading of its own: each poster at
+   full width, framed like a plate, sized to fit the first screen. */
 .home-news {
-  padding-block: 2rem 3.5rem;
+  padding-block: 1.5rem 3rem;
   border-block-end: 1px solid var(--rule);
-}
-.home-news .section-heading {
-  margin-block-end: 1.75rem;
 }
 .news-poster {
   margin: 0;
