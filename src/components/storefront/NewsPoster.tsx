@@ -17,6 +17,8 @@ type NewsPosterProps = {
   intlTag: string
   item: NewsItem
   imageLabel: string
+  // Only the first poster is in view as the page opens; the rest load when reached.
+  isFirst: boolean
   locale: Locale
 }
 
@@ -29,16 +31,16 @@ function posterSource(media: Media | null): PosterSource | null {
   return null
 }
 
-/** The lead news item, shown as its poster at full width: a portrait crop on
+/** A news item shown as its poster at full width: the portrait poster on
  * phones when the editor uploaded one, the landscape poster everywhere else. */
-export function NewsPoster({ intlTag, item, imageLabel, locale }: NewsPosterProps) {
+export function NewsPoster({ intlTag, item, imageLabel, isFirst, locale }: NewsPosterProps) {
   const landscape = posterSource(item.image)
   if (!landscape) return null
   const portrait = posterSource(item.mobileImage)
   const alt = item.image?.alt || item.title
 
-  const landscapeProps = getImageProps({ alt, sizes: POSTER_SIZES, priority: true, ...landscape }).props
-  const portraitProps = portrait ? getImageProps({ alt, sizes: '100vw', priority: true, ...portrait }).props : null
+  const landscapeProps = getImageProps({ alt, sizes: POSTER_SIZES, priority: isFirst, ...landscape }).props
+  const portraitProps = portrait ? getImageProps({ alt, sizes: '100vw', priority: isFirst, ...portrait }).props : null
 
   const date = new Date(item.date)
   const formattedDate = new Intl.DateTimeFormat(intlTag, { dateStyle: 'long' }).format(date)

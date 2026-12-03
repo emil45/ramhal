@@ -7,7 +7,6 @@ import { CoverImage } from '@/components/storefront/CoverImage'
 import { HebrewToday } from '@/components/storefront/HebrewToday'
 import { LessonCard } from '@/components/storefront/LessonCard'
 import { NewsCarousel } from '@/components/storefront/NewsCarousel'
-import { NewsPoster } from '@/components/storefront/NewsPoster'
 import { ProductCard } from '@/components/storefront/ProductCard'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { PageImage } from '@/components/storefront/blocks/PageImage'
@@ -17,8 +16,8 @@ import { collectBookImages } from '@/lib/books/bookImages'
 import { selectHomeBooks } from '@/lib/books/homeBooks'
 import { getAnnouncements } from '@/lib/content/announcementsData'
 import { getEvents } from '@/lib/content/eventsData'
-import { splitFeaturedNews } from '@/lib/content/featuredNews'
 import { buildNewsStream } from '@/lib/content/homeStream'
+import { selectNewsPosters } from '@/lib/content/newsPosters'
 import { getPageBySlug } from '@/lib/content/pagesData'
 import { getSchedule } from '@/lib/content/scheduleData'
 import { getCourses } from '@/lib/courses/coursesData'
@@ -58,8 +57,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       return { book, image: images.find((image) => image.filename?.includes('angle')) ?? images[0] }
     }),
   )
-  const news = buildNewsStream(announcements, events)
-  const { featured: featuredNews, rest: moreNews } = splitFeaturedNews(news)
+  const newsPosters = selectNewsPosters(buildNewsStream(announcements, events))
   const studyHallImage = typeof place?.heroImage === 'object' ? place.heroImage : null
   const portrait = typeof rabbi?.heroImage === 'object' ? rabbi.heroImage : null
 
@@ -118,27 +116,19 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
 
   return (
     <div>
-      {featuredNews ? (
+      {newsPosters.length > 0 ? (
         <section id="news" className="home-news">
           <div className="page-container">
             <SectionHeading eyebrow={dict.home.updatesEyebrow}>{dict.home.updatesTitle}</SectionHeading>
-            <NewsPoster
-              item={featuredNews}
+            <NewsCarousel
+              items={newsPosters}
               locale={locale}
               intlTag={intlTag}
               imageLabel={dict.home.viewAnnouncement}
+              label={dict.home.updatesTitle}
+              previousLabel={dict.home.previousUpdate}
+              nextLabel={dict.home.nextUpdate}
             />
-            {moreNews.length > 0 ? (
-              <NewsCarousel
-                items={moreNews}
-                locale={locale}
-                intlTag={intlTag}
-                imageLabel={dict.home.viewAnnouncement}
-                label={dict.home.updatesTitle}
-                previousLabel={dict.home.previousUpdate}
-                nextLabel={dict.home.nextUpdate}
-              />
-            ) : null}
           </div>
         </section>
       ) : null}
