@@ -158,6 +158,7 @@ const DICTIONARIES = {
       submitting: 'יוצר הזמנה…',
       backToCart: 'חזרה לעגלה',
       emptyCart: 'העגלה ריקה, אין מה לשלם.',
+      paymentUnavailable: 'תשלום מקוון זמין כרגע רק באתר העברי, בשקלים. להזמנה צרו קשר עם המכון.',
       errors: { required: 'שדה חובה', invalid: 'הערך אינו תקין' },
       problems: {
         emptyCart: 'העגלה ריקה.',
@@ -167,6 +168,8 @@ const DICTIONARIES = {
         destinationNotServed: 'איננו שולחים ליעד שנבחר.',
         pickupNotAvailable: 'איסוף עצמי אינו זמין ליעד שנבחר.',
         totalChanged: 'המחיר השתנה מאז שהעגלה נטענה. הסכום המעודכן מוצג כעת — בדקו אותו ונסו שוב.',
+        paymentNeedsIsraeliPayer: 'לתשלום באתר יש למלא שם פרטי ושם משפחה ומספר טלפון נייד ישראלי.',
+        paymentNotAvailable: 'תשלום באתר זמין כרגע רק להזמנות בשקלים עם משלוח בישראל או איסוף עצמי. להזמנה אחרת צרו קשר עם המכון.',
       },
     },
     mockPayment: {
@@ -400,6 +403,7 @@ const DICTIONARIES = {
       submitting: 'Creating your order…',
       backToCart: 'Back to cart',
       emptyCart: 'Your cart is empty — nothing to pay for.',
+      paymentUnavailable: 'Online payment is not yet available in this currency. To order, please contact the institute.',
       errors: { required: 'Required', invalid: 'This value is not valid' },
       problems: {
         emptyCart: 'Your cart is empty.',
@@ -409,6 +413,8 @@ const DICTIONARIES = {
         destinationNotServed: 'We do not ship to the selected destination.',
         pickupNotAvailable: 'Collection is not available for the selected destination.',
         totalChanged: 'The price changed since your cart loaded. The updated total is shown now — please check it and try again.',
+        paymentNeedsIsraeliPayer: 'To pay online, enter a first and last name and an Israeli mobile number.',
+        paymentNotAvailable: 'Online payment is currently available only for shekel orders delivered in Israel or picked up. For any other order, please contact the institute.',
       },
     },
     mockPayment: {
@@ -642,6 +648,7 @@ const DICTIONARIES = {
       submitting: 'Création de la commande…',
       backToCart: 'Retour au panier',
       emptyCart: 'Votre panier est vide — rien à payer.',
+      paymentUnavailable: 'Le paiement en ligne n’est pas encore disponible dans cette devise. Pour commander, contactez l’institut.',
       errors: { required: 'Obligatoire', invalid: "Cette valeur n'est pas valide" },
       problems: {
         emptyCart: 'Votre panier est vide.',
@@ -651,6 +658,8 @@ const DICTIONARIES = {
         destinationNotServed: 'Nous ne livrons pas la destination choisie.',
         pickupNotAvailable: "Le retrait n'est pas disponible pour la destination choisie.",
         totalChanged: 'Le prix a changé depuis le chargement de votre panier. Le nouveau total est affiché — vérifiez-le et réessayez.',
+        paymentNeedsIsraeliPayer: 'Pour payer en ligne, indiquez un prénom, un nom et un numéro de mobile israélien.',
+        paymentNotAvailable: 'Le paiement en ligne n’est disponible pour l’instant que pour les commandes en shekels livrées en Israël ou retirées sur place. Pour toute autre commande, contactez l’institut.',
       },
     },
     mockPayment: {

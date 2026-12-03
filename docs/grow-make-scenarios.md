@@ -77,10 +77,12 @@ Notify URL). Then, in this order:
    callback's transaction id and token.
 
 Approving only after the site has answered means a failed call leaves the
-notification unapproved, so Grow repeats it after about 10, 20 and 30 minutes.
+notification unapproved, so Grow sends it again, up to five more times.
 
 ## Site configuration
 
-`PAYMENT_PROVIDER=grow,paypal`, plus `GROW_CREATE_PAYMENT_URL`,
+`PAYMENT_PROVIDER=grow,paypal`, or `PAYMENT_PROVIDER=grow` until PayPal is
+ready: checkout then takes payment for shekel orders to Israel only, and says
+so to anyone else (`choosePaymentProvider.ts`). Plus `GROW_CREATE_PAYMENT_URL`,
 `GROW_PAYMENT_STATUS_URL`, `GROW_WEBHOOK_SECRET` and `GROW_VAT_TYPE`
 (see `.env.example`). All four Grow variables are required together.

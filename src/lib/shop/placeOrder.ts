@@ -17,8 +17,9 @@ import type { CartItem } from '@/lib/shop/serverCart'
 import type { CheckoutFormValues } from '@/lib/shop/checkoutForm'
 import type { CheckoutProblem, PricingLine } from '@/lib/shop/orderPricing'
 import type { Locale } from '@/lib/locale/locale'
+import type { PaymentChoiceProblem } from '@/lib/payment/choosePaymentProvider'
 
-export type PlaceOrderProblem = CheckoutProblem | { kind: 'total-changed' }
+export type PlaceOrderProblem = CheckoutProblem | PaymentChoiceProblem | { kind: 'total-changed' }
 
 export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; problem: PlaceOrderProblem }
 
@@ -81,13 +82,13 @@ export async function placeOrder(input: {
   if (order.total !== form.expectedTotal) return { ok: false, problem: { kind: 'total-changed' } }
 
   const payer = { name: form.name, email: form.email, phone: form.phone }
-  const provider = getPaymentProvider(
-    choosePaymentProviderName(readPaymentProviderNames(), {
-      currency: order.currency,
-      destinationCountry: order.destinationCountry,
-      payer,
-    }),
-  )
+  const paymentChoice = choosePaymentProviderName(readPaymentProviderNames(), {
+    currency: order.currency,
+    destinationCountry: order.destinationCountry,
+    payer,
+  })
+  if (!paymentChoice.ok) return { ok: false, problem: paymentChoice.problem }
+  const provider = getPaymentProvider(paymentChoice.providerName)
   const publicToken = randomUUID()
 
   const created = await payload.create({

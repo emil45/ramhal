@@ -7,13 +7,15 @@ import { CheckoutForm } from '@/components/storefront/CheckoutForm'
 import { MockPaymentNotice } from '@/components/storefront/MockPaymentNotice'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { titleWithColor } from '@/lib/books/bookColors'
 import { cartSubtotal, cartUnits } from '@/lib/shop/cart'
 import { defaultDestinationCountry } from '@/lib/shop/defaultDestination'
 import { countriesServedInCurrency } from '@/lib/shop/orderPricing'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
+import { canPayInCurrency } from '@/lib/payment/choosePaymentProvider'
 import { isMockPaymentProviderConfigured } from '@/lib/payment/getPaymentProvider'
+import { readPaymentProviderNames } from '@/lib/payment/paymentConfiguration'
 import { selectPrice } from '@/lib/shop/price'
 import { localePath } from '@/lib/locale/routes'
 import { getCartLines } from '@/lib/shop/serverCart'
@@ -42,6 +44,24 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
         <Empty className="border border-border bg-paper-quiet py-16">
           <EmptyHeader>
             <EmptyTitle className="type-subheading!">{dict.checkout.emptyCart}</EmptyTitle>
+          </EmptyHeader>
+          <Link href={localePath(locale, '/cart')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            {dict.checkout.backToCart}
+          </Link>
+        </Empty>
+      </div>
+    )
+  }
+
+  // Saying so here, before the form, spares a customer filling in an address
+  // for an order the shop cannot take payment for.
+  if (!canPayInCurrency(readPaymentProviderNames(), currency)) {
+    return (
+      <div className="page-container transaction-page">
+        <SectionHeading as="h1">{dict.checkout.title}</SectionHeading>
+        <Empty className="border border-border bg-paper-quiet py-16">
+          <EmptyHeader>
+            <EmptyDescription>{dict.checkout.paymentUnavailable}</EmptyDescription>
           </EmptyHeader>
           <Link href={localePath(locale, '/cart')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
             {dict.checkout.backToCart}
