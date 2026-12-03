@@ -208,6 +208,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   action={
                     <div className="flex flex-col items-start gap-1">
                       <Link href={coursesPath(locale)} className="text-link">
+                        <Play className="size-4" aria-hidden />
                         {dict.home.allLessons}
                       </Link>
                       <Link href={recordingsPath(locale)} className="text-link">
