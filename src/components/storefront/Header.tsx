@@ -1,4 +1,4 @@
-import { HeartHandshake } from 'lucide-react'
+import { HeartHandshake, House } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -40,14 +40,25 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
     <header className="site-header">
       <div className="page-container flex min-h-20 items-center justify-between gap-1 sm:gap-4 xl:min-h-24 xl:gap-7">
-        <div className="flex flex-1 xl:hidden">
+        <div className="flex flex-1 items-center xl:hidden">
           <MobileNav
             closeLabel={dict.nav.closeMenu}
             current={locale}
-            links={[...links, { href: donatePath(locale), label: dict.nav.donate }]}
+            links={[
+              { href: localePath(locale, '/'), label: dict.nav.homePage },
+              ...links,
+              { href: donatePath(locale), label: dict.nav.donate },
+            ]}
             menuLabel={dict.nav.menu}
             languageLabel={dict.nav.siteLanguage}
           />
+          <Link
+            href={localePath(locale, '/')}
+            aria-label={dict.nav.homePage}
+            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+          >
+            <House className="size-6" aria-hidden />
+          </Link>
         </div>
         <Link href={localePath(locale, '/')} className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Image
@@ -55,7 +66,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
             alt=""
             width={362}
             height={512}
-            className="h-8 w-auto min-[380px]:h-10 sm:h-12 xl:h-14"
+            className="h-11 w-auto min-[380px]:h-12 sm:h-14 xl:h-20"
             priority
           />
           <span className="flex flex-col items-start">
