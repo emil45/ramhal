@@ -66,7 +66,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
             alt=""
             width={362}
             height={512}
-            className="h-11 w-auto min-[380px]:h-12 sm:h-14 xl:h-20"
+            className="h-12 w-auto min-[380px]:h-14 sm:h-16 xl:h-20"
             priority
           />
           <span className="flex flex-col items-start">
