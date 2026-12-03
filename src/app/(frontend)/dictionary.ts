@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/locale/locale'
 // dictionary is the right size. No i18n library earns its keep here.
 const DICTIONARIES = {
   he: {
-    nav: { home: 'מכון רמח״ל', catalogue: 'ספרים', courses: 'שיעורים בספרים', recordings: 'שיעורי שמע', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
+    nav: { home: 'מכון רמח״ל', homePage: 'דף הבית', catalogue: 'ספרים', courses: 'שיעורים לצפייה', recordings: 'שיעורי שמע', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
     catalogue: {
       title: 'חנות הספרים',
       intro: 'כתבי הרמח״ל ופירושיהם. משלוח בארץ ואיסוף מבית רמח״ל.',
@@ -106,9 +106,9 @@ const DICTIONARIES = {
       },
     },
     bookCourse: {
-      title: 'שיעורים על הספר',
-      body: (count: number) => `בסדרה: ${count} שיעורים.`,
-      start: 'לשיעור הראשון',
+      title: 'לצפייה בשיעורים על הספר',
+      body: (count: number) => `בסדרה: ${count} שיעורי וידאו.`,
+      start: 'לצפייה בשיעור הראשון',
       playlist: 'כל השיעורים',
     },
     cart: {
@@ -215,7 +215,7 @@ const DICTIONARIES = {
       teachingEyebrow: 'לומדים עם הרב',
       teachingTitle: 'פותחים ספר. מעמיקים יחד.',
       teachingIntroduction: 'הרב מרדכי שריקי מלמד את כתבי הרמח״ל, מתחילתם ועד סופם. בחרו חיבור והצטרפו ללימוד.',
-      allLessons: 'לכל סדרות השיעורים',
+      allLessons: 'לכל השיעורים לצפייה',
       watchLesson: 'לצפייה בשיעור הראשון',
       lessonCount: (count: number) => `${count} שיעורים בסדרה`,
       placeEyebrow: 'בית רמח״ל · ירושלים',
@@ -227,7 +227,7 @@ const DICTIONARIES = {
       nextUpdate: 'לעדכון הבא',
       visitTitle: 'נפגשים בבית המדרש',
       visitIntroduction: 'זמני השיעורים והתפילות בבית רמח״ל.',
-      coursesEyebrow: 'בית המדרש, בכל מקום',
+      coursesEyebrow: 'לצפייה',
       aboutInstitute: 'על המכון',
 
       tagline: 'מכון רמח״ל מפרסם ומלמד את כתבי רבנו רמח״ל, בהנהגת הרב מרדכי שריקי.',
@@ -245,7 +245,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'בעמוד זה', viewSchedule: 'ללוח השיעורים והתפילות' },
   },
   en: {
-    nav: { home: 'Machon Ramhal', catalogue: 'Books', courses: 'Lessons', recordings: 'Audio lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
+    nav: { home: 'Machon Ramhal', homePage: 'Home', catalogue: 'Books', courses: 'Video lessons', recordings: 'Audio lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
     catalogue: {
       title: 'Bookshop',
       intro: 'The Ramhal’s writings and commentaries.',
@@ -348,9 +348,9 @@ const DICTIONARIES = {
       },
     },
     bookCourse: {
-      title: 'Lessons on this book',
-      body: (count: number) => `${count} lessons in this series.`,
-      start: 'Start with lesson one',
+      title: 'Watch lessons on this book',
+      body: (count: number) => `${count} video lessons in this series.`,
+      start: 'Watch lesson one',
       playlist: 'All lessons',
     },
     cart: {
@@ -457,7 +457,7 @@ const DICTIONARIES = {
       teachingEyebrow: 'Study with the Rabbi',
       teachingTitle: 'Open a book. Learn together.',
       teachingIntroduction: 'Rabbi Mordechai Chriqui teaches the Ramhal’s works from beginning to end. Choose a book and join the study.',
-      allLessons: 'Explore all lesson series',
+      allLessons: 'All video lessons',
       watchLesson: 'Watch the first lesson',
       lessonCount: (count: number) => `${count} lessons in the series`,
       placeEyebrow: 'Beit Ramhal · Jerusalem',
@@ -469,7 +469,7 @@ const DICTIONARIES = {
       nextUpdate: 'Next update',
       visitTitle: 'Join us at the beit midrash',
       visitIntroduction: 'Lesson and prayer times at Beit Ramhal.',
-      coursesEyebrow: 'The beit midrash, wherever you are',
+      coursesEyebrow: 'Watch',
       aboutInstitute: 'About the institute',
 
       tagline: 'Machon Ramhal publishes and teaches the writings of the Ramhal, under the guidance of Rabbi Mordechai Chriqui.',
@@ -487,7 +487,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'On this page', viewSchedule: 'View classes and prayer times' },
   },
   fr: {
-    nav: { home: 'Institut Ramhal', catalogue: 'Livres', courses: 'Cours', recordings: 'Cours audio', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
+    nav: { home: 'Institut Ramhal', homePage: 'Accueil', catalogue: 'Livres', courses: 'Cours vidéo', recordings: 'Cours audio', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
     catalogue: {
       title: 'Librairie',
       intro: 'Les écrits du Ramhal et leurs commentaires.',
@@ -590,9 +590,9 @@ const DICTIONARIES = {
       },
     },
     bookCourse: {
-      title: 'Cours sur ce livre',
-      body: (count: number) => `${count} cours dans cette série.`,
-      start: 'Commencer au premier cours',
+      title: 'Regarder les cours sur ce livre',
+      body: (count: number) => `${count} cours vidéo dans cette série.`,
+      start: 'Regarder le premier cours',
       playlist: 'Tous les cours',
     },
     cart: {
@@ -699,7 +699,7 @@ const DICTIONARIES = {
       teachingEyebrow: 'Étudier avec le Rav',
       teachingTitle: 'Ouvrir un livre. Étudier ensemble.',
       teachingIntroduction: 'Le Rav Mordekhaï Chriqui enseigne les œuvres du Ramhal du début à la fin. Choisissez un livre et rejoignez l’étude.',
-      allLessons: 'Toutes les séries de cours',
+      allLessons: 'Tous les cours vidéo',
       watchLesson: 'Voir le premier cours',
       lessonCount: (count: number) => `${count} cours dans cette série`,
       placeEyebrow: 'Beit Ramhal · Jérusalem',
@@ -711,7 +711,7 @@ const DICTIONARIES = {
       nextUpdate: 'Actualité suivante',
       visitTitle: 'Retrouvons-nous au beit hamidrach',
       visitIntroduction: 'Les horaires des cours et des prières à Beit Ramhal.',
-      coursesEyebrow: 'Le beit hamidrach, partout avec vous',
+      coursesEyebrow: 'À regarder',
       aboutInstitute: 'À propos de l’institut',
 
       tagline: "L'Institut Ramhal publie et enseigne les écrits du Ramhal, sous la direction du Rav Mordekhaï Chriqui.",

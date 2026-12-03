@@ -42,7 +42,10 @@ export function LessonCard({
           <h3 className="type-heading group-hover/lesson:underline underline-offset-4">{course.title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{dict.home.lessonCount(course.lessonCount)}</p>
         </div>
-        <span className="mt-1 hidden text-sm text-teal lg:inline">{dict.bookCourse.start}</span>
+        <span className="mt-1 inline-flex shrink-0 items-center gap-1.5 text-sm text-teal">
+          <Play className="size-3.5" fill="currentColor" aria-hidden />
+          {dict.bookCourse.start}
+        </span>
       </div>
     </a>
   )
