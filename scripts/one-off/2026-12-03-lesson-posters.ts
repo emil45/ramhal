@@ -9,6 +9,13 @@
 //
 // The folder holds the four posters under the names in LESSONS below. Without
 // --apply it prints what it would add and stops.
+//
+// The first --apply stored the first landscape poster, then its portrait one
+// never reached R2: every call shared the one SKIP_STOREFRONT_REVALIDATION
+// object as its context, and the storage plugin keeps the file it uploads in the
+// context, so the second upload saw the first upload's file. Each call now gets
+// a context of its own, and a poster already stored is reused, or replaced when
+// its file is missing.
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -109,20 +116,38 @@ function richText(value: string, direction: 'rtl' | 'ltr'): NonNullable<Announce
   }
 }
 
+function ownContext() {
+  return { ...SKIP_STOREFRONT_REVALIDATION }
+}
+
+async function isStored(url: string | null | undefined): Promise<boolean> {
+  if (!url || !URL.canParse(url)) return true
+  const response = await fetch(url, { method: 'HEAD' })
+  return response.ok
+}
+
 async function uploadPoster(payload: Payload, filePath: string, alt: string): Promise<number> {
+  const filename = path.basename(filePath)
+  const existing = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, depth: 0 })
+  for (const media of existing.docs) {
+    if (await isStored(media.url)) {
+      console.log(`reused ${media.filename} (media ${media.id})`)
+      return media.id
+    }
+    await payload.delete({ collection: 'media', id: media.id, context: ownContext() })
+    console.log(`removed media ${media.id}, ${media.filename} had no file in storage`)
+  }
+
   const data = await readFile(filePath)
   const media = await payload.create({
     collection: 'media',
     locale: 'he',
     data: { alt },
-    file: { data, mimetype: 'image/jpeg', name: path.basename(filePath), size: data.length },
-    context: SKIP_STOREFRONT_REVALIDATION,
+    file: { data, mimetype: 'image/jpeg', name: filename, size: data.length },
+    context: ownContext(),
   })
-  if (media.url && URL.canParse(media.url)) {
-    const response = await fetch(media.url, { method: 'HEAD' })
-    if (!response.ok) throw new Error(`${media.url}: ${response.status}, the file did not reach storage`)
-  }
-  console.log(`stored ${media.filename}`)
+  if (!(await isStored(media.url))) throw new Error(`${media.url}: the file did not reach storage`)
+  console.log(`stored ${media.filename} (media ${media.id})`)
   return media.id
 }
 
@@ -139,7 +164,7 @@ async function addLesson(payload: Payload, folder: string, lesson: Lesson): Prom
       mobileImage: portraitId,
       startsAt: lesson.startsAt,
     },
-    context: SKIP_STOREFRONT_REVALIDATION,
+    context: ownContext(),
   })
   for (const locale of LOCALES.filter((code) => code !== 'he')) {
     await payload.update({
@@ -147,7 +172,7 @@ async function addLesson(payload: Payload, folder: string, lesson: Lesson): Prom
       id: created.id,
       locale,
       data: { title: lesson.title[locale], body: richText(lesson.body[locale], 'ltr') },
-      context: SKIP_STOREFRONT_REVALIDATION,
+      context: ownContext(),
     })
   }
   console.log(`done   announcement ${created.id} "${lesson.title.he}"`)
