@@ -122,7 +122,6 @@ export const Orders: CollectionConfig = {
       index: true,
       options: PAYMENT_STATUSES.map((value) => ({ label: PAYMENT_STATUS_LABELS[value], value })),
       admin: {
-        position: 'sidebar',
         readOnly: true,
         // Shown as a badge in the summary; kept as a field for the list column and its filter.
         components: { Cell: '/components/admin/PaymentStatusBadge#PaymentStatusBadge', Field: '/components/admin/HiddenField#HiddenField' },
@@ -139,9 +138,13 @@ export const Orders: CollectionConfig = {
       index: true,
       options: FULFILMENT_STATUSES.map((value) => ({ label: FULFILMENT_STATUS_LABELS[value], value })),
       admin: {
-        position: 'sidebar',
         condition: (data) => data.paymentStatus === 'paid',
-        components: { Cell: '/components/admin/FulfilmentStatusBadge#FulfilmentStatusBadge' },
+        // Moved by the summary's buttons, which offer only the steps that make
+        // sense next; a free dropdown beside them was a second, emptiable control.
+        components: {
+          Cell: '/components/admin/FulfilmentStatusBadge#FulfilmentStatusBadge',
+          Field: '/components/admin/HiddenField#HiddenField',
+        },
       },
     },
     {
@@ -272,7 +275,7 @@ export const Orders: CollectionConfig = {
       label: 'סה״כ',
       virtual: true,
       // The summary shows the total; this is for the list column.
-      admin: { position: 'sidebar', readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
+      admin: { readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
       hooks: {
         afterRead: [({ data }) => (data ? formatPrice(data.total, data.currency, 'he') : null)],
       },
@@ -286,7 +289,7 @@ export const Orders: CollectionConfig = {
       required: true,
       options: LOCALES.map((value) => ({ label: LOCALE_LABELS[value], value })),
       // Read in the summary, beside the phone number.
-      admin: { position: 'sidebar', readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
+      admin: { readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
       access: { update: () => false },
     },
     {

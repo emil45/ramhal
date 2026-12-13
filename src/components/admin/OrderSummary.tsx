@@ -14,7 +14,7 @@ import type { FulfilmentStatus } from '../../lib/shop/orderStatus.ts'
 const FULFILMENT_STATUS_PATH = 'fulfilmentStatus'
 
 const STEP_BUTTON_LABELS: Record<FulfilmentStatus, string> = {
-  new: 'סמן כחדשה',
+  new: 'החזר לחדשה',
   packed: 'סמן כארוזה',
   posted: 'סמן כנשלחה',
   collected: 'סמן כנאספה',
@@ -137,6 +137,11 @@ export function OrderSummary() {
             {STEP_BUTTON_LABELS[step]}
           </Button>
         ))}
+        {summary.canReopen && (
+          <Button buttonStyle="secondary" size="medium" disabled={processing} onClick={() => void moveTo('new')}>
+            {STEP_BUTTON_LABELS.new}
+          </Button>
+        )}
         <Button buttonStyle="secondary" size="medium" onClick={() => window.print()}>
           הדפסה
         </Button>

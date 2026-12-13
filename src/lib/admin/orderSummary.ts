@@ -29,6 +29,8 @@ export type OrderSummary = {
   paidAt: string | null
   fulfilmentStatus: FulfilmentStatus | null
   nextSteps: FulfilmentStatus[]
+  /** Whether the order can be put back to new, to undo a click made by mistake. */
+  canReopen: boolean
 }
 
 const COUNTRY_NAMES = new Intl.DisplayNames(LOCALE_CONFIG.he.intlTag, { type: 'region' })
@@ -94,7 +96,9 @@ export function summariseOrder(values: unknown): OrderSummary {
   const address = isRecord(customer.address) ? customer.address : {}
   const currency = readOption(CURRENCIES, order.currency)
   const paymentStatus = readOption(PAYMENT_STATUSES, order.paymentStatus)
-  const fulfilmentStatus = readOption(FULFILMENT_STATUSES, order.fulfilmentStatus)
+  // A paid order with no fulfilment status has simply not been handled yet.
+  const storedFulfilmentStatus = readOption(FULFILMENT_STATUSES, order.fulfilmentStatus)
+  const fulfilmentStatus = paymentStatus === 'paid' ? (storedFulfilmentStatus ?? 'new') : storedFulfilmentStatus
   const isPickup = order.isPickup === true
   const language = readOption(LOCALES, order.locale)
 
@@ -137,5 +141,6 @@ export function summariseOrder(values: unknown): OrderSummary {
     paidAt: paidAt ? formatAdminDateTime(paidAt) : null,
     fulfilmentStatus,
     nextSteps: nextFulfilmentSteps(paymentStatus, fulfilmentStatus, isPickup),
+    canReopen: paymentStatus === 'paid' && fulfilmentStatus !== 'new',
   }
 }

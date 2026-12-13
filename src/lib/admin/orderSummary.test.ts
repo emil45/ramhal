@@ -69,6 +69,18 @@ describe('the order summary at the top of an order', () => {
     expect(summary.shippingIsFree).toBe(true)
   })
 
+  it('reads a paid order with no fulfilment status as new', () => {
+    const summary = summariseOrder({ ...PAID_ORDER, fulfilmentStatus: null })
+    expect(summary.fulfilmentStatus).toBe('new')
+    expect(summary.nextSteps).toEqual(['packed', 'posted'])
+  })
+
+  it('lets a handled order be put back to new, but not a new or unpaid one', () => {
+    expect(summariseOrder({ ...PAID_ORDER, fulfilmentStatus: 'posted' }).canReopen).toBe(true)
+    expect(summariseOrder(PAID_ORDER).canReopen).toBe(false)
+    expect(summariseOrder({ ...PAID_ORDER, paymentStatus: 'pending', fulfilmentStatus: null }).canReopen).toBe(false)
+  })
+
   it('reads a half-loaded order as empty rather than failing', () => {
     const summary = summariseOrder({})
     expect(summary.orderNumber).toBeNull()
