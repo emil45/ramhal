@@ -212,14 +212,14 @@ export interface Order {
    * סכום בשקלים/דולרים/יורו — עד שתי ספרות עשרוניות.
    */
   total: number;
-  formattedTotal?: string | null;
   shippingZone: string;
   destinationCountry: string;
   isPickup?: boolean | null;
-  locale: 'he' | 'en' | 'fr';
   provider: string;
   providerRef?: string | null;
   paidAt?: string | null;
+  formattedTotal?: string | null;
+  locale: 'he' | 'en' | 'fr';
   publicToken: string;
   updatedAt: string;
 }
@@ -242,37 +242,74 @@ export interface Book {
    * השם או הקרדיט המדויק שיופיע בעמוד הספר, למשל הרב בצלאל נאור.
    */
   creatorCredit?: string | null;
+  bookLanguage: 'he' | 'fr' | 'en' | 'he-fr' | 'aramaic-fr' | 'unknown';
   /**
-   * עיר ההוצאה לאור, אם היא ידועה.
+   * סוג החיבור (למשל: סידורים ומחזורים) — לא השפה.
    */
-  publicationPlace?: string | null;
+  category?: (number | null) | Category;
+  /**
+   * בטלו את הסימון לספר של הוצאה אחרת; הוא יופיע בחנות תחת ׳הוצאות נוספות׳.
+   */
+  fromInstitute?: boolean | null;
   /**
    * השאירו ריק כאשר ההוצאה היא מכון רמח״ל בלבד; מלאו כאשר יש שם אחר או הוצאה משותפת.
    */
   publisherName?: string | null;
   /**
+   * למשל תשפ״ו.
+   */
+  hebrewYear?: string | null;
+  /**
+   * עיר ההוצאה לאור, אם היא ידועה.
+   */
+  publicationPlace?: string | null;
+  /**
    * למשל 256 עמ׳ בעברית; 3 עמ׳ באנגלית (תקציר).
    */
   extent?: string | null;
   /**
+   * אם קיים לספר מספר ISBN מודפס.
+   */
+  isbn?: string | null;
+  /**
    * שמות נותני ההסכמות או ההמלצות, כפי שיופיעו בעמוד הספר.
    */
   endorsementCredits?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  /**
+   * קובע את הופעת הספר תחת "חדש באתר". השאירו ריק אם תאריך הפרסום האמיתי אינו ידוע.
+   */
+  publishedAt?: string | null;
+  /**
+   * מחיר אחד לכל מטבע. ספר בלי מחיר במטבע מסוים מוצג, אבל אי אפשר לקנות אותו במטבע הזה.
+   */
+  prices: {
+    currency: 'ILS' | 'EUR' | 'USD';
+    /**
+     * עד שתי ספרות עשרוניות, למשל 55 או 55.50.
+     */
+    amount: number;
+    /**
+     * לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את הסכום בפועל, עם תווית ׳מבצע׳.
+     */
+    compareAtAmount?: number | null;
+    id?: string | null;
+  }[];
+  /**
+   * בטלו את הסימון כשהספר אזל; הוא נשאר בקטלוג אבל אי אפשר להזמין אותו.
+   */
+  inStock?: boolean | null;
+  /**
+   * מציג תווית ׳חדש׳ על הספר בחנות, עד שמבטלים את הסימון.
+   */
+  markedNew?: boolean | null;
+  /**
+   * הספר מופיע בדף הבית, אחרי הספרים החדשים, עד שמבטלים את הסימון.
+   */
+  featuredOnHomepage?: boolean | null;
+  /**
+   * כמה יחידות משלוח סופר הספר הזה בחישוב עלות המשלוח (בדרך כלל 1).
+   */
+  shippingUnits: number;
   cover?: (number | null) | Media;
   gallery?:
     | {
@@ -305,22 +342,25 @@ export interface Book {
         id?: string | null;
       }[]
     | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * כמה עמודים מהספר (או הספר כולו) לקריאה באתר. עד 10MB. כשהשדה מלא מופיע בעמוד הספר כפתור ״דוגמא מהספר״.
    */
   previewPdf?: (number | null) | Media;
-  /**
-   * קובע את הופעת הספר תחת "חדש באתר". השאירו ריק אם תאריך הפרסום האמיתי אינו ידוע.
-   */
-  publishedAt?: string | null;
-  /**
-   * למשל תשפ״ו.
-   */
-  hebrewYear?: string | null;
-  /**
-   * אם קיים לספר מספר ISBN מודפס.
-   */
-  isbn?: string | null;
   /**
    * סדרות השיעורים שמוגדרות על הספר הזה. הקישור נקבע בעמוד השיעורים, ומופיע כאן לעיון.
    */
@@ -329,22 +369,6 @@ export interface Book {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  prices: {
-    currency: 'ILS' | 'EUR' | 'USD';
-    /**
-     * עד שתי ספרות עשרוניות, למשל 55 או 55.50.
-     */
-    amount: number;
-    /**
-     * לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את הסכום בפועל, עם תווית ׳מבצע׳.
-     */
-    compareAtAmount?: number | null;
-    id?: string | null;
-  }[];
-  /**
-   * כמה יחידות משלוח סופר הספר הזה בחישוב עלות המשלוח (בדרך כלל 1).
-   */
-  shippingUnits: number;
   /**
    * כתובת ה-URL הציבורית והיחידה של הספר, זהה בכל שפה. נוצרת אוטומטית מהכותרת; שינוי ידני אפשרי אך חייב להישאר ייחודי בכל הקטלוג.
    */
@@ -367,24 +391,6 @@ export interface Book {
    * למשל, כותרת הספר המקביל שההתאמה אליו לא הייתה ודאית.
    */
   reviewNote?: string | null;
-  bookLanguage: 'he' | 'fr' | 'en' | 'he-fr' | 'aramaic-fr' | 'unknown';
-  /**
-   * סוג החיבור (למשל: סידורים ומחזורים) — לא השפה. שפת הספר נקבעת בשדה ׳שפת החיבור׳ למעלה.
-   */
-  category?: (number | null) | Category;
-  /**
-   * בטלו את הסימון לספר של הוצאה אחרת; הוא יופיע בחנות תחת ׳הוצאות נוספות׳. את שם ההוצאה כותבים בשדה ׳הוצאה לאור׳.
-   */
-  fromInstitute?: boolean | null;
-  /**
-   * מציג תווית ׳חדש׳ על הספר בחנות, עד שמבטלים את הסימון.
-   */
-  markedNew?: boolean | null;
-  /**
-   * הספר מופיע בדף הבית, אחרי הספרים החדשים, עד שמבטלים את הסימון.
-   */
-  featuredOnHomepage?: boolean | null;
-  inStock?: boolean | null;
   slug?: string | null;
   legacyUrls?:
     | {
@@ -394,6 +400,24 @@ export interface Book {
     | null;
   importKey?: string | null;
   importedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * קטגוריה מתארת את סוג החיבור (למשל: סידורים ומחזורים) — לא את השפה. שפת הספר נקבעת בשדה ׳שפת החיבור׳ שבכל ספר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  displayTitle?: string | null;
+  displayTitleLocale?: string | null;
+  title?: string | null;
+  /**
+   * נוצרת אוטומטית מהכותרת. שינוי ידני משנה גם את כתובת האתר הציבורית של הקטגוריה.
+   */
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -476,24 +500,6 @@ export interface Series {
    * כמה סרטונים יש בפלייליסט. כשמעלים שיעורים חדשים — מעדכנים כאן.
    */
   lessonCount: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * קטגוריה מתארת את סוג החיבור (למשל: סידורים ומחזורים) — לא את השפה. שפת הספר נקבעת בשדה ׳שפת החיבור׳ שבכל ספר.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  displayTitle?: string | null;
-  displayTitleLocale?: string | null;
-  title?: string | null;
-  /**
-   * נוצרת אוטומטית מהכותרת. שינוי ידני משנה גם את כתובת האתר הציבורית של הקטגוריה.
-   */
-  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1187,14 +1193,14 @@ export interface OrdersSelect<T extends boolean = true> {
   subtotal?: T;
   shippingCost?: T;
   total?: T;
-  formattedTotal?: T;
   shippingZone?: T;
   destinationCountry?: T;
   isPickup?: T;
-  locale?: T;
   provider?: T;
   providerRef?: T;
   paidAt?: T;
+  formattedTotal?: T;
+  locale?: T;
   publicToken?: T;
   updatedAt?: T;
 }
@@ -1208,11 +1214,28 @@ export interface BooksSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
   creatorCredit?: T;
-  publicationPlace?: T;
+  bookLanguage?: T;
+  category?: T;
+  fromInstitute?: T;
   publisherName?: T;
+  hebrewYear?: T;
+  publicationPlace?: T;
   extent?: T;
+  isbn?: T;
   endorsementCredits?: T;
-  description?: T;
+  publishedAt?: T;
+  prices?:
+    | T
+    | {
+        currency?: T;
+        amount?: T;
+        compareAtAmount?: T;
+        id?: T;
+      };
+  inStock?: T;
+  markedNew?: T;
+  featuredOnHomepage?: T;
+  shippingUnits?: T;
   cover?: T;
   gallery?:
     | T
@@ -1233,30 +1256,13 @@ export interface BooksSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  description?: T;
   previewPdf?: T;
-  publishedAt?: T;
-  hebrewYear?: T;
-  isbn?: T;
   lessonSeries?: T;
-  prices?:
-    | T
-    | {
-        currency?: T;
-        amount?: T;
-        compareAtAmount?: T;
-        id?: T;
-      };
-  shippingUnits?: T;
   urlSlug?: T;
   needsReview?: T;
   reviewReasons?: T;
   reviewNote?: T;
-  bookLanguage?: T;
-  category?: T;
-  fromInstitute?: T;
-  markedNew?: T;
-  featuredOnHomepage?: T;
-  inStock?: T;
   slug?: T;
   legacyUrls?:
     | T

@@ -4,25 +4,13 @@ import { generateSlugFromTitle } from './hooks/generateSlugFromTitle.ts'
 import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
 import { bookPreviewPath } from '../lib/admin/adminPreview.ts'
+import { BOOK_LANGUAGES } from '../lib/books/bookLanguages.ts'
 import { CURRENCIES } from '../lib/shop/currency.ts'
 import { validateCompareAtAmount } from '../lib/admin/validateCompareAtAmount.ts'
 import { validateMoneyAmount } from '../lib/admin/validateMoneyAmount.ts'
 import { validateSwatch } from '../lib/admin/validateSwatch.ts'
 
 import type { CollectionConfig } from 'payload'
-
-const BOOK_LANGUAGES = [
-  { label: 'עברית', value: 'he' },
-  { label: 'Français', value: 'fr' },
-  { label: 'English', value: 'en' },
-  { label: 'עברית/צרפתית', value: 'he-fr' },
-  { label: 'ארמית/צרפתית', value: 'aramaic-fr' },
-  // A Latin-script title with no shelf category is genuinely ambiguous
-  // between French and English — script detection cannot tell them apart.
-  // Guessing "English" here once corrupted the French catalogue. This value
-  // preserves that uncertainty.
-  { label: 'לא ידוע (דורש בדיקה)', value: 'unknown' },
-]
 
 // Why each book might need a human look before it's trusted — see
 // scripts/scrape/reconcile.mjs, which computes these before import.
@@ -66,10 +54,20 @@ export const Books: CollectionConfig = {
   fields: [
     ...localizedDisplayTitleFields(),
     {
+      // The book as the shop shows it, in every language, before any input.
+      // Presentational only: it stores nothing and reads the saved book.
+      name: 'bookSummary',
+      type: 'ui',
+      label: 'סיכום הספר',
+      admin: { components: { Field: '/components/admin/BookSummary#BookSummary' } },
+    },
+    {
+      // Tabs and rows are layout only: regrouping fields here never changes the database.
       type: 'tabs',
       tabs: [
         {
           label: 'פרטי הספר',
+          description: 'מה הספר, באיזו שפה נכתב ומי הוציא אותו.',
           fields: [
             {
               name: 'title',
@@ -89,47 +87,107 @@ export const Books: CollectionConfig = {
               localized: true,
             },
             {
+              name: 'creatorCredit',
+              type: 'text',
+              label: 'מחבר / עורך',
+              localized: true,
+              admin: {
+                description: 'השם או הקרדיט המדויק שיופיע בעמוד הספר, למשל הרב בצלאל נאור.',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  // The language the book is WRITTEN in — not the locale it is described in.
+                  // See CLAUDE.md.
+                  name: 'bookLanguage',
+                  type: 'select',
+                  label: 'שפת החיבור',
+                  required: true,
+                  options: [...BOOK_LANGUAGES],
+                  admin: { width: '50%' },
+                },
+                {
+                  // What KIND of work this is (a siddur, say) — never its language.
+                  // Language lives only in bookLanguage beside it; the two used to
+                  // duplicate each other. Not required: the importer only sets this
+                  // from a human-reviewed list, so most books are left uncategorised
+                  // rather than guessed.
+                  name: 'category',
+                  type: 'relationship',
+                  label: 'קטגוריה',
+                  relationTo: 'categories',
+                  admin: {
+                    width: '50%',
+                    description: 'סוג החיבור (למשל: סידורים ומחזורים) — לא השפה.',
+                  },
+                },
+              ],
+            },
+            {
+              // Publisher is a field, like language, never a category: the shop's
+              // two shelves are the institute's own books and everyone else's.
+              name: 'fromInstitute',
+              type: 'checkbox',
+              label: 'בהוצאת מכון רמח״ל',
+              defaultValue: true,
+              admin: {
+                description: 'בטלו את הסימון לספר של הוצאה אחרת; הוא יופיע בחנות תחת ׳הוצאות נוספות׳.',
+              },
+            },
+            {
+              name: 'publisherName',
+              type: 'text',
+              label: 'הוצאה לאור',
+              localized: true,
+              admin: {
+                description: 'השאירו ריק כאשר ההוצאה היא מכון רמח״ל בלבד; מלאו כאשר יש שם אחר או הוצאה משותפת.',
+              },
+            },
+            {
               type: 'collapsible',
               label: 'פרטים ביבליוגרפיים',
               admin: {
                 initCollapsed: true,
+                description: 'שנה, היקף, ISBN והסכמות. לא חובה.',
               },
               fields: [
                 {
-                  name: 'creatorCredit',
-                  type: 'text',
-                  label: 'מחבר / עורך',
-                  localized: true,
-                  admin: {
-                    description: 'השם או הקרדיט המדויק שיופיע בעמוד הספר, למשל הרב בצלאל נאור.',
-                  },
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'hebrewYear',
+                      type: 'text',
+                      label: 'שנה עברית',
+                      admin: { width: '50%', description: 'למשל תשפ״ו.' },
+                    },
+                    {
+                      name: 'publicationPlace',
+                      type: 'text',
+                      label: 'מקום הוצאה',
+                      localized: true,
+                      admin: { width: '50%', description: 'עיר ההוצאה לאור, אם היא ידועה.' },
+                    },
+                  ],
                 },
                 {
-                  name: 'publicationPlace',
-                  type: 'text',
-                  label: 'מקום הוצאה',
-                  localized: true,
-                  admin: {
-                    description: 'עיר ההוצאה לאור, אם היא ידועה.',
-                  },
-                },
-                {
-                  name: 'publisherName',
-                  type: 'text',
-                  label: 'הוצאה לאור',
-                  localized: true,
-                  admin: {
-                    description: 'השאירו ריק כאשר ההוצאה היא מכון רמח״ל בלבד; מלאו כאשר יש שם אחר או הוצאה משותפת.',
-                  },
-                },
-                {
-                  name: 'extent',
-                  type: 'text',
-                  label: 'היקף הספר',
-                  localized: true,
-                  admin: {
-                    description: 'למשל 256 עמ׳ בעברית; 3 עמ׳ באנגלית (תקציר).',
-                  },
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'extent',
+                      type: 'text',
+                      label: 'היקף הספר',
+                      localized: true,
+                      admin: { width: '50%', description: 'למשל 256 עמ׳ בעברית; 3 עמ׳ באנגלית (תקציר).' },
+                    },
+                    {
+                      name: 'isbn',
+                      type: 'text',
+                      label: 'מספר ISBN',
+                      admin: { width: '50%', description: 'אם קיים לספר מספר ISBN מודפס.' },
+                    },
+                  ],
                 },
                 {
                   name: 'endorsementCredits',
@@ -140,137 +198,21 @@ export const Books: CollectionConfig = {
                     description: 'שמות נותני ההסכמות או ההמלצות, כפי שיופיעו בעמוד הספר.',
                   },
                 },
-              ],
-            },
-            {
-              name: 'description',
-              type: 'richText',
-              label: 'תיאור',
-              localized: true,
-              // No fallback: a missing translation must read as absent, not
-              // backfilled with Hebrew prose.
-            },
-            {
-              name: 'cover',
-              type: 'upload',
-              label: 'עטיפה',
-              relationTo: 'media',
-              admin: {
-                components: { Cell: '/components/admin/CoverThumbnail#CoverThumbnail' },
-              },
-            },
-            {
-              name: 'gallery',
-              type: 'array',
-              label: 'גלריה',
-              labels: { singular: 'תמונה', plural: 'תמונות' },
-              fields: [
                 {
-                  name: 'image',
-                  type: 'upload',
-                  label: 'תמונה',
-                  relationTo: 'media',
-                  required: true,
+                  name: 'publishedAt',
+                  type: 'date',
+                  label: 'תאריך פרסום',
+                  admin: {
+                    description: 'קובע את הופעת הספר תחת "חדש באתר". השאירו ריק אם תאריך הפרסום האמיתי אינו ידוע.',
+                  },
                 },
               ],
-            },
-            {
-              name: 'colors',
-              type: 'array',
-              label: 'צבעים',
-              labels: { singular: 'צבע', plural: 'צבעים' },
-              admin: {
-                description: 'לספר שיוצא בכמה צבעי כריכה (למשל הגדה חומה ולבנה). אותו מחיר לכולם; הלקוח בוחר צבע בעמוד הספר, והצבע נרשם בהזמנה. השאירו ריק לספר בצבע אחד.',
-                components: { RowLabel: '/components/admin/ColorRowLabel#ColorRowLabel' },
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'name',
-                      type: 'text',
-                      label: 'שם הצבע',
-                      required: true,
-                      // Not localized: a Payload write in a language the book has no
-                      // text in saves nothing for an array row, so a per-language name
-                      // would be blank on every page of a Hebrew-only book.
-                      admin: { description: 'למשל: חום. אותו שם מוצג בכל השפות.' },
-                    },
-                    {
-                      name: 'swatch',
-                      type: 'text',
-                      label: 'גוון',
-                      required: true,
-                      validate: validateSwatch,
-                      admin: {
-                        description: 'הגוון שמוצג ללקוח ליד שם הצבע.',
-                        components: { Field: '/components/admin/SwatchField#SwatchField' },
-                      },
-                    },
-                  ],
-                },
-                {
-                  name: 'images',
-                  type: 'array',
-                  label: 'תמונות בצבע הזה',
-                  labels: { singular: 'תמונה', plural: 'תמונות' },
-                  admin: { description: 'התמונה הראשונה היא העטיפה שמוצגת כשהצבע נבחר. ללא תמונות יוצגו תמונות הספר הרגילות.' },
-                  fields: [{ name: 'image', type: 'upload', label: 'תמונה', relationTo: 'media', required: true }],
-                },
-              ],
-            },
-            {
-              name: 'previewPdf',
-              type: 'upload',
-              label: 'קובץ דוגמא (PDF)',
-              relationTo: 'media',
-              // The picker would otherwise offer every image on the site.
-              filterOptions: { mimeType: { equals: 'application/pdf' } },
-              admin: {
-                description: 'כמה עמודים מהספר (או הספר כולו) לקריאה באתר. עד 10MB. כשהשדה מלא מופיע בעמוד הספר כפתור ״דוגמא מהספר״.',
-              },
-            },
-            {
-              name: 'publishedAt',
-              type: 'date',
-              label: 'תאריך פרסום',
-              admin: {
-                description: 'קובע את הופעת הספר תחת "חדש באתר". השאירו ריק אם תאריך הפרסום האמיתי אינו ידוע.',
-              },
-            },
-            {
-              name: 'hebrewYear',
-              type: 'text',
-              label: 'שנה עברית',
-              admin: {
-                description: 'למשל תשפ״ו.',
-              },
-            },
-            {
-              name: 'isbn',
-              type: 'text',
-              label: 'מספר ISBN',
-              admin: {
-                description: 'אם קיים לספר מספר ISBN מודפס.',
-              },
-            },
-            {
-              name: 'lessonSeries',
-              type: 'join',
-              label: 'שיעורים על הספר',
-              collection: 'series',
-              on: 'relatedBooks',
-              admin: {
-                description: 'סדרות השיעורים שמוגדרות על הספר הזה. הקישור נקבע בעמוד השיעורים, ומופיע כאן לעיון.',
-                defaultColumns: ['displayTitle', 'lessonCount'],
-                allowCreate: false,
-              },
             },
           ],
         },
         {
           label: 'מחיר ומלאי',
+          description: 'מה הספר עולה, האם אפשר להזמין אותו, ואיך הוא מוצג בחנות.',
           fields: [
             {
               name: 'prices',
@@ -280,7 +222,11 @@ export const Books: CollectionConfig = {
               required: true,
               minRows: 1,
               admin: {
-                components: { Cell: '/components/admin/PriceList#PriceList' },
+                description: 'מחיר אחד לכל מטבע. ספר בלי מחיר במטבע מסוים מוצג, אבל אי אפשר לקנות אותו במטבע הזה.',
+                components: {
+                  Cell: '/components/admin/PriceList#PriceList',
+                  RowLabel: '/components/admin/PriceRowLabel#PriceRowLabel',
+                },
               },
               fields: [
                 {
@@ -320,6 +266,34 @@ export const Books: CollectionConfig = {
               ],
             },
             {
+              name: 'inStock',
+              type: 'checkbox',
+              label: 'במלאי',
+              defaultValue: true,
+              admin: {
+                description: 'בטלו את הסימון כשהספר אזל; הוא נשאר בקטלוג אבל אי אפשר להזמין אותו.',
+                components: { Cell: '/components/admin/StockBadge#StockBadge' },
+              },
+            },
+            {
+              name: 'markedNew',
+              type: 'checkbox',
+              label: 'חדש',
+              defaultValue: false,
+              admin: {
+                description: 'מציג תווית ׳חדש׳ על הספר בחנות, עד שמבטלים את הסימון.',
+              },
+            },
+            {
+              name: 'featuredOnHomepage',
+              type: 'checkbox',
+              label: 'מוצג בדף הבית',
+              defaultValue: false,
+              admin: {
+                description: 'הספר מופיע בדף הבית, אחרי הספרים החדשים, עד שמבטלים את הסימון.',
+              },
+            },
+            {
               name: 'shippingUnits',
               type: 'number',
               label: 'יחידות משלוח',
@@ -328,6 +302,121 @@ export const Books: CollectionConfig = {
               min: 1,
               admin: {
                 description: 'כמה יחידות משלוח סופר הספר הזה בחישוב עלות המשלוח (בדרך כלל 1).',
+              },
+            },
+          ],
+        },
+        {
+          label: 'תמונות וצבעים',
+          description: 'העטיפה היא התמונה הראשונה שרואים בחנות; הגלריה מוצגת בעמוד הספר.',
+          fields: [
+            {
+              name: 'cover',
+              type: 'upload',
+              label: 'עטיפה',
+              relationTo: 'media',
+              admin: {
+                components: { Cell: '/components/admin/CoverThumbnail#CoverThumbnail' },
+              },
+            },
+            {
+              name: 'gallery',
+              type: 'array',
+              label: 'גלריה',
+              labels: { singular: 'תמונה', plural: 'תמונות' },
+              fields: [
+                {
+                  name: 'image',
+                  type: 'upload',
+                  label: 'תמונה',
+                  relationTo: 'media',
+                  required: true,
+                },
+              ],
+            },
+            {
+              name: 'colors',
+              type: 'array',
+              label: 'צבעים',
+              labels: { singular: 'צבע', plural: 'צבעים' },
+              admin: {
+                description: 'לספר שיוצא בכמה צבעי כריכה (למשל הגדה חומה ולבנה). אותו מחיר לכולם; הלקוח בוחר צבע בעמוד הספר, והצבע נרשם בהזמנה. השאירו ריק לספר בצבע אחד.',
+                // Each row is named by its swatch and colour, so closed rows still read clearly.
+                initCollapsed: true,
+                components: { RowLabel: '/components/admin/ColorRowLabel#ColorRowLabel' },
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'name',
+                      type: 'text',
+                      label: 'שם הצבע',
+                      required: true,
+                      // Not localized: a Payload write in a language the book has no
+                      // text in saves nothing for an array row, so a per-language name
+                      // would be blank on every page of a Hebrew-only book.
+                      admin: { description: 'למשל: חום. אותו שם מוצג בכל השפות.' },
+                    },
+                    {
+                      name: 'swatch',
+                      type: 'text',
+                      label: 'גוון',
+                      required: true,
+                      validate: validateSwatch,
+                      admin: {
+                        description: 'הגוון שמוצג ללקוח ליד שם הצבע.',
+                        components: { Field: '/components/admin/SwatchField#SwatchField' },
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'images',
+                  type: 'array',
+                  label: 'תמונות בצבע הזה',
+                  labels: { singular: 'תמונה', plural: 'תמונות' },
+                  admin: { description: 'התמונה הראשונה היא העטיפה שמוצגת כשהצבע נבחר. ללא תמונות יוצגו תמונות הספר הרגילות.' },
+                  fields: [{ name: 'image', type: 'upload', label: 'תמונה', relationTo: 'media', required: true }],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'תיאור ודוגמא',
+          description: 'התיאור נכתב לכל שפה בנפרד. בוחרים שפה בטבלה שלמעלה או בכפתור השפה בראש העמוד.',
+          fields: [
+            {
+              name: 'description',
+              type: 'richText',
+              label: 'תיאור',
+              localized: true,
+              // No fallback: a missing translation must read as absent, not
+              // backfilled with Hebrew prose.
+            },
+            {
+              name: 'previewPdf',
+              type: 'upload',
+              label: 'קובץ דוגמא (PDF)',
+              relationTo: 'media',
+              // The picker would otherwise offer every image on the site.
+              filterOptions: { mimeType: { equals: 'application/pdf' } },
+              admin: {
+                description: 'כמה עמודים מהספר (או הספר כולו) לקריאה באתר. עד 10MB. כשהשדה מלא מופיע בעמוד הספר כפתור ״דוגמא מהספר״.',
+              },
+            },
+            {
+              name: 'lessonSeries',
+              type: 'join',
+              label: 'שיעורים על הספר',
+              collection: 'series',
+              on: 'relatedBooks',
+              admin: {
+                description: 'סדרות השיעורים שמוגדרות על הספר הזה. הקישור נקבע בעמוד השיעורים, ומופיע כאן לעיון.',
+                defaultColumns: ['displayTitle', 'lessonCount'],
+                allowCreate: false,
               },
             },
           ],
@@ -376,73 +465,6 @@ export const Books: CollectionConfig = {
           ],
         },
       ],
-    },
-    {
-      // The language the book is WRITTEN in — not the locale it is described in.
-      // See CLAUDE.md.
-      name: 'bookLanguage',
-      type: 'select',
-      label: 'שפת החיבור',
-      required: true,
-      options: BOOK_LANGUAGES,
-      admin: { position: 'sidebar' },
-    },
-    {
-      // What KIND of work this is (a siddur, say) — never its language.
-      // Language lives only in bookLanguage above; the two used to duplicate
-      // each other. Not required: the
-      // importer only sets this from a human-reviewed list, so most books
-      // are left uncategorised rather than guessed.
-      name: 'category',
-      type: 'relationship',
-      label: 'קטגוריה',
-      relationTo: 'categories',
-      admin: {
-        position: 'sidebar',
-        description: 'סוג החיבור (למשל: סידורים ומחזורים) — לא השפה. שפת הספר נקבעת בשדה ׳שפת החיבור׳ למעלה.',
-      },
-    },
-    {
-      // Publisher is a field, like language, never a category: the shop's
-      // two shelves are the institute's own books and everyone else's.
-      name: 'fromInstitute',
-      type: 'checkbox',
-      label: 'בהוצאת מכון רמח״ל',
-      defaultValue: true,
-      admin: {
-        position: 'sidebar',
-        description: 'בטלו את הסימון לספר של הוצאה אחרת; הוא יופיע בחנות תחת ׳הוצאות נוספות׳. את שם ההוצאה כותבים בשדה ׳הוצאה לאור׳.',
-      },
-    },
-    {
-      name: 'markedNew',
-      type: 'checkbox',
-      label: 'חדש',
-      defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description: 'מציג תווית ׳חדש׳ על הספר בחנות, עד שמבטלים את הסימון.',
-      },
-    },
-    {
-      name: 'featuredOnHomepage',
-      type: 'checkbox',
-      label: 'מוצג בדף הבית',
-      defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description: 'הספר מופיע בדף הבית, אחרי הספרים החדשים, עד שמבטלים את הסימון.',
-      },
-    },
-    {
-      name: 'inStock',
-      type: 'checkbox',
-      label: 'במלאי',
-      defaultValue: true,
-      admin: {
-        position: 'sidebar',
-        components: { Cell: '/components/admin/StockBadge#StockBadge' },
-      },
     },
     {
       // Legacy, per-locale slug — kept for redirecting old locale-scoped URLs,

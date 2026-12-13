@@ -29,10 +29,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BookSummary as BookSummary_e0af2ff3a1338a2ec878948d659aea38 } from '../../../components/admin/BookSummary'
 import { CoverThumbnail as CoverThumbnail_d182782dca98d2714f9c94f6bbab659e } from '../../../components/admin/CoverThumbnail'
 import { SwatchField as SwatchField_4a5f4a1e2a32af2381d291c2ea792a16 } from '../../../components/admin/SwatchField'
 import { ColorRowLabel as ColorRowLabel_4673ac1f44b6ffdfedd94c386f83b8c1 } from '../../../components/admin/ColorRowLabel'
 import { PriceList as PriceList_0ec60e1a05a1558847842fb1309b91f2 } from '../../../components/admin/PriceList'
+import { PriceRowLabel as PriceRowLabel_bbbe891bb4390bdda0f78a9cecee8829 } from '../../../components/admin/PriceRowLabel'
 import { StockBadge as StockBadge_b57a770e39aa574ceac797d1df421607 } from '../../../components/admin/StockBadge'
 import { BookQuickFilters as BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab } from '../../../components/admin/BookQuickFilters'
 import { AltTextCell as AltTextCell_28ba22f1830e9779422f4e121b2408ad } from '../../../components/admin/AltTextCell'
@@ -78,10 +80,12 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/BookSummary#BookSummary": BookSummary_e0af2ff3a1338a2ec878948d659aea38,
   "/components/admin/CoverThumbnail#CoverThumbnail": CoverThumbnail_d182782dca98d2714f9c94f6bbab659e,
   "/components/admin/SwatchField#SwatchField": SwatchField_4a5f4a1e2a32af2381d291c2ea792a16,
   "/components/admin/ColorRowLabel#ColorRowLabel": ColorRowLabel_4673ac1f44b6ffdfedd94c386f83b8c1,
   "/components/admin/PriceList#PriceList": PriceList_0ec60e1a05a1558847842fb1309b91f2,
+  "/components/admin/PriceRowLabel#PriceRowLabel": PriceRowLabel_bbbe891bb4390bdda0f78a9cecee8829,
   "/components/admin/StockBadge#StockBadge": StockBadge_b57a770e39aa574ceac797d1df421607,
   "/components/admin/BookQuickFilters#BookQuickFilters": BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab,
   "/components/admin/AltTextCell#AltTextCell": AltTextCell_28ba22f1830e9779422f4e121b2408ad,
