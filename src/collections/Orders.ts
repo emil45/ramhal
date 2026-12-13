@@ -78,8 +78,17 @@ export const Orders: CollectionConfig = {
       type: 'number',
       label: 'מספר הזמנה',
       virtual: true,
-      admin: { readOnly: true },
+      // The summary at the top of the form shows it; kept as a field for the list column.
+      admin: { readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
       hooks: { afterRead: [({ data }) => data?.id ?? null] },
+    },
+    {
+      // What the person packing the order reads first. Presentational only:
+      // it stores nothing and reads the fields below.
+      name: 'orderSummary',
+      type: 'ui',
+      label: 'סיכום ההזמנה',
+      admin: { components: { Field: '/components/admin/OrderSummary#OrderSummary' } },
     },
     {
       // See orderContactFields: written from `customer` on every save, never edited.
@@ -115,7 +124,8 @@ export const Orders: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        components: { Cell: '/components/admin/PaymentStatusBadge#PaymentStatusBadge' },
+        // Shown as a badge in the summary; kept as a field for the list column and its filter.
+        components: { Cell: '/components/admin/PaymentStatusBadge#PaymentStatusBadge', Field: '/components/admin/HiddenField#HiddenField' },
       },
       access: { update: () => false },
     },
@@ -135,52 +145,78 @@ export const Orders: CollectionConfig = {
       },
     },
     {
-      name: 'customer',
-      type: 'group',
-      label: 'לקוח',
+      // Shown in full in the summary above; opened only to correct a detail.
+      type: 'collapsible',
+      label: 'תיקון פרטי הלקוח',
+      admin: { initCollapsed: true },
       fields: [
-        { name: 'name', type: 'text', label: 'שם', required: true },
-        { name: 'email', type: 'email', label: 'דוא״ל', required: true },
-        { name: 'phone', type: 'text', label: 'טלפון', required: true },
         {
-          name: 'address',
+          name: 'customer',
           type: 'group',
-          label: 'כתובת למשלוח',
+          label: 'לקוח',
           fields: [
-            { name: 'line1', type: 'text', label: 'רחוב ומספר' },
-            { name: 'line2', type: 'text', label: 'כתובת — המשך' },
-            { name: 'city', type: 'text', label: 'עיר' },
-            { name: 'postalCode', type: 'text', label: 'מיקוד' },
+            { name: 'name', type: 'text', label: 'שם', required: true },
+            { name: 'email', type: 'email', label: 'דוא״ל', required: true },
+            { name: 'phone', type: 'text', label: 'טלפון', required: true },
+            {
+              name: 'address',
+              type: 'group',
+              label: 'כתובת למשלוח',
+              fields: [
+                { name: 'line1', type: 'text', label: 'רחוב ומספר' },
+                { name: 'line2', type: 'text', label: 'כתובת — המשך' },
+                { name: 'city', type: 'text', label: 'עיר' },
+                { name: 'postalCode', type: 'text', label: 'מיקוד' },
+              ],
+            },
           ],
         },
       ],
     },
     {
-      name: 'lines',
-      type: 'array',
-      label: 'פריטים',
-      labels: { singular: 'פריט', plural: 'פריטים' },
-      required: true,
-      minRows: 1,
-      ...setByServerOnly(),
+      // The record exactly as the server wrote it at the sale; nobody edits
+      // these, and the summary above already says what they mean.
+      type: 'collapsible',
+      label: 'פרטים מלאים של התשלום והמשלוח',
+      admin: { initCollapsed: true },
       fields: [
         {
-          // Only a convenience link back to the catalogue: the book may be
-          // deleted later (the reference then goes blank), and the fields
-          // below still say exactly what was sold.
-          name: 'book',
-          type: 'relationship',
-          label: 'ספר',
-          relationTo: 'books',
-        },
-        { name: 'title', type: 'text', label: 'כותרת כפי שנמכרה', required: true },
-        {
-          name: 'unitPrice',
-          type: 'number',
-          label: 'מחיר ליחידה ששולם',
+          name: 'lines',
+          type: 'array',
+          label: 'פריטים',
+          labels: { singular: 'פריט', plural: 'פריטים' },
           required: true,
-          min: 0,
-          admin: { description: MAJOR_UNITS_NOTE },
+          minRows: 1,
+          ...setByServerOnly(),
+          fields: [
+            {
+              // Only a convenience link back to the catalogue: the book may be
+              // deleted later (the reference then goes blank), and the fields
+              // below still say exactly what was sold.
+              name: 'book',
+              type: 'relationship',
+              label: 'ספר',
+              relationTo: 'books',
+            },
+            { name: 'title', type: 'text', label: 'כותרת כפי שנמכרה', required: true },
+            {
+              name: 'unitPrice',
+              type: 'number',
+              label: 'מחיר ליחידה ששולם',
+              required: true,
+              min: 0,
+              admin: { description: MAJOR_UNITS_NOTE },
+            },
+            {
+              name: 'currency',
+              type: 'select',
+              label: 'מטבע',
+              required: true,
+              options: CURRENCIES.map((currency) => ({ label: currency, value: currency })),
+            },
+            { name: 'quantity', type: 'number', label: 'כמות', required: true, min: 1 },
+            { name: 'shippingUnits', type: 'number', label: 'יחידות משלוח (כפי שנספרו)', required: true, min: 1 },
+          ],
         },
         {
           name: 'currency',
@@ -188,42 +224,45 @@ export const Orders: CollectionConfig = {
           label: 'מטבע',
           required: true,
           options: CURRENCIES.map((currency) => ({ label: currency, value: currency })),
+          ...setByServerOnly(),
         },
-        { name: 'quantity', type: 'number', label: 'כמות', required: true, min: 1 },
-        { name: 'shippingUnits', type: 'number', label: 'יחידות משלוח (כפי שנספרו)', required: true, min: 1 },
+        {
+          name: 'subtotal',
+          type: 'number',
+          label: 'סכום ביניים',
+          required: true,
+          min: 0,
+          ...setByServerOnly(MAJOR_UNITS_NOTE),
+        },
+        {
+          name: 'shippingCost',
+          type: 'number',
+          label: 'עלות משלוח',
+          required: true,
+          min: 0,
+          ...setByServerOnly(MAJOR_UNITS_NOTE),
+        },
+        {
+          name: 'total',
+          type: 'number',
+          label: 'סה״כ',
+          required: true,
+          min: 0,
+          ...setByServerOnly(MAJOR_UNITS_NOTE),
+        },
+        { name: 'shippingZone', type: 'text', label: 'אזור משלוח', required: true, ...setByServerOnly() },
+        { name: 'destinationCountry', type: 'text', label: 'מדינת יעד', required: true, ...setByServerOnly() },
+        {
+          name: 'isPickup',
+          type: 'checkbox',
+          label: 'איסוף עצמי',
+          defaultValue: false,
+          ...setByServerOnly(),
+        },
+        { name: 'provider', type: 'text', label: 'ספק תשלום', required: true, ...setByServerOnly() },
+        { name: 'providerRef', type: 'text', label: 'מזהה תשלום אצל הספק', index: true, ...setByServerOnly() },
+        { name: 'paidAt', type: 'date', label: 'שולם בתאריך', ...setByServerOnly() },
       ],
-    },
-    {
-      name: 'currency',
-      type: 'select',
-      label: 'מטבע',
-      required: true,
-      options: CURRENCIES.map((currency) => ({ label: currency, value: currency })),
-      ...setByServerOnly(),
-    },
-    {
-      name: 'subtotal',
-      type: 'number',
-      label: 'סכום ביניים',
-      required: true,
-      min: 0,
-      ...setByServerOnly(MAJOR_UNITS_NOTE),
-    },
-    {
-      name: 'shippingCost',
-      type: 'number',
-      label: 'עלות משלוח',
-      required: true,
-      min: 0,
-      ...setByServerOnly(MAJOR_UNITS_NOTE),
-    },
-    {
-      name: 'total',
-      type: 'number',
-      label: 'סה״כ',
-      required: true,
-      min: 0,
-      ...setByServerOnly(MAJOR_UNITS_NOTE),
     },
     {
       // The total in a form he can read at a glance, with the currency
@@ -232,19 +271,11 @@ export const Orders: CollectionConfig = {
       type: 'text',
       label: 'סה״כ',
       virtual: true,
-      admin: { position: 'sidebar', readOnly: true },
+      // The summary shows the total; this is for the list column.
+      admin: { position: 'sidebar', readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
       hooks: {
         afterRead: [({ data }) => (data ? formatPrice(data.total, data.currency, 'he') : null)],
       },
-    },
-    { name: 'shippingZone', type: 'text', label: 'אזור משלוח', required: true, ...setByServerOnly() },
-    { name: 'destinationCountry', type: 'text', label: 'מדינת יעד', required: true, ...setByServerOnly() },
-    {
-      name: 'isPickup',
-      type: 'checkbox',
-      label: 'איסוף עצמי',
-      defaultValue: false,
-      ...setByServerOnly(),
     },
     {
       // The language the customer shopped in — which language to expect when
@@ -254,12 +285,10 @@ export const Orders: CollectionConfig = {
       label: 'שפת הלקוח',
       required: true,
       options: LOCALES.map((value) => ({ label: LOCALE_LABELS[value], value })),
-      admin: { position: 'sidebar', readOnly: true },
+      // Read in the summary, beside the phone number.
+      admin: { position: 'sidebar', readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
       access: { update: () => false },
     },
-    { name: 'provider', type: 'text', label: 'ספק תשלום', required: true, ...setByServerOnly() },
-    { name: 'providerRef', type: 'text', label: 'מזהה תשלום אצל הספק', index: true, ...setByServerOnly() },
-    { name: 'paidAt', type: 'date', label: 'שולם בתאריך', ...setByServerOnly() },
     {
       // The customer-facing key in confirmation URLs: unguessable, so a
       // guest can reopen their own order page and nobody can walk the

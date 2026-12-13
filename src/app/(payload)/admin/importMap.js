@@ -1,10 +1,11 @@
+import { HiddenField as HiddenField_156d96510142f5258e973e5fa681809f } from '../../../components/admin/HiddenField'
+import { OrderSummary as OrderSummary_1999d0bc4395900ada89eec19782e4da } from '../../../components/admin/OrderSummary'
 import { LeftToRightCell as LeftToRightCell_8432224a3eb9c8fecbbddd7f6dfc8bc3 } from '../../../components/admin/LeftToRightCell'
 import { DateTimeCell as DateTimeCell_763a56f5b4c4d14883621ea5dda7f75c } from '../../../components/admin/DateTimeCell'
 import { PaymentStatusBadge as PaymentStatusBadge_1dd5f13a3ce696970424af8336ec52e4 } from '../../../components/admin/PaymentStatusBadge'
 import { FulfilmentStatusBadge as FulfilmentStatusBadge_bbde3ee8971fafa448a81e95abbfbf2d } from '../../../components/admin/FulfilmentStatusBadge'
 import { OrderQuickFilters as OrderQuickFilters_3f79bd2c11d02078ad32d27846543c79 } from '../../../components/admin/OrderQuickFilters'
 import { LanguageBadge as LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb } from '../../../components/admin/LanguageBadge'
-import { HiddenField as HiddenField_156d96510142f5258e973e5fa681809f } from '../../../components/admin/HiddenField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -46,13 +47,14 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/HiddenField#HiddenField": HiddenField_156d96510142f5258e973e5fa681809f,
+  "/components/admin/OrderSummary#OrderSummary": OrderSummary_1999d0bc4395900ada89eec19782e4da,
   "/components/admin/LeftToRightCell#LeftToRightCell": LeftToRightCell_8432224a3eb9c8fecbbddd7f6dfc8bc3,
   "/components/admin/DateTimeCell#DateTimeCell": DateTimeCell_763a56f5b4c4d14883621ea5dda7f75c,
   "/components/admin/PaymentStatusBadge#PaymentStatusBadge": PaymentStatusBadge_1dd5f13a3ce696970424af8336ec52e4,
   "/components/admin/FulfilmentStatusBadge#FulfilmentStatusBadge": FulfilmentStatusBadge_bbde3ee8971fafa448a81e95abbfbf2d,
   "/components/admin/OrderQuickFilters#OrderQuickFilters": OrderQuickFilters_3f79bd2c11d02078ad32d27846543c79,
   "/components/admin/LanguageBadge#LanguageBadge": LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb,
-  "/components/admin/HiddenField#HiddenField": HiddenField_156d96510142f5258e973e5fa681809f,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
