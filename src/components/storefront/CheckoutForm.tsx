@@ -211,5 +211,9 @@ function problemMessage(problem: PlaceOrderProblem, dict: ReturnType<typeof getD
       return problems.pickupNotAvailable
     case 'total-changed':
       return problems.totalChanged
+    case 'payment-needs-israeli-payer':
+      return problems.paymentNeedsIsraeliPayer
+    case 'payment-not-available':
+      return problems.paymentNotAvailable
   }
 }
