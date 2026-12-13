@@ -582,3 +582,173 @@ textarea {
   --hover-color: var(--teal);
   font-weight: 600;
 }
+
+/* Order summary: the top of an order page, read by the person who packs and
+   posts it. Plain text on paper rather than greyed-out inputs, the recipient
+   set large enough to copy onto a parcel, and the printout is the summary alone. */
+.order-summary {
+  margin-block-end: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-elevation-0);
+}
+
+.order-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--gold);
+}
+
+.order-summary__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.order-summary__date {
+  margin: 0.25rem 0 0;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.order-summary__warning {
+  margin-block: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: var(--admin-negative-background);
+  color: var(--admin-negative-text);
+  font-weight: 600;
+}
+
+.order-summary__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 2rem;
+  margin-block-start: 1.25rem;
+}
+
+.order-summary__heading {
+  margin-block: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.order-summary__recipient {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.order-summary__address {
+  display: flex;
+  flex-direction: column;
+  margin-block: 0.25rem 1rem;
+  font-size: 1.125rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.order-summary__contact,
+.order-summary__totals {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.order-summary__contact dt,
+.order-summary__totals dt {
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__contact dd,
+.order-summary__totals dd {
+  margin: 0;
+}
+
+.order-summary__contact a {
+  color: var(--teal);
+}
+
+.order-summary__items {
+  inline-size: 100%;
+  margin-block-end: 1rem;
+  border-collapse: collapse;
+  font-size: 1.0625rem;
+}
+
+.order-summary__items th {
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__items td {
+  padding-block: 0.4rem;
+  border-block-start: 1px solid var(--theme-elevation-100);
+}
+
+.order-summary__quantity {
+  inline-size: 3.5rem;
+  font-weight: 700;
+}
+
+.order-summary__total {
+  font-weight: 700;
+  color: var(--teal-deep);
+}
+
+.order-summary__paid-at {
+  margin-block: 0.75rem 0;
+  font-size: 0.875rem;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+
+.order-summary__actions .btn {
+  margin: 0;
+}
+
+@media print {
+  /* Everything that neither holds the summary nor sits inside it. */
+  body *:not(:has(.order-summary), .order-summary, .order-summary *) {
+    display: none;
+  }
+
+  /* The admin's columns and sidebar around it, flattened to one plain page. */
+  body *:has(.order-summary) {
+    display: block;
+    position: static;
+    inline-size: auto;
+    max-inline-size: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .order-summary {
+    border: 0;
+    padding: 0;
+  }
+
+  .order-summary__actions {
+    display: none;
+  }
+}
