@@ -554,25 +554,34 @@
   background: var(--teal);
   color: var(--primary-foreground);
 }
-/* The news leads the homepage with no heading of its own: one poster at a
-   time, sized to fit the first screen, with its legend and pager beneath. */
+/* The news leads the homepage with no heading of its own: one poster in
+   front, sized to fit the first screen, with its legend and pager beneath. */
 .home-news {
   padding-block: 2rem 3rem;
   border-block-end: 1px solid var(--rule);
 }
-/* As wide as a 16:9 poster at its full height, so the rule and pager under
-   it line up with the poster's own edges. */
+/* A poster is as wide as a 16:9 poster at its full height, leaving room at
+   the edges for its neighbours; a phone shows them as slivers. The rule and
+   pager under it take the same width, so they line up with its edges. */
 .news-carousel {
-  max-inline-size: calc(min(64svh, 720px) * 16 / 9);
-  margin-inline: auto;
+  --news-poster-width: 82%;
+}
+@media (min-width: 768px) {
+  .news-carousel {
+    --news-poster-width: min(78%, calc(min(64svh, 720px) * 16 / 9));
+  }
+}
+.news-carousel-slide {
+  flex-basis: var(--news-poster-width);
 }
 /* The poster is the institute's artwork, with its own ornamented border: it
-   stands bare, with only a hairline to keep a dark edge off the paper. */
-/* Width is set, not left to the image: a responsive image's natural width
+   stands bare, with only a hairline to keep a dark edge off the paper.
+   Width is set, not left to the image: a responsive image's natural width
    depends on which file of its srcset the screen chose, so on a retina screen
    an auto width drew the poster at a third of the page. */
 .news-poster {
   display: block;
+  will-change: transform, opacity;
 }
 .news-poster-image {
   display: block;
@@ -593,7 +602,9 @@
     'caption caption';
   align-items: center;
   column-gap: 1rem;
+  max-inline-size: var(--news-poster-width);
   margin-block-start: 0.75rem;
+  margin-inline: auto;
 }
 .news-carousel-footer > .news-caption-region {
   grid-area: caption;
