@@ -1,16 +1,16 @@
 'use client'
 
-import { Frank_Ruhl_Libre, Heebo } from 'next/font/google'
+import { Assistant, Bona_Nova } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import styles from './global-error.module.css'
 
-const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-sans' })
-const frankRuhlLibre = Frank_Ruhl_Libre({
+const assistant = Assistant({ subsets: ['hebrew', 'latin'], variable: '--font-sans' })
+const bonaNova = Bona_Nova({
   subsets: ['hebrew', 'latin'],
-  weight: ['400', '500', '700'],
+  weight: ['400', '700'],
   variable: '--font-serif',
 })
 
@@ -54,7 +54,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
   const content = contentForPath(usePathname())
 
   return (
-    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={`${heebo.variable} ${frankRuhlLibre.variable}`}>
+    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={`${assistant.variable} ${bonaNova.variable}`}>
       <body className={styles.page}>
         <title>{content.title}</title>
         <main className={styles.main}>

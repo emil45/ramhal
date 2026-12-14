@@ -119,6 +119,9 @@
   }
   html {
     @apply font-sans;
+    /* Bona Nova sets old-style figures by default; times, prices and dates
+       read as a column only with lining ones. */
+    font-feature-settings: 'lnum';
   }
 }
 
