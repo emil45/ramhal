@@ -127,6 +127,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
               label={dict.home.updatesTitle}
               previousLabel={dict.home.previousUpdate}
               nextLabel={dict.home.nextUpdate}
+              ofLabel={dict.home.updateOf}
             />
           </div>
         </section>
