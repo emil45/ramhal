@@ -14,6 +14,22 @@ export function toPayPalAmount(currency: Currency, amount: number): { currency_c
   return { currency_code: currency, value: roundMoney(amount).toFixed(2) }
 }
 
+type PayPalErrorDetail = { field?: unknown; issue?: unknown; description?: unknown }
+
+/**
+ * PayPal explains a refused request in `details[]` (which field, which rule).
+ * The runtime log prints nested objects only as `[3 objects]`, so the reasons
+ * have to be in the error message itself to be readable there.
+ */
+export function describePayPalErrorBody(body: unknown): string {
+  if (typeof body !== 'object' || body === null) return 'no error body'
+  const name = 'name' in body && typeof body.name === 'string' ? body.name : 'UNKNOWN_ERROR'
+  const debugId = 'debug_id' in body && typeof body.debug_id === 'string' ? ` (debug_id ${body.debug_id})` : ''
+  const details: PayPalErrorDetail[] = 'details' in body && Array.isArray(body.details) ? body.details : []
+  const reasons = details.map((detail) => [detail.field, detail.issue, detail.description].filter((part) => typeof part === 'string').join(' '))
+  return `${name}${debugId}${reasons.length > 0 ? `: ${reasons.join('; ')}` : ''}`
+}
+
 export type PayPalCapture = { id: string; status: string }
 
 /**

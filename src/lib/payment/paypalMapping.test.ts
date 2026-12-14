@@ -5,6 +5,7 @@ import {
   captureIdFromEvent,
   confirmationFromCapture,
   declinedConfirmation,
+  describePayPalErrorBody,
   orderIdFromCaptureEvent,
   toPayPalAmount,
   verdictForEventType,
@@ -23,6 +24,26 @@ describe('toPayPalAmount', () => {
 
   it('rounds to the currency subunit rather than truncating', () => {
     expect(toPayPalAmount('ILS', 10.005).value).toBe('10.01')
+  })
+})
+
+describe('describePayPalErrorBody', () => {
+  it('names each refused field and why, so the log says what PayPal objected to', () => {
+    const body = {
+      name: 'INVALID_REQUEST',
+      debug_id: 'abc123',
+      details: [
+        { field: '/application_context/return_url', issue: 'INVALID_PARAMETER_SYNTAX', description: 'The value of a field does not conform to the expected format.' },
+        { issue: 'MISSING_REQUIRED_PARAMETER' },
+      ],
+    }
+    expect(describePayPalErrorBody(body)).toBe(
+      'INVALID_REQUEST (debug_id abc123): /application_context/return_url INVALID_PARAMETER_SYNTAX The value of a field does not conform to the expected format.; MISSING_REQUIRED_PARAMETER',
+    )
+  })
+
+  it('still describes a response with no body', () => {
+    expect(describePayPalErrorBody(null)).toBe('no error body')
   })
 })
 

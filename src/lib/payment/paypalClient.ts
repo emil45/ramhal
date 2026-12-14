@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { describePayPalErrorBody } from '@/lib/payment/paypalMapping'
+
 import type { Currency } from '@/lib/shop/currency'
 import type { PayPalConfig } from '@/lib/payment/paypalConfig'
 
@@ -32,7 +34,7 @@ async function paypalFetch(config: PayPalConfig, path: string, init: RequestInit
 
   const body = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new PayPalApiError(`PayPal ${path} returned ${response.status}`, response.status, body)
+    throw new PayPalApiError(`PayPal ${path} returned ${response.status}: ${describePayPalErrorBody(body)}`, response.status, body)
   }
   return body
 }
