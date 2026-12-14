@@ -1,5 +1,6 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 
+import { describeDestination, describeOrderContents, describeOrderStage } from '../lib/admin/orderListRow.ts'
 import { CURRENCIES } from '../lib/shop/currency.ts'
 import { LOCALES } from '../lib/locale/locale.ts'
 import { orderContactFields } from '../lib/shop/orderContact.ts'
@@ -35,6 +36,13 @@ const refuseChangingTotal: CollectionBeforeChangeHook = ({ data, operation, orig
   return data
 }
 
+// A payment event must name its order (the column is NOT NULL), so an order
+// cannot go while one points at it. Only an unpaid order can be deleted, and
+// its events record a checkout that never completed.
+const deletePaymentEvents: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({ collection: 'paymentEvents', where: { order: { equals: id } }, req, overrideAccess: true })
+}
+
 // Keeps the top-level contact fields in step with the customer group.
 const copyCustomerContact: CollectionBeforeChangeHook = ({ data }) => ({ ...data, ...orderContactFields(data.customer) })
 
@@ -48,9 +56,11 @@ export const Orders: CollectionConfig = {
     group: 'חנות',
     description: 'הזמנות מהאתר. הזמנה חדשה מופיעה אחרי התשלום; כאן מסמנים אותה כארוזה, נשלחה או נאספה.',
     useAsTitle: 'contactName',
-    // Left to right is the order the editor reads a row in: which order, when, whose,
-    // what state it is in, how much. The phone number is for calling, so it is last.
-    defaultColumns: ['orderNumber', 'createdAt', 'contactName', 'paymentStatus', 'fulfilmentStatus', 'formattedTotal', 'contactPhone'],
+    // The order a row is read in when shipping: which order, where it stands, whose,
+    // what goes in the parcel and where to, how much, when. The phone number is
+    // for calling, so it is last. Payment and handling status stay available as
+    // separate columns and filters; `stage` is the two read as one.
+    defaultColumns: ['orderNumber', 'stage', 'contactName', 'contents', 'destination', 'formattedTotal', 'createdAt', 'contactPhone'],
     // The placeholder lists top-level fields only, so name and phone are copied up
     // (contactName, contactPhone); the email is still searched, just not named.
     listSearchableFields: ['contactName', 'contactPhone', 'customer.email', 'id'],
@@ -59,14 +69,21 @@ export const Orders: CollectionConfig = {
     },
   },
   defaultSort: '-createdAt',
+  // Bulk edit offered every raw field (name, phone, total) for many orders at
+  // once. Handling is moved one order at a time from the order page, which
+  // offers only the steps that make sense next (pickup or post, paid or not).
+  disableBulkEdit: true,
   access: {
     read: ({ req: { user } }) => Boolean(user),
     update: ({ req: { user } }) => Boolean(user),
     create: () => false,
-    delete: () => false,
+    // An abandoned checkout or a test order may go; a paid order is a record
+    // of money received and stays. Payload asks for confirmation first.
+    delete: ({ req: { user } }) => (user?.role === 'admin' ? { paymentStatus: { not_equals: 'paid' } } : false),
   },
   hooks: {
     beforeChange: [refuseChangingTotal, copyCustomerContact],
+    beforeDelete: [deletePaymentEvents],
   },
   fields: [
     {
@@ -266,6 +283,42 @@ export const Orders: CollectionConfig = {
         { name: 'providerRef', type: 'text', label: 'מזהה תשלום אצל הספק', index: true, ...setByServerOnly() },
         { name: 'paidAt', type: 'date', label: 'שולם בתאריך', ...setByServerOnly() },
       ],
+    },
+    {
+      // Where the order stands, for the list's status column: see orderStage.
+      name: 'stage',
+      type: 'text',
+      label: 'מצב',
+      virtual: true,
+      admin: {
+        readOnly: true,
+        components: { Cell: '/components/admin/OrderStageBadge#OrderStageBadge', Field: '/components/admin/HiddenField#HiddenField' },
+      },
+      hooks: { afterRead: [({ data }) => (data ? describeOrderStage(data) : null)] },
+    },
+    {
+      // What goes in the parcel, for the list; the order page has the full table.
+      name: 'contents',
+      type: 'text',
+      label: 'מה הוזמן',
+      virtual: true,
+      admin: {
+        readOnly: true,
+        components: { Cell: '/components/admin/TruncatedCell#TruncatedCell', Field: '/components/admin/HiddenField#HiddenField' },
+      },
+      hooks: { afterRead: [({ data }) => (data ? describeOrderContents(data) : null)] },
+    },
+    {
+      // Where the parcel goes, for the list; the order page has the full address.
+      name: 'destination',
+      type: 'text',
+      label: 'לאן',
+      virtual: true,
+      admin: {
+        readOnly: true,
+        components: { Cell: '/components/admin/TruncatedCell#TruncatedCell', Field: '/components/admin/HiddenField#HiddenField' },
+      },
+      hooks: { afterRead: [({ data }) => (data ? describeDestination(data) : null)] },
     },
     {
       // The total in a form he can read at a glance, with the currency

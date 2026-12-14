@@ -6,7 +6,7 @@ import { reduceFieldsToValues } from 'payload/shared'
 import { AdminBadge } from './AdminBadge.tsx'
 import { FULFILMENT_STATUS_TONES } from './FulfilmentStatusBadge.tsx'
 import { PAYMENT_STATUS_TONES } from './PaymentStatusBadge.tsx'
-import { summariseOrder } from '../../lib/admin/orderSummary.ts'
+import { describeBookCount, summariseOrder } from '../../lib/admin/orderSummary.ts'
 import { FULFILMENT_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../lib/shop/orderStatus.ts'
 
 import type { FulfilmentStatus } from '../../lib/shop/orderStatus.ts'
@@ -100,7 +100,7 @@ export function OrderSummary() {
         </div>
 
         <div className="order-summary__block">
-          <h3 className="order-summary__heading">מה לשלוח ({summary.bookCount === 1 ? 'ספר אחד' : `${summary.bookCount} ספרים`})</h3>
+          <h3 className="order-summary__heading">מה לשלוח ({describeBookCount(summary.bookCount)})</h3>
           <table className="order-summary__items">
             <thead>
               <tr>

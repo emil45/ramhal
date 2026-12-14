@@ -5,8 +5,10 @@ import type { DefaultCellComponentProps } from 'payload'
 import type { BadgeTone } from './AdminBadge.tsx'
 import type { PaymentStatus } from '../../lib/shop/orderStatus.ts'
 
+// A pending payment is a checkout the customer has not finished, not a task:
+// the attention colour is kept for a paid order waiting to be packed.
 export const PAYMENT_STATUS_TONES: Record<PaymentStatus, BadgeTone> = {
-  pending: 'attention',
+  pending: 'neutral',
   paid: 'positive',
   failed: 'negative',
   cancelled: 'neutral',

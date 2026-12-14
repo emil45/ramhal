@@ -218,6 +218,9 @@ export interface Order {
   provider: string;
   providerRef?: string | null;
   paidAt?: string | null;
+  stage?: string | null;
+  contents?: string | null;
+  destination?: string | null;
   formattedTotal?: string | null;
   locale: 'he' | 'en' | 'fr';
   publicToken: string;
@@ -1199,6 +1202,9 @@ export interface OrdersSelect<T extends boolean = true> {
   provider?: T;
   providerRef?: T;
   paidAt?: T;
+  stage?: T;
+  contents?: T;
+  destination?: T;
   formattedTotal?: T;
   locale?: T;
   publicToken?: T;
