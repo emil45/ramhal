@@ -9,7 +9,7 @@ import type { FulfilmentStatus, PaymentStatus } from '../shop/orderStatus.ts'
 
 export type OrderSummaryItem = { title: string; quantity: number; lineTotal: string }
 
-export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; addressLines: string[]; country: string }
+export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; addressLines: string[]; city: string; country: string }
 
 /** An order as the person packing it reads it: who it goes to, what goes in the parcel, and what was paid. */
 export type OrderSummary = {
@@ -84,6 +84,11 @@ export function nextFulfilmentSteps(
   return []
 }
 
+/** "ספר אחד" / "3 ספרים", as the order page and the orders list both say it. */
+export function describeBookCount(count: number): string {
+  return count === 1 ? 'ספר אחד' : `${count} ספרים`
+}
+
 /**
  * Reads an order's values (as the admin form holds them, so unknown in shape)
  * into what the order page shows at the top. Missing values read as empty
@@ -117,6 +122,7 @@ export function summariseOrder(values: unknown): OrderSummary {
     : {
         kind: 'post',
         addressLines: [readText(address.line1), readText(address.line2), cityLine].filter(Boolean),
+        city: readText(address.city),
         country: countryName(readText(order.destinationCountry)),
       }
 

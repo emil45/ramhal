@@ -549,8 +549,18 @@ textarea {
   color: #fff;
 }
 
-/* A phone number broken across two lines is harder to read than a wider column. */
-.left-to-right-cell {
+/* A phone number or a timestamp broken across two lines is harder to read than a wider column. */
+.left-to-right-cell,
+.date-time-cell {
+  white-space: nowrap;
+}
+
+/* A list of titles would make every row three lines tall; the full text is in the hover title. */
+.truncated-cell {
+  display: block;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
