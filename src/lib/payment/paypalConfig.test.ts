@@ -7,6 +7,7 @@ const FULL_ENV = {
   PAYPAL_CLIENT_SECRET: 'client-secret',
   PAYPAL_WEBHOOK_ID: 'webhook-id',
   PAYPAL_ENV: 'sandbox',
+  SERVER_URL: 'https://www.ramhal.com',
 }
 
 describe('readPayPalConfig', () => {
@@ -16,6 +17,7 @@ describe('readPayPalConfig', () => {
       clientId: 'client-id',
       clientSecret: 'client-secret',
       webhookId: 'webhook-id',
+      siteUrl: 'https://www.ramhal.com',
     })
   })
 
@@ -25,6 +27,10 @@ describe('readPayPalConfig', () => {
 
   it('refuses a half-configured client, naming what is missing', () => {
     expect(() => readPayPalConfig({ ...FULL_ENV, PAYPAL_CLIENT_SECRET: undefined })).toThrow(/PAYPAL_CLIENT_SECRET/)
+  })
+
+  it('refuses without SERVER_URL, which the return address is built from', () => {
+    expect(() => readPayPalConfig({ ...FULL_ENV, SERVER_URL: undefined })).toThrow(/SERVER_URL/)
   })
 
   it('refuses when nothing is set', () => {

@@ -1,3 +1,5 @@
+import { parseServerUrl } from '@/lib/platform/serverUrl'
+
 export const PAYPAL_ENVIRONMENTS = ['sandbox', 'live'] as const
 export type PayPalEnvironment = (typeof PAYPAL_ENVIRONMENTS)[number]
 
@@ -6,6 +8,8 @@ export type PayPalConfig = {
   clientId: string
   clientSecret: string
   webhookId: string
+  /** PayPal needs absolute return and cancel URLs; orders hand us a path on this site. */
+  siteUrl: string
 }
 
 const API_BASE_URL: Record<PayPalEnvironment, string> = {
@@ -13,10 +17,10 @@ const API_BASE_URL: Record<PayPalEnvironment, string> = {
   live: 'https://api-m.paypal.com',
 }
 
-const VARIABLE_NAMES = ['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'PAYPAL_WEBHOOK_ID', 'PAYPAL_ENV'] as const
+const VARIABLE_NAMES = ['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'PAYPAL_WEBHOOK_ID', 'PAYPAL_ENV', 'SERVER_URL'] as const
 
 /**
- * All four PayPal variables are required together, the same all-or-none
+ * All four PayPal variables, and SERVER_URL, are required together, the same all-or-none
  * pattern as googleSignIn.ts — a half-configured PayPal adapter would
  * otherwise fail at the first real request instead of at boot. `PAYPAL_ENV`
  * decides sandbox vs. live independently of `APP_ENV`: `APP_ENV` says which
@@ -40,6 +44,7 @@ export function readPayPalConfig(env: Record<string, string | undefined>): PayPa
     clientId: env.PAYPAL_CLIENT_ID as string,
     clientSecret: env.PAYPAL_CLIENT_SECRET as string,
     webhookId: env.PAYPAL_WEBHOOK_ID as string,
+    siteUrl: parseServerUrl(env.SERVER_URL as string),
   }
 }
 
