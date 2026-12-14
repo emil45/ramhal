@@ -96,7 +96,7 @@ export default async function DonatePage({ params }: PageProps<'/[locale]/donate
   if (!isLocale(locale)) notFound()
 
   const content = CONTENT[locale]
-  const paypalDonationUrl = readPaypalDonationUrl()
+  const paypalDonationUrl = readPaypalDonationUrl(locale)
   const donatePhoto = await getDonatePhoto(locale)
 
   return (
