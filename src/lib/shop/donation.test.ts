@@ -39,17 +39,13 @@ describe('resolvePaypalDonationUrl', () => {
   }
 
   it('gives each language its own link', () => {
-    expect(resolvePaypalDonationUrl(environment, 'he', 'production')).toBe(shekelUrl)
-    expect(resolvePaypalDonationUrl(environment, 'en', 'production')).toBe(dollarUrl)
-    expect(resolvePaypalDonationUrl(environment, 'fr', 'production')).toBe(euroUrl)
+    expect(resolvePaypalDonationUrl(environment, 'he')).toBe(shekelUrl)
+    expect(resolvePaypalDonationUrl(environment, 'en')).toBe(dollarUrl)
+    expect(resolvePaypalDonationUrl(environment, 'fr')).toBe(euroUrl)
   })
 
   it('shows the placeholder for a language whose link is not configured', () => {
-    expect(resolvePaypalDonationUrl({ PAYPAL_DONATION_URL_HE: shekelUrl }, 'fr', 'production')).toBeNull()
+    expect(resolvePaypalDonationUrl({ PAYPAL_DONATION_URL_HE: shekelUrl }, 'fr')).toBeNull()
   })
 
-  it('activates a configured link only in production', () => {
-    expect(resolvePaypalDonationUrl(environment, 'he', 'demo')).toBeNull()
-    expect(resolvePaypalDonationUrl(environment, 'he', 'development')).toBeNull()
-  })
 })

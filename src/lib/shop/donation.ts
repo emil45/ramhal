@@ -1,7 +1,4 @@
-import { readAppEnvironment } from '@/lib/platform/appEnvironment'
-
 import type { Locale } from '@/lib/locale/locale'
-import type { AppEnvironment } from '@/lib/platform/appEnvironment'
 
 const PAYPAL_HOSTS = ['paypal.com', 'paypal.me'] as const
 
@@ -43,16 +40,15 @@ export function parsePaypalDonationUrl(value: string | undefined, variableName: 
   return url.toString()
 }
 
-export function resolvePaypalDonationUrl(
-  environment: Readonly<Record<string, string | undefined>>,
-  locale: Locale,
-  appEnvironment: AppEnvironment,
-): string | null {
+/**
+ * Not gated on APP_ENV: the institute takes real donations while the shop is
+ * still a demo, so the variable being set is the switch.
+ */
+export function resolvePaypalDonationUrl(environment: Readonly<Record<string, string | undefined>>, locale: Locale): string | null {
   const variableName = DONATION_URL_VARIABLES[locale]
-  const donationUrl = parsePaypalDonationUrl(environment[variableName], variableName)
-  return appEnvironment === 'production' ? donationUrl : null
+  return parsePaypalDonationUrl(environment[variableName], variableName)
 }
 
 export function readPaypalDonationUrl(locale: Locale): string | null {
-  return resolvePaypalDonationUrl(process.env, locale, readAppEnvironment())
+  return resolvePaypalDonationUrl(process.env, locale)
 }
