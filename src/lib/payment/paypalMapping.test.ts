@@ -7,7 +7,6 @@ import {
   declinedConfirmation,
   orderIdFromCaptureEvent,
   toPayPalAmount,
-  toPayPalLocale,
   verdictForEventType,
 } from '@/lib/payment/paypalMapping'
 
@@ -24,14 +23,6 @@ describe('toPayPalAmount', () => {
 
   it('rounds to the currency subunit rather than truncating', () => {
     expect(toPayPalAmount('ILS', 10.005).value).toBe('10.01')
-  })
-})
-
-describe('toPayPalLocale', () => {
-  it('swaps the BCP-47 hyphen for PayPal\'s underscore', () => {
-    expect(toPayPalLocale('he-IL')).toBe('he_IL')
-    expect(toPayPalLocale('en-US')).toBe('en_US')
-    expect(toPayPalLocale('fr-FR')).toBe('fr_FR')
   })
 })
 

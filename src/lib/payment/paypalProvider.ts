@@ -2,7 +2,7 @@ import 'server-only'
 
 import { LOCALE_CONFIG } from '@/lib/locale/locale'
 import { captureOrder, getAccessToken, getOrder, PayPalApiError, createOrder as sendCreateOrder } from '@/lib/payment/paypalClient'
-import { cancelledConfirmation, confirmationFromCapture, declinedConfirmation, toPayPalAmount, toPayPalLocale } from '@/lib/payment/paypalMapping'
+import { cancelledConfirmation, confirmationFromCapture, declinedConfirmation, toPayPalAmount } from '@/lib/payment/paypalMapping'
 
 import type { PayPalConfig } from '@/lib/payment/paypalConfig'
 import type { PayPalOrder } from '@/lib/payment/paypalClient'
@@ -19,8 +19,9 @@ export class PayPalProvider implements PaymentProvider {
     const accessToken = await getAccessToken(this.config)
     const order = await sendCreateOrder(this.config, accessToken, {
       amount: toPayPalAmount(request.currency, request.total),
-      returnUrl: request.returnUrl,
-      locale: toPayPalLocale(LOCALE_CONFIG[request.locale].intlTag),
+      returnUrl: new URL(request.returnUrl, this.config.siteUrl).toString(),
+      // Orders v2 takes a BCP-47 tag with a hyphen; the older underscore form is refused as INVALID_REQUEST.
+      locale: LOCALE_CONFIG[request.locale].intlTag,
     })
 
     const approveLink = order.links.find((link) => link.rel === APPROVE_LINK_REL)

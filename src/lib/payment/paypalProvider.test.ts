@@ -28,6 +28,7 @@ const CONFIG: PayPalConfig = {
   clientId: 'client-id',
   clientSecret: 'client-secret',
   webhookId: 'webhook-id',
+  siteUrl: 'https://www.ramhal.com',
 }
 
 const PAYER = { name: 'לקוח בדיקה', email: 'buyer@example.com', phone: '0501234567' }
@@ -46,7 +47,7 @@ describe('PayPalProvider.createPayment', () => {
     createOrder.mockResolvedValue(orderWithLinks('ORDER-1', [{ rel: 'approve', href: 'https://paypal.example/approve' }]))
     const provider = new PayPalProvider(CONFIG)
 
-    await provider.createPayment({ orderNumber: 1, currency: 'EUR', total: 30.5, locale: 'fr', returnUrl: 'https://site.example/return', payer: PAYER })
+    await provider.createPayment({ orderNumber: 1, currency: 'EUR', total: 30.5, locale: 'fr', returnUrl: '/order/return', payer: PAYER })
 
     expect(createOrder).toHaveBeenCalledWith(
       CONFIG,
@@ -64,22 +65,31 @@ describe('PayPalProvider.createPayment', () => {
     )
     const provider = new PayPalProvider(CONFIG)
 
-    const result = await provider.createPayment({ orderNumber: 2, currency: 'ILS', total: 55, locale: 'he', returnUrl: 'https://site.example/return', payer: PAYER })
+    const result = await provider.createPayment({ orderNumber: 2, currency: 'ILS', total: 55, locale: 'he', returnUrl: '/order/return', payer: PAYER })
 
     expect(result).toEqual({ providerRef: 'ORDER-2', redirectUrl: 'https://paypal.example/approve/ORDER-2' })
   })
 
-  it('points both return and cancel at the same URL, so confirmPayment is the single source of truth', async () => {
+  it('turns the return path into an absolute URL on this site, which PayPal requires', async () => {
     createOrder.mockResolvedValue(orderWithLinks('ORDER-3', [{ rel: 'approve', href: 'https://paypal.example/approve' }]))
     const provider = new PayPalProvider(CONFIG)
 
-    await provider.createPayment({ orderNumber: 3, currency: 'USD', total: 10, locale: 'en', returnUrl: 'https://site.example/return', payer: PAYER })
+    await provider.createPayment({ orderNumber: 3, currency: 'USD', total: 10, locale: 'en', returnUrl: '/order/return', payer: PAYER })
 
     expect(createOrder).toHaveBeenCalledWith(
       CONFIG,
       'access-token',
-      expect.objectContaining({ returnUrl: 'https://site.example/return' }),
+      expect.objectContaining({ returnUrl: 'https://www.ramhal.com/order/return' }),
     )
+  })
+
+  it('sends the locale as a BCP-47 tag, the form Orders v2 accepts', async () => {
+    createOrder.mockResolvedValue(orderWithLinks('ORDER-LOCALE', [{ rel: 'approve', href: 'https://paypal.example/approve' }]))
+    const provider = new PayPalProvider(CONFIG)
+
+    await provider.createPayment({ orderNumber: 5, currency: 'USD', total: 10, locale: 'en', returnUrl: '/order/return', payer: PAYER })
+
+    expect(createOrder).toHaveBeenCalledWith(CONFIG, 'access-token', expect.objectContaining({ locale: 'en-US' }))
   })
 })
 
