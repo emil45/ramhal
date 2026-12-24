@@ -1,18 +1,18 @@
 'use client'
 
-import { Assistant, Bona_Nova } from 'next/font/google'
+import { IBM_Plex_Sans_Hebrew, Noto_Serif_Hebrew } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import styles from './global-error.module.css'
 
-const assistant = Assistant({ subsets: ['hebrew', 'latin'], variable: '--font-sans' })
-const bonaNova = Bona_Nova({
+const ibmPlexSansHebrew = IBM_Plex_Sans_Hebrew({
   subsets: ['hebrew', 'latin'],
-  weight: ['400', '700'],
-  variable: '--font-serif',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
 })
+const notoSerifHebrew = Noto_Serif_Hebrew({ subsets: ['hebrew', 'latin'], variable: '--font-serif' })
 
 const CONTENT = {
   he: {
@@ -54,7 +54,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
   const content = contentForPath(usePathname())
 
   return (
-    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={`${assistant.variable} ${bonaNova.variable}`}>
+    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={`${ibmPlexSansHebrew.variable} ${notoSerifHebrew.variable}`}>
       <body className={styles.page}>
         <title>{content.title}</title>
         <main className={styles.main}>

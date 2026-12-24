@@ -59,8 +59,7 @@
   --color-base-950: color-mix(in oklch, rgb(7, 7, 7), var(--teal-deep) 22%);
   --color-base-1000: color-mix(in oklch, rgb(0, 0, 0), var(--teal-deep) 22%);
 
-  /* Assistant, the storefront's interface font — self-
-     hosted via next/font in layout.tsx, exposed as --font-sans on <html>. */
+  /* Assistant, self-hosted via next/font in layout.tsx, exposed as --font-sans on <html>. */
   --font-body: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
