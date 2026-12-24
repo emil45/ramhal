@@ -69,7 +69,7 @@ const UPDATES: NewsUpdate[] = [
   {
     title: 'שיעור חדש: קיצור הכוונות לרמח״ל',
     artworkFile: 'news-kitzur-hakavanot.jpg',
-    artworkAlt: 'הספר קיצור הכוונות לרמח״ל ונר שמן על שולחן עץ בשעת ערב',
+    artworkAlt: 'סידור הרמח״ל ונר שמן על שולחן עץ בשעת ערב',
     phone: LESSONS_PHONE,
     time: '20:00',
     days: { he: 'בכל יום שלישי', en: 'Every Tuesday', fr: 'Chaque mardi' },
