@@ -6,7 +6,7 @@ import { getDictionary } from '@/app/(frontend)/dictionary'
 import { CoverImage } from '@/components/storefront/CoverImage'
 import { HebrewToday } from '@/components/storefront/HebrewToday'
 import { LessonCard } from '@/components/storefront/LessonCard'
-import { NewsCarousel } from '@/components/storefront/NewsCarousel'
+import { NewsShowcase } from '@/components/storefront/NewsShowcase'
 import { ProductCard } from '@/components/storefront/ProductCard'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { PageImage } from '@/components/storefront/blocks/PageImage'
@@ -17,7 +17,7 @@ import { selectHomeBooks } from '@/lib/books/homeBooks'
 import { getAnnouncements } from '@/lib/content/announcementsData'
 import { getEvents } from '@/lib/content/eventsData'
 import { buildNewsStream } from '@/lib/content/homeStream'
-import { selectNewsPosters } from '@/lib/content/newsPosters'
+import { selectNewsShowcase } from '@/lib/content/newsShowcase'
 import { getPageBySlug } from '@/lib/content/pagesData'
 import { getSchedule } from '@/lib/content/scheduleData'
 import { getCourses } from '@/lib/courses/coursesData'
@@ -57,7 +57,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       return { book, image: images.find((image) => image.filename?.includes('angle')) ?? images[0] }
     }),
   )
-  const newsPosters = selectNewsPosters(buildNewsStream(announcements, events))
+  const news = selectNewsShowcase(buildNewsStream(announcements, events))
   const studyHallImage = typeof place?.heroImage === 'object' ? place.heroImage : null
   const portrait = typeof rabbi?.heroImage === 'object' ? rabbi.heroImage : null
 
@@ -116,22 +116,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
 
   return (
     <div>
-      {newsPosters.length > 0 ? (
-        <section id="news" className="home-news" aria-label={dict.home.updatesTitle}>
-          <div className="page-container">
-            <NewsCarousel
-              items={newsPosters}
-              locale={locale}
-              intlTag={intlTag}
-              imageLabel={dict.home.viewAnnouncement}
-              label={dict.home.updatesTitle}
-              previousLabel={dict.home.previousUpdate}
-              nextLabel={dict.home.nextUpdate}
-              ofLabel={dict.home.updateOf}
-            />
-          </div>
-        </section>
-      ) : null}
+      {news.length > 0 ? <NewsShowcase items={news} dict={dict} locale={locale} intlTag={intlTag} /> : null}
 
       <section className="home-hero">
         <div className="page-container home-hero-grid">

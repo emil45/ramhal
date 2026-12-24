@@ -43,6 +43,7 @@ export function findRolesNamedByDump(dumpSql: string): string[] {
   for (const match of dumpSql.matchAll(/^ALTER .* OWNER TO ("?[\w]+"?);$/gm)) roles.add(match[1].replaceAll('"', ''))
   for (const match of dumpSql.matchAll(/^(?:GRANT|REVOKE) .* (?:TO|FROM) ("?[\w]+"?)(?: .*)?;$/gm)) roles.add(match[1].replaceAll('"', ''))
   for (const match of dumpSql.matchAll(/^ALTER DEFAULT PRIVILEGES FOR ROLE ("?[\w]+"?)/gm)) roles.add(match[1].replaceAll('"', ''))
+  for (const match of dumpSql.matchAll(/^ALTER DEFAULT PRIVILEGES .* (?:TO|FROM) ("?[\w]+"?)(?: .*)?;$/gm)) roles.add(match[1].replaceAll('"', ''))
   return [...roles].filter((role) => !BUILT_IN_ROLE_NAMES.includes(role.toLowerCase())).sort()
 }
 
