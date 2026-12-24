@@ -141,7 +141,7 @@ Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif ti
   `gold #B08D42` is for fine rules and ornaments, with `gold-ink` when a detail needs text.
   Keep the strongest colours in the original photography and reserve `destructive` red for errors.
 - The news stage that opens the homepage (`NewsShowcase`) is the one bold exception: ivory words on flat
-  `teal-deep` beside a full-bleed photograph, with drifting motes of light. Keep it the only one.
+  `teal-deep` beside a full-bleed photograph, with drifting motes of light, moving to the next item every seven seconds until the visitor picks one. Keep it the only one.
 - Forbidden: other dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
   that reads as a SaaS landing page.
 - Type: Noto Serif Hebrew (titles) and IBM Plex Sans Hebrew (UI and text), chosen by the owner for

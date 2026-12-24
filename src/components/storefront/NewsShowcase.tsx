@@ -21,12 +21,16 @@ function tabValue(item: NewsItem): string {
 }
 
 /** The news that opens the homepage: one item on a stage of picture and words,
- * and every item named beneath it, so a visitor sees at once what there is and
- * chooses. It never moves on by itself. */
+ * and every item named beneath it, so a visitor sees at once what there is. It
+ * moves through them by itself until the visitor chooses one. */
 export function NewsShowcase({ dict, intlTag, items, locale }: NewsShowcaseProps) {
   return (
     <section id="news" className="home-news" aria-label={dict.home.updatesTitle}>
-      <NewsShowcaseTabs values={items.map(tabValue)}>
+      <NewsShowcaseTabs
+        values={items.map(tabValue)}
+        pauseLabel={dict.home.pauseNews}
+        playLabel={dict.home.playNews}
+      >
         {items.length > 1 ? (
           <TabsList className="news-index" aria-label={dict.home.updatesTitle}>
             {items.map((item) => {
