@@ -32,7 +32,7 @@ describe('buildNewsStream', () => {
   it('normalises an item with no image and no link', () => {
     const [result] = buildNewsStream([announcement(1, '2026-09-20T10:00:00.000Z')], [])
 
-    expect(result).toMatchObject({ image: null, mobileImage: null, link: null, location: null })
+    expect(result).toMatchObject({ image: null, mobileImage: null, link: null, location: null, days: null, phone: null })
   })
 
   it('carries a portrait poster for phones beside the main image', () => {
@@ -40,6 +40,13 @@ describe('buildNewsStream', () => {
     const [result] = buildNewsStream([{ ...announcement(1, '2026-09-20T10:00:00.000Z'), mobileImage: media }], [])
 
     expect(result.mobileImage).toEqual(media)
+  })
+
+  it('carries when, where and whom to call, treating blank fields as absent', () => {
+    const lesson = { ...announcement(1, '2026-12-03T10:00:00.000Z'), days: 'Every Thursday', time: '20:00', location: ' ', phone: '' }
+    const [result] = buildNewsStream([lesson], [])
+
+    expect(result).toMatchObject({ days: 'Every Thursday', time: '20:00', location: null, phone: null })
   })
 
   it('drops an incomplete link', () => {

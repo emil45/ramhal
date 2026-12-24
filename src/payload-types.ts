@@ -533,11 +533,25 @@ export interface Announcement {
     [k: string]: unknown;
   } | null;
   /**
-   * רק פריט עם תמונה מוצג בדף הבית. הראשון מוצג בראש הדף בגודל מלא. למחשב עדיף פוסטר לרוחב, ביחס 16:9 (למשל 1600×900).
+   * למשל: בכל יום חמישי
+   */
+  days?: string | null;
+  /**
+   * למשל 20:00
+   */
+  time?: string | null;
+  location?: string | null;
+  phone?: string | null;
+  /**
+   * צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.
+   */
+  artwork?: (number | null) | Media;
+  /**
+   * מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.
    */
   image?: (number | null) | Media;
   /**
-   * לא חובה. פוסטר לאורך, ביחס 4:5 (למשל 1080×1350), שמוצג בטלפון במקום התמונה הרגילה. בלעדיו הטלפון מציג את התמונה הרגילה.
+   * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
   link?: {
@@ -575,11 +589,20 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   /**
-   * רק פריט עם תמונה מוצג בדף הבית. הראשון מוצג בראש הדף בגודל מלא. למחשב עדיף פוסטר לרוחב, ביחס 16:9 (למשל 1600×900).
+   * למשל 20:00
+   */
+  time?: string | null;
+  phone?: string | null;
+  /**
+   * צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.
+   */
+  artwork?: (number | null) | Media;
+  /**
+   * מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.
    */
   image?: (number | null) | Media;
   /**
-   * לא חובה. פוסטר לאורך, ביחס 4:5 (למשל 1080×1350), שמוצג בטלפון במקום התמונה הרגילה. בלעדיו הטלפון מציג את התמונה הרגילה.
+   * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
   link?: {
@@ -803,7 +826,6 @@ export interface RecordingSeries {
 export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
-  prefix?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -811,6 +833,7 @@ export interface Recording {
    */
   durationSeconds?: number | null;
   legacyPath?: string | null;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1302,6 +1325,11 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   displayTitleLocale?: T;
   title?: T;
   body?: T;
+  days?: T;
+  time?: T;
+  location?: T;
+  phone?: T;
+  artwork?: T;
   image?: T;
   mobileImage?: T;
   link?:
@@ -1323,6 +1351,9 @@ export interface EventsSelect<T extends boolean = true> {
   displayTitleLocale?: T;
   title?: T;
   description?: T;
+  time?: T;
+  phone?: T;
+  artwork?: T;
   image?: T;
   mobileImage?: T;
   link?:
@@ -1511,11 +1542,11 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
  */
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
-  prefix?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
   legacyPath?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

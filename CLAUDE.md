@@ -95,6 +95,9 @@ this config under Node: `ERR_REQUIRE_ASYNC_MODULE`), read the generated migratio
   request.
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
+- **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
+  as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
+  stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork.
 - **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
   two real categories exist.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's
@@ -137,7 +140,9 @@ Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif ti
   reading, warmer paper around book photography, and a light tint of teal for teaching.
   `gold #B08D42` is for fine rules and ornaments, with `gold-ink` when a detail needs text.
   Keep the strongest colours in the original photography and reserve `destructive` red for errors.
-- Forbidden: dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
+- The news stage that opens the homepage (`NewsShowcase`) is the one bold exception: ivory words on flat
+  `teal-deep` beside a full-bleed photograph, with drifting motes of light. Keep it the only one.
+- Forbidden: other dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
   that reads as a SaaS landing page.
 - Type: Noto Serif Hebrew (titles) and IBM Plex Sans Hebrew (UI and text), chosen by the owner for
   fuller letters than a thin book face; the admin keeps Assistant. Use

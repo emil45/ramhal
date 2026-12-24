@@ -26,6 +26,7 @@ import * as migration_20261118_151208_shop_publisher_sale_new from './20261118_1
 import * as migration_20261118_200100_featured_on_homepage from './20261118_200100_featured_on_homepage';
 import * as migration_20261129_005907_recorded_lessons from './20261129_005907_recorded_lessons';
 import * as migration_20261129_141444_news_mobile_images from './20261129_141444_news_mobile_images';
+import * as migration_20261224_171446_news_artwork_and_details from './20261224_171446_news_artwork_and_details';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261129_141444_news_mobile_images.up,
     down: migration_20261129_141444_news_mobile_images.down,
-    name: '20261129_141444_news_mobile_images'
+    name: '20261129_141444_news_mobile_images',
+  },
+  {
+    up: migration_20261224_171446_news_artwork_and_details.up,
+    down: migration_20261224_171446_news_artwork_and_details.down,
+    name: '20261224_171446_news_artwork_and_details'
   },
 ];
