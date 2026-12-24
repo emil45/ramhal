@@ -27,7 +27,7 @@ export function RamhalArticleLayout({ children, contents, contentsLabel, eyebrow
           <div className="max-w-4xl">
             <p className="eyebrow mb-4">{eyebrow}</p>
             <SectionHeading as="h1">{title}</SectionHeading>
-            <p className="max-w-3xl font-serif text-xl leading-[1.75] text-teal-deep sm:text-2xl">{introduction}</p>
+            <p className="max-w-3xl text-xl leading-[1.75] text-teal-deep sm:text-2xl">{introduction}</p>
           </div>
 
           {heroContent}
@@ -36,7 +36,7 @@ export function RamhalArticleLayout({ children, contents, contentsLabel, eyebrow
 
       <div className="page-container mt-10 grid items-start gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
         <nav aria-label={contentsLabel} className="article-contents lg:sticky lg:top-6">
-          <p className="font-serif text-lg font-semibold text-teal-deep">{contentsLabel}</p>
+          <p className="text-lg font-semibold text-teal-deep">{contentsLabel}</p>
           <ol className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-1">
             {contents.map((item) => (
               <li key={item.href}>

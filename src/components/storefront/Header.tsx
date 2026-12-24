@@ -66,7 +66,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
             priority
           />
           <span className="flex flex-col items-start">
-            <span className="font-serif text-lg leading-tight min-[380px]:text-xl sm:text-2xl font-medium whitespace-nowrap text-teal-deep xl:text-[1.8rem] ltr:xl:max-2xl:text-2xl">
+            <span className="text-lg leading-tight min-[380px]:text-xl sm:text-2xl font-medium whitespace-nowrap text-teal-deep xl:text-[1.8rem] ltr:xl:max-2xl:text-2xl">
               {dict.nav.home}
             </span>
             <span className="hidden text-xs leading-relaxed text-muted-foreground xl:block">

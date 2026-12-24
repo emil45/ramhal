@@ -158,7 +158,7 @@ export default async function QuestionsAndAnswersPage({ params }: PageProps<'/[l
         <article id="question-1" className="scroll-mt-8 border-t border-gold pt-8">
           <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-12">
             <header className="flex flex-col items-start gap-3">
-              <p className="font-serif text-lg text-gold-ink">{content.questionNumber}</p>
+              <p className="text-lg text-gold-ink">{content.questionNumber}</p>
               <dl className="mt-2 text-sm leading-relaxed">
                 <dt className="text-muted-foreground">{content.topicLabel}</dt>
                 <dd className="font-medium text-teal-deep">{question.topic}</dd>

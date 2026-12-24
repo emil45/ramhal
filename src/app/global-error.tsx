@@ -1,6 +1,6 @@
 'use client'
 
-import { IBM_Plex_Sans_Hebrew, Noto_Serif_Hebrew } from 'next/font/google'
+import { IBM_Plex_Sans_Hebrew } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -12,7 +12,6 @@ const ibmPlexSansHebrew = IBM_Plex_Sans_Hebrew({
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
 })
-const notoSerifHebrew = Noto_Serif_Hebrew({ subsets: ['hebrew', 'latin'], variable: '--font-serif' })
 
 const CONTENT = {
   he: {
@@ -54,7 +53,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
   const content = contentForPath(usePathname())
 
   return (
-    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={`${ibmPlexSansHebrew.variable} ${notoSerifHebrew.variable}`}>
+    <html lang={content.homePath === '/' ? 'he' : content.homePath.slice(1)} dir={content.direction} className={ibmPlexSansHebrew.variable}>
       <body className={styles.page}>
         <title>{content.title}</title>
         <main className={styles.main}>

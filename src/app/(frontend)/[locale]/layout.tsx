@@ -1,4 +1,4 @@
-import { IBM_Plex_Sans_Hebrew, Noto_Serif_Hebrew } from 'next/font/google'
+import { IBM_Plex_Sans_Hebrew } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { Footer } from '@/components/storefront/Footer'
@@ -14,7 +14,6 @@ const ibmPlexSansHebrew = IBM_Plex_Sans_Hebrew({
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
 })
-const notoSerifHebrew = Noto_Serif_Hebrew({ subsets: ['hebrew', 'latin'], variable: '--font-serif' })
 
 // A page is rebuilt only when an editor saves content, never on a timer:
 // revalidateStorefront (src/collections/hooks/revalidateStorefront.ts) marks
@@ -34,7 +33,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { direction } = LOCALE_CONFIG[locale]
 
   return (
-    <html lang={locale} dir={direction} className={`${ibmPlexSansHebrew.variable} ${notoSerifHebrew.variable} h-full`}>
+    <html lang={locale} dir={direction} className={`${ibmPlexSansHebrew.variable} h-full`}>
       <body className="storefront flex min-h-full flex-col bg-background text-foreground">
         {/* Base UI's popups (the mobile nav sheet) place themselves from this,
             not from the document's dir attribute. */}

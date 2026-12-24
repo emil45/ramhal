@@ -28,7 +28,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
         <div className="site-footer-brand">
           <Image src="/logo.png" alt="" width={362} height={512} className="h-20 w-auto" />
           <div className="flex flex-col gap-1">
-            <p className="font-serif font-medium text-paper">{dict.nav.home}</p>
+            <p className="font-medium text-paper">{dict.nav.home}</p>
             <p className="max-w-sm text-base leading-relaxed text-paper/75">{dict.home.tagline}</p>
             <p className="mt-4 text-sm text-paper/60">{dict.home.since}</p>
           </div>

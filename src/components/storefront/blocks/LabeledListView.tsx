@@ -13,11 +13,11 @@ export function LabeledListView({ block }: { block: LabeledListBlock }) {
         {items.map((item) => (
           <li key={item.id} className="border-t-[3px] border-gold pt-5">
             {item.marker ? (
-              <span aria-hidden className="font-serif text-4xl leading-none text-gold-ink">
+              <span aria-hidden className="text-4xl leading-none text-gold-ink">
                 {item.marker}
               </span>
             ) : null}
-            <h3 className="mt-3 font-serif text-xl font-semibold text-teal-deep">{item.label}</h3>
+            <h3 className="mt-3 text-xl font-semibold text-teal-deep">{item.label}</h3>
             <p className="mt-2 leading-7 text-muted-foreground">{item.body}</p>
           </li>
         ))}
@@ -29,7 +29,7 @@ export function LabeledListView({ block }: { block: LabeledListBlock }) {
     <dl className="mt-8 divide-y divide-border border-y border-border">
       {items.map((item) => (
         <div key={item.id} className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
-          <dt className="font-serif text-lg font-semibold text-teal-deep">{item.label}</dt>
+          <dt className="text-lg font-semibold text-teal-deep">{item.label}</dt>
           <dd className="leading-7 text-muted-foreground">{item.body}</dd>
         </div>
       ))}

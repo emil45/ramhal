@@ -20,7 +20,7 @@ export function RamhalSection({ first, section }: { first: boolean; section: Pag
     return (
       <section id={id} className="scroll-mt-8 mt-12 bg-teal-deep px-6 py-8 text-primary-foreground sm:px-9 sm:py-10">
         {heading.kicker ? <p className="mb-2 text-sm font-semibold text-gold">{heading.kicker}</p> : null}
-        <h2 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{heading.heading}</h2>
+        <h2 className="text-2xl font-bold leading-tight sm:text-3xl">{heading.heading}</h2>
         {section.body.map((block, index) =>
           block.blockType === 'richText' ? (
             <RichText key={index} className="mt-5 text-lg leading-[1.9] text-primary-foreground/90" content={block.body} />
@@ -35,7 +35,7 @@ export function RamhalSection({ first, section }: { first: boolean; section: Pag
   return (
     <section id={id} className={`scroll-mt-8 ${first ? '' : 'mt-12 border-t border-border pt-10'}`}>
       {heading.ornament ? (
-        <p aria-hidden className="mb-2 font-serif text-4xl leading-none text-gold-ink">
+        <p aria-hidden className="mb-2 text-4xl leading-none text-gold-ink">
           {heading.ornament}
         </p>
       ) : null}
