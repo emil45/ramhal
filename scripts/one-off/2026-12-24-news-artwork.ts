@@ -52,8 +52,8 @@ const TEACHER: Translated = {
   en: 'Given by Rav Mordekhai Chriqui, head of the Institute.',
   fr: 'Par le Rav Mordekhaï Chriqui, directeur de l’Institut.',
 }
-const LESSONS_PHONE = '0546-850-857'
-const INSTITUTE_PHONE = '02-65-35-101'
+const LESSONS_PHONE = '054-685-0857'
+const INSTITUTE_PHONE = '02-653-5101'
 
 const UPDATES: NewsUpdate[] = [
   {

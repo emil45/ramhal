@@ -3,6 +3,7 @@ import { Phone } from 'lucide-react'
 import { isOffSite, NewsLink } from '@/components/storefront/NewsLink'
 import { RichText } from '@/components/storefront/RichText'
 import { buttonVariants } from '@/components/ui/button'
+import { formatPhone } from '@/lib/content/formatPhone'
 import { posterSource } from '@/lib/content/posterSource'
 import { formatHebrewDate } from '@/lib/locale/hebrewDate'
 
@@ -55,7 +56,7 @@ export function NewsDetails({ dict, intlTag, item, locale }: NewsDetailsProps) {
             >
               <Phone aria-hidden strokeWidth={1.75} />
               <span>
-                {dict.home.callForDetails} <bdi dir="ltr">{item.phone}</bdi>
+                {dict.home.callForDetails} <bdi dir="ltr">{formatPhone(item.phone)}</bdi>
               </span>
             </a>
           ) : null}
