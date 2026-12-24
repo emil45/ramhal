@@ -48,7 +48,6 @@
 .title {
   margin-block: 0.75rem 0;
   color: var(--teal-deep);
-  font-family: var(--font-serif), Georgia, serif;
   font-size: clamp(2rem, 7vw, 3rem);
   font-weight: 500;
   line-height: 1.25;

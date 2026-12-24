@@ -132,7 +132,7 @@ this config under Node: `ERR_REQUIRE_ASYNC_MODULE`), read the generated migratio
 
 ### Design
 
-Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif titles. Tokens are in
+Reference: a well-made printed sefer. Warm paper, one ink, brass rules. Tokens are in
 `src/app/(frontend)/globals.css`; use the existing utilities.
 
 - Colour: dark ink for headings and body text, `teal #00707C` for actions, and
@@ -144,9 +144,9 @@ Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif ti
   `teal-deep` beside a full-bleed photograph, with drifting motes of light, moving to the next item every seven seconds until the visitor picks one. Keep it the only one.
 - Forbidden: other dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
   that reads as a SaaS landing page.
-- Type: Noto Serif Hebrew (titles) and IBM Plex Sans Hebrew (UI and text), chosen by the owner for
-  fuller letters than a thin book face; the admin keeps Assistant. Use
-  `type-display|title|heading|subheading|prose`, never ad-hoc `text-2xl font-serif`. Headings are
+- Type: IBM Plex Sans Hebrew for everything, titles, UI and text, chosen by the owner after trying
+  serif titles; the admin keeps Assistant. Use `type-display|title|heading|subheading|prose`,
+  never ad-hoc `text-2xl font-medium`. Headings are
   weight 500, never bold; no letter-spacing on Hebrew. On shadcn `CardTitle`/`EmptyTitle`/`FieldLegend`
   write the utility with a trailing `!`.
 - Layout: `page-container`, `py-12` between sections, 4px scale, radius `0.25rem`. `SectionHeading`

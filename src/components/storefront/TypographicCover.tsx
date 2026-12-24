@@ -29,7 +29,7 @@ export function TypographicCover({ book, title }: { book: CoverIdentity; title: 
             {/* Bottom padding lifts the title just above true centre, where the eye expects it. */}
             <div className="flex min-h-0 flex-1 items-center justify-center px-[5cqw] pb-[4cqw]">
               <p
-                className="line-clamp-4 text-center font-serif font-medium leading-[1.2] break-words text-teal-deep [text-wrap:balance]"
+                className="line-clamp-4 text-center font-medium leading-[1.2] break-words text-teal-deep [text-wrap:balance]"
                 style={{ fontSize: `${coverTitleWidthPercent(title)}cqw` }}
               >
                 {title}
@@ -37,7 +37,7 @@ export function TypographicCover({ book, title }: { book: CoverIdentity; title: 
             </div>
             <div className="flex flex-col items-center gap-[2.5cqw] pb-[6cqw] @max-[7rem]:hidden">
               <span className="h-px w-[12cqw] bg-gold" aria-hidden />
-              <span className="font-sans text-[4.5cqw] leading-none text-gold-ink">{INSTITUTE_MARK}</span>
+              <span className="text-[4.5cqw] leading-none text-gold-ink">{INSTITUTE_MARK}</span>
             </div>
           </div>
         </div>

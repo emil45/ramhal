@@ -91,7 +91,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
           <header className="flex min-w-0 flex-col gap-2 md:col-start-2 md:row-start-1 md:gap-3 md:pt-2">
             <p className="eyebrow">{publisher ?? dict.nav.home}</p>
             <h1 className="type-title max-w-[18ch] wrap-anywhere"><bdi>{book.displayTitle}</bdi></h1>
-            {book.subtitle ? <p className="font-serif text-xl text-foreground"><bdi>{book.subtitle}</bdi></p> : null}
+            {book.subtitle ? <p className="text-xl text-foreground"><bdi>{book.subtitle}</bdi></p> : null}
           </header>
           <div className="book-gallery-column relative mx-auto w-full max-w-72 self-start sm:max-w-sm md:sticky md:top-6 md:col-start-1 md:row-span-2 md:row-start-1 md:max-w-none">
             <BookImageGallery

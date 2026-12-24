@@ -18,7 +18,7 @@ export function QuoteView({ block }: { block: QuoteBlock }) {
 
   if (variant === 'inline') {
     return (
-      <blockquote className="border-s border-gold ps-5 font-serif text-xl leading-[1.8] text-teal-deep">
+      <blockquote className="border-s border-gold ps-5 text-xl leading-[1.8] text-teal-deep">
         {quote}
         {source ? <SourceCitation>{source}</SourceCitation> : null}
       </blockquote>
@@ -29,7 +29,7 @@ export function QuoteView({ block }: { block: QuoteBlock }) {
     return (
       <aside className="my-8 border-y border-gold/60 py-7">
         <p className="mb-2 text-sm font-semibold text-gold-ink">{label}</p>
-        <p className="font-serif text-xl leading-[1.8] text-teal-deep">{quote}</p>
+        <p className="text-xl leading-[1.8] text-teal-deep">{quote}</p>
       </aside>
     )
   }
@@ -43,10 +43,10 @@ export function QuoteView({ block }: { block: QuoteBlock }) {
 
   const blockquoteClassName =
     variant === 'hero'
-      ? 'font-serif text-xl leading-[1.8] text-foreground sm:text-2xl sm:leading-[1.8]'
+      ? 'text-xl leading-[1.8] text-foreground sm:text-2xl sm:leading-[1.8]'
       : variant === 'ruled'
-        ? 'font-serif text-lg leading-[1.9] text-teal-deep sm:text-xl'
-        : 'font-serif text-lg leading-[1.9] sm:text-xl' // boxed
+        ? 'text-lg leading-[1.9] text-teal-deep sm:text-xl'
+        : 'text-lg leading-[1.9] sm:text-xl' // boxed
 
   return (
     <figure className={containerClassName}>

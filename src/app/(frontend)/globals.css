@@ -8,8 +8,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
-  --font-heading: var(--font-serif);
+  --font-heading: var(--font-sans);
   --color-teal: var(--teal);
   --color-teal-deep: var(--teal-deep);
   --color-gold: var(--gold);
@@ -165,10 +164,8 @@
   @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12;
 }
 
-/* Type scale — CLAUDE.md. Serif for anything a reader would call a
-   title; sans for everything that is interface or running text. */
+/* Type scale — CLAUDE.md. Titles share the text's face; size sets them apart. */
 @utility type-display {
-  font-family: var(--font-serif);
   font-size: clamp(2.75rem, 1.7rem + 3.4vw, 4.75rem);
   font-weight: 500;
   line-height: 1.2;
@@ -176,7 +173,6 @@
   text-wrap: balance;
 }
 @utility type-title {
-  font-family: var(--font-serif);
   font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
   font-weight: 500;
   line-height: 1.3;
@@ -184,14 +180,12 @@
   text-wrap: balance;
 }
 @utility type-heading {
-  font-family: var(--font-serif);
   font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
   font-weight: 500;
   line-height: 1.35;
   color: var(--foreground);
 }
 @utility type-subheading {
-  font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.5;
@@ -319,7 +313,6 @@
 }
 .hero-date {
   min-height: 1.6em;
-  font-family: var(--font-serif);
   font-size: 1.125rem;
   color: var(--teal-deep);
 }
@@ -511,7 +504,6 @@
   overflow: hidden;
 }
 .teaching-portrait-name {
-  font-family: var(--font-serif);
   font-size: 1.125rem;
   line-height: 1.35;
   text-align: center;
@@ -725,14 +717,12 @@
   flex-shrink: 0;
   padding-inline-end: 1.25rem;
   border-inline-end: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
-  font-family: var(--font-serif);
   font-size: clamp(2.75rem, 1.8rem + 2.6vw, 4.25rem);
   font-variant-numeric: lining-nums;
   line-height: 1;
   color: var(--news-brass);
 }
 .news-days {
-  font-family: var(--font-serif);
   font-size: 1.375rem;
   line-height: 1.35;
 }
@@ -980,7 +970,6 @@
     color: var(--gold-ink);
   }
   .news-index-title {
-    font-family: var(--font-serif);
     font-size: 1.125rem;
     line-height: 1.35;
     text-wrap: balance;
@@ -1016,7 +1005,6 @@
 }
 .schedule-time {
   flex-shrink: 0;
-  font-family: var(--font-serif);
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
   color: var(--teal-deep);
