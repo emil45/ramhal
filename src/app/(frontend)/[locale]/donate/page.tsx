@@ -12,6 +12,8 @@ import { readPaypalDonationUrl } from '@/lib/shop/donation'
 import { isLocale } from '@/lib/locale/locale'
 import { getDonatePhoto } from '@/lib/content/siteSettingsData'
 
+import type { Locale } from '@/lib/locale/locale'
+
 const CONTENT = {
   he: {
     metadataDescription: 'תמיכה במכון רמח״ל — שותפות בהוצאה לאור, בלימוד ובהפצת תורת הרמח״ל בארץ ובעולם.',
@@ -83,6 +85,36 @@ const CONTENT = {
 
 const PILLAR_ICONS = [BookOpen, GraduationCap, Globe2]
 
+function DonateAction({ locale }: { locale: Locale }) {
+  const content = CONTENT[locale]
+  const paypalDonationUrl = readPaypalDonationUrl(locale)
+
+  return (
+    <>
+      {paypalDonationUrl ? (
+        <Link
+          href={paypalDonationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ size: 'lg' })}
+        >
+          <HeartHandshake aria-hidden className="size-5" />
+          {content.donateAction}
+          <ExternalLink aria-hidden className="size-4" />
+        </Link>
+      ) : (
+        <Button size="lg" disabled>
+          <HeartHandshake aria-hidden className="size-5" />
+          {content.placeholderAction}
+        </Button>
+      )}
+      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+        {paypalDonationUrl ? content.paypalNote : content.placeholderNote}
+      </p>
+    </>
+  )
+}
+
 export async function generateMetadata({ params }: PageProps<'/[locale]/donate'>): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
@@ -96,21 +128,22 @@ export default async function DonatePage({ params }: PageProps<'/[locale]/donate
   if (!isLocale(locale)) notFound()
 
   const content = CONTENT[locale]
-  const paypalDonationUrl = readPaypalDonationUrl(locale)
   const donatePhoto = await getDonatePhoto(locale)
 
   return (
     <article>
       <section className="editorial-hero">
-        <div className="page-container grid items-center gap-10 py-10 lg:grid-cols-[0.86fr_1.14fr] lg:gap-14 lg:py-16">
+        <div className="page-container grid items-center gap-10 py-10 lg:grid-cols-2 lg:gap-14 lg:py-16">
           <div className="flex max-w-2xl flex-col items-start gap-5">
             <Badge variant="outline" className="rounded-[2px] border-gold/70 bg-background/60 px-3 text-gold-ink">
               <HeartHandshake aria-hidden className="size-4" />
               {content.eyebrow}
             </Badge>
-            <h1 className="type-display">{content.title}</h1>
-            <p className="text-xl leading-relaxed sm:text-2xl">{content.lead}</p>
-
+            <h1 className="type-title">{content.title}</h1>
+            <p className="text-xl leading-relaxed">{content.lead}</p>
+            <div className="flex flex-col items-start gap-3">
+              <DonateAction locale={locale} />
+            </div>
           </div>
 
           {donatePhoto ? (
@@ -121,7 +154,7 @@ export default async function DonatePage({ params }: PageProps<'/[locale]/donate
                   alt={content.imageAlt}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 54vw, 100vw"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   className="object-cover"
                 />
               </AspectRatio>
@@ -167,26 +200,7 @@ export default async function DonatePage({ params }: PageProps<'/[locale]/donate
             <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">{content.calloutBody}</p>
 
             <div className="mt-8 flex flex-col items-center gap-3">
-              {paypalDonationUrl ? (
-                <Link
-                  href={paypalDonationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ size: 'lg' })}
-                >
-                  <HeartHandshake aria-hidden className="size-5" />
-                  {content.donateAction}
-                  <ExternalLink aria-hidden className="size-4" />
-                </Link>
-              ) : (
-                <Button size="lg" disabled>
-                  <HeartHandshake aria-hidden className="size-5" />
-                  {content.placeholderAction}
-                </Button>
-              )}
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-                {paypalDonationUrl ? content.paypalNote : content.placeholderNote}
-              </p>
+              <DonateAction locale={locale} />
             </div>
           </div>
         </div>
