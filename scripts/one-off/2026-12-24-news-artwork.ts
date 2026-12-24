@@ -1,5 +1,5 @@
-// Written 2026-12-24, not yet run against production. Gives the three homepage news items their text-free artwork
-// and moves the hour, day, place and telephone number out of the body text and
+// Run 2026-12-24 against production. Gave the three homepage news items their text-free artwork
+// and moved the hour, day, place and telephone number out of the body text and
 // into fields of their own, in Hebrew, English and French. The posters stay on the
 // items; the homepage shows artwork in their place. Never rerun.
 //
