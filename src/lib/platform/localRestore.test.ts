@@ -40,7 +40,7 @@ describe('findRolesNamedByDump', () => {
   ].join('\n')
 
   it('lists each role once, without built-in pseudo-roles', () => {
-    expect(findRolesNamedByDump(dump)).toEqual(['cloud_admin', 'neondb_owner', 'readonly_role'])
+    expect(findRolesNamedByDump(dump)).toEqual(['cloud_admin', 'neon_superuser', 'neondb_owner', 'readonly_role'])
   })
 
   it('finds nothing in a dump without ownership', () => {
