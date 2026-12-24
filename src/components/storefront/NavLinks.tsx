@@ -31,6 +31,9 @@ export function NavLinks({ links }: { links: NavLink[] }) {
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'relative flex h-14 items-center whitespace-nowrap px-2.5 text-sm font-medium text-foreground transition-colors hover:text-teal',
+                // French and English labels are longer than Hebrew ones and
+                // must share a laptop-width header with the wordmark.
+                'ltr:max-2xl:px-1 ltr:max-2xl:text-[0.9375rem] ltr:max-2xl:after:inset-x-1',
                 'after:absolute after:inset-x-2.5 after:bottom-1 after:h-[2px] after:bg-gold after:opacity-0 after:transition-opacity',
                 'aria-[current=page]:text-teal-deep aria-[current=page]:after:opacity-100',
               )}

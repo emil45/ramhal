@@ -1,4 +1,4 @@
-import { Assistant, Bona_Nova } from 'next/font/google'
+import { IBM_Plex_Sans_Hebrew, Noto_Serif_Hebrew } from 'next/font/google'
 import { notFound } from 'next/navigation'
 
 import { Footer } from '@/components/storefront/Footer'
@@ -9,12 +9,12 @@ import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 
 import '@/app/(frontend)/globals.css'
 
-const assistant = Assistant({ subsets: ['hebrew', 'latin'], variable: '--font-sans' })
-const bonaNova = Bona_Nova({
+const ibmPlexSansHebrew = IBM_Plex_Sans_Hebrew({
   subsets: ['hebrew', 'latin'],
-  weight: ['400', '700'],
-  variable: '--font-serif',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
 })
+const notoSerifHebrew = Noto_Serif_Hebrew({ subsets: ['hebrew', 'latin'], variable: '--font-serif' })
 
 // A page is rebuilt only when an editor saves content, never on a timer:
 // revalidateStorefront (src/collections/hooks/revalidateStorefront.ts) marks
@@ -34,7 +34,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { direction } = LOCALE_CONFIG[locale]
 
   return (
-    <html lang={locale} dir={direction} className={`${assistant.variable} ${bonaNova.variable} h-full`}>
+    <html lang={locale} dir={direction} className={`${ibmPlexSansHebrew.variable} ${notoSerifHebrew.variable} h-full`}>
       <body className="storefront flex min-h-full flex-col bg-background text-foreground">
         {/* Base UI's popups (the mobile nav sheet) place themselves from this,
             not from the document's dir attribute. */}

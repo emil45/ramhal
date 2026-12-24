@@ -139,11 +139,11 @@ Reference: a well-made printed sefer. Warm paper, one ink, brass rules, serif ti
   Keep the strongest colours in the original photography and reserve `destructive` red for errors.
 - Forbidden: dark heroes, decorative gradients, glass/blur, big rounded soft-shadow cards, anything
   that reads as a SaaS landing page.
-- Type: Bona Nova (titles), Assistant (UI and text, as in the admin), chosen for a printed book's
-  calm at reading sizes; lining figures throughout. Use `type-display|title|heading|subheading|prose`,
-  never ad-hoc `text-2xl font-serif`. Headings are weight 500 (Bona Nova draws them in its regular),
-  never bold; no letter-spacing on Hebrew. On shadcn `CardTitle`/`EmptyTitle`/`FieldLegend` write the
-  utility with a trailing `!`.
+- Type: Noto Serif Hebrew (titles) and IBM Plex Sans Hebrew (UI and text), chosen by the owner for
+  fuller letters than a thin book face; the admin keeps Assistant. Use
+  `type-display|title|heading|subheading|prose`, never ad-hoc `text-2xl font-serif`. Headings are
+  weight 500, never bold; no letter-spacing on Hebrew. On shadcn `CardTitle`/`EmptyTitle`/`FieldLegend`
+  write the utility with a trailing `!`.
 - Layout: `page-container`, `py-12` between sections, 4px scale, radius `0.25rem`. `SectionHeading`
   is the only way to head a section or page.
 - Covers (`src/lib/books/cover.ts`, `CoverFrame`, `TypographicCover`): every book stands on one

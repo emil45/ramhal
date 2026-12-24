@@ -39,7 +39,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
 
   return (
     <header className="site-header">
-      <div className="page-container flex min-h-20 items-center justify-between gap-1 sm:gap-4 xl:min-h-28 xl:gap-7">
+      <div className="page-container flex min-h-20 items-center justify-between gap-1 sm:gap-4 xl:min-h-28 xl:gap-7 ltr:xl:max-2xl:gap-3">
         <div className="flex flex-1 items-center xl:hidden">
           <MobileNav
             closeLabel={dict.nav.closeMenu}
@@ -66,7 +66,7 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
             priority
           />
           <span className="flex flex-col items-start">
-            <span className="font-serif text-lg leading-tight min-[380px]:text-xl sm:text-2xl font-medium whitespace-nowrap text-teal-deep xl:text-[1.8rem]">
+            <span className="font-serif text-lg leading-tight min-[380px]:text-xl sm:text-2xl font-medium whitespace-nowrap text-teal-deep xl:text-[1.8rem] ltr:xl:max-2xl:text-2xl">
               {dict.nav.home}
             </span>
             <span className="hidden text-xs leading-relaxed text-muted-foreground xl:block">
