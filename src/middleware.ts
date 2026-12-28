@@ -23,7 +23,9 @@ function hasLocalePrefix(pathname: string): boolean {
 
 /**
  * Three unrelated jobs, kept in one function because Next only supports one
- * proxy file per project (see node_modules/next/dist/docs/.../proxy.md).
+ * such file per project. It is `middleware.ts`, the older name for `proxy.ts`,
+ * because a proxy always runs on Node.js, which the Cloudflare adapter supports
+ * only experimentally; middleware runs on the edge runtime, which it supports fully.
  *
  * 1. Every /api/dev-* route (dev-migrate and dev-generate-types —
  *    a privileged one-off Payload Local API operation, run through Next's
@@ -43,7 +45,7 @@ function hasLocalePrefix(pathname: string): boolean {
  *    rewritten onto /he/... — invisibly to the visitor, who never sees a
  *    /he in the URL.
  */
-export function proxy(request: NextRequest): NextResponse | undefined {
+export function middleware(request: NextRequest): NextResponse | undefined {
   const { pathname } = request.nextUrl
 
   if (isDevApiPath(pathname)) {
@@ -72,7 +74,7 @@ export function proxy(request: NextRequest): NextResponse | undefined {
 }
 
 export const config = {
-  // Paths with a file extension are static files and skip the proxy — except the
+  // Paths with a file extension are static files and skip the middleware — except the
   // legacy sites' own page addresses, which all end in .html or .asp.
   matcher: ['/api/dev-(.*)', '/((?!admin|api|_next|favicon.ico|media/|.*\\.(?![hH][tT][mM][lL]$|[aA][sS][pP]$)).*)'],
 }

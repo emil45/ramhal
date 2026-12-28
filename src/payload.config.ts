@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import type { CollectionConfig, GlobalConfig } from 'payload'
 import { OAuth2Plugin } from 'payload-oauth2'
-import sharp from 'sharp'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -43,6 +42,7 @@ import { requireEnv } from './lib/platform/env.ts'
 import { hideApiUrl } from './lib/admin/hideApiUrl.ts'
 import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/mediaStorage.ts'
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
+import { ONE_CONNECTION_PER_USE, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
 import { readServerUrl } from './lib/platform/serverUrl.ts'
 
 // Payload has one global limit for files sent through the server. Covers and page
@@ -143,6 +143,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: databaseUri,
+      ...(runsOnCloudflareWorkers() ? ONE_CONNECTION_PER_USE : {}),
     },
     // Schema comes from the committed migrations (`npm run db:migrate`) and
     // from nowhere else. With Payload's default, `next dev` pushed the schema
@@ -153,7 +154,6 @@ export default buildConfig({
     push: false,
   }),
   upload: { limits: { fileSize: UPLOAD_LIMIT_BYTES } },
-  sharp,
   plugins: [
     s3Storage({
       enabled: mediaStorage !== null,

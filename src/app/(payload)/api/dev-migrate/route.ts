@@ -35,7 +35,7 @@ import { isDevRouteAuthorized } from '@/lib/admin/devRouteAuth'
  * Next has no mechanism to exclude a file from the build based on an env
  * check, so "dev-only" in the path is not a control, only a label. Two
  * independent layers actually enforce it:
- *   1. `src/proxy.ts` returns 404 for this path before this file ever runs,
+ *   1. `src/middleware.ts` returns 404 for this path before this file ever runs,
  *      whenever NODE_ENV is "production".
  *   2. `isDevRouteAuthorized` refuses unless NODE_ENV is exactly "development"
  *      AND a DEV_MIGRATE_SECRET matching the request's is set — a variable
