@@ -2,12 +2,30 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ramhal",
   "main": ".open-next/worker.js",
+  // The Ramhal account. Pinned so a login that reaches several accounts cannot deploy to another one.
   "account_id": "ba3a8e5c0974fb5b1e037ada8a151a87",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Runs the server code beside the database, which is in Frankfurt.
+  "placement": { "region": "aws:eu-central-1" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "images": { "binding": "IMAGES" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ramhal" }],
+  // Rendered pages, and the record of which of them an editor's save has made stale.
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "ramhal-next-cache" }],
-  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "ramhal-next-tags", "database_id": "00000000-0000-0000-0000-000000000000" }]
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "ramhal-next-tags", "database_id": "78b947a3-745b-4479-8378-ae265edaf003" }
+  ],
+  // Everything secret is a Worker secret (`wrangler secret put`). See .env.example for each variable.
+  "vars": {
+    "APP_ENV": "demo",
+    "SERVER_URL": "https://ramhal.ramhal.workers.dev",
+    "PAYMENT_PROVIDER": "none",
+    "PAYPAL_DONATION_URL_HE": "https://www.paypal.com/donate/?hosted_button_id=M27WYEMUWTN74",
+    "PAYPAL_DONATION_URL_EN": "https://www.paypal.com/donate/?hosted_button_id=KCYFJ3CLAS39E",
+    "PAYPAL_DONATION_URL_FR": "https://www.paypal.com/donate/?hosted_button_id=Q5XFCUXYEV5QU"
+  }
 }
