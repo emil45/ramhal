@@ -10,12 +10,13 @@ import type { CollectionConfig } from 'payload'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
-    singular: 'קובץ מדיה',
-    plural: 'קבצי מדיה',
+    singular: 'קובץ',
+    plural: 'תמונות וקבצים',
   },
   admin: {
-    group: 'מערכת',
+    group: 'תוכן',
     description: 'כל התמונות באתר. כדאי למלא טקסט חלופי: הוא עוזר לנגישות ולמציאת האתר בגוגל.',
+    pagination: { defaultLimit: 25 },
     // The prefix column is storage plumbing, not something to read.
     defaultColumns: ['filename', 'alt', 'updatedAt'],
     components: {

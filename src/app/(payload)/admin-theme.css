@@ -288,7 +288,17 @@ textarea {
    past a laptop screen and clips the last column. */
 .table th,
 .table td {
-  min-width: 6rem;
+  min-width: 0;
+  padding-inline: 0.6rem;
+}
+
+/* With the menu open beside it, the orders table has no room for its last column on a laptop. The
+   phone number is on the order itself, as a link that dials. */
+@media (min-width: 769px) and (max-width: 1500px) {
+  .collection-list--orders .cell-contactPhone,
+  .collection-list--orders #heading-contactPhone {
+    display: none;
+  }
 }
 
 /* Zebra striping put grey badges on grey rows, where they disappear. */
@@ -414,12 +424,12 @@ textarea {
    under them, so the menu reads as one flat list. A heading is now a bold brand-colour
    title with a rule above its group, and its entries sit indented beneath it. */
 .nav-group {
-  margin-bottom: 0.5rem;
-  padding-top: 0.75rem;
+  margin-bottom: 0.25rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--theme-elevation-150);
 }
 
-.nav-group:first-of-type {
+.nav-shortcuts + .nav-group {
   border-top: 0;
   padding-top: 0;
 }
@@ -449,93 +459,134 @@ textarea {
   direction: ltr;
 }
 
-/* Dashboard */
+/* Dashboard: what waits for the editor, as rows that open the thing itself. */
 .dashboard {
-  padding: 2rem;
+  max-width: 72rem;
+  padding: 1.5rem var(--gutter-h) 3rem;
 }
 
-.dashboard h1 {
-  margin-block-end: 0.25rem;
+.dashboard__header,
+.dashboard__section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.dashboard__header {
+  justify-content: space-between;
+  margin-block-end: 2rem;
+}
+
+.dashboard__section {
+  margin-block-end: 2.5rem;
+}
+
+.dashboard__section-header {
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid var(--gold);
+}
+
+.dashboard h1,
+.dashboard h2 {
+  margin: 0;
 }
 
 .dashboard h2 {
-  margin-block-end: 0.75rem;
+  font-size: 1.375rem;
 }
 
-.dashboard__intro,
 .dashboard__empty {
-  color: var(--theme-elevation-600);
+  margin-block: 1rem 0;
 }
 
-.dashboard__intro {
-  margin-block-end: 1.5rem;
-}
-
-.dashboard__counts {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  margin-block-end: 2rem;
-}
-
-.dashboard__count {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 4px;
-  background: var(--theme-elevation-50);
-  color: var(--theme-text);
-  text-decoration: none;
-}
-
-.dashboard__count:hover {
-  border-color: var(--teal);
-}
-
-.dashboard__count-number {
-  font-size: 2rem;
-  font-weight: 600;
-}
-
-/* A count above zero is a job waiting. */
-.dashboard__count--attention {
-  border-color: var(--admin-attention-text);
-}
-
-.dashboard__count--attention .dashboard__count-number {
-  color: var(--admin-attention-text);
-}
-
-.dashboard__columns {
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  margin-block-end: 2rem;
+.dashboard__empty,
+.dashboard__quiet {
+  color: var(--theme-elevation-700);
 }
 
 .dashboard__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dashboard__list a {
+.dashboard__row {
+  display: grid;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0.5rem;
+  border-block-end: 1px solid var(--theme-elevation-100);
   color: var(--theme-text);
+  text-decoration: none;
+}
+
+.dashboard__row:hover {
+  background: color-mix(in oklch, var(--teal) 5%, transparent);
+}
+
+.dashboard__row .admin-badge {
+  justify-self: start;
+}
+
+.dashboard__order {
+  grid-template-columns: 3.5rem minmax(8rem, 1.1fr) 5rem minmax(10rem, 2fr) minmax(7rem, 1fr) max-content;
+}
+
+.dashboard__order-number,
+.dashboard__order-date {
+  color: var(--theme-elevation-700);
+}
+
+.dashboard__order-contents,
+.dashboard__order-destination {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard__news {
+  grid-template-columns: 5.25rem 1fr max-content;
+}
+
+.dashboard__news-picture {
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.dashboard__news-picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.dashboard__news-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard__count,
+.dashboard__more {
+  color: var(--teal-deep);
+}
+
+.dashboard__more {
+  display: inline-block;
+  margin-block-start: 0.9rem;
+  font-weight: 600;
 }
 
 .dashboard__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .dashboard__actions a {
-  padding: 0.5rem 1rem;
+  padding: 0.45rem 1rem;
   border: 1px solid var(--teal);
   border-radius: 4px;
   color: var(--teal-deep);
@@ -546,6 +597,30 @@ textarea {
 .dashboard__actions a:hover {
   background: var(--teal);
   color: #fff;
+}
+
+@media (max-width: 768px) {
+  /* Name and state on the first line, the parcel and its destination below. */
+  .dashboard__order {
+    grid-template-columns: 1fr max-content;
+  }
+
+  .dashboard__order-number,
+  .dashboard__order-date {
+    display: none;
+  }
+
+  .dashboard__order-contents {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard__news {
+    grid-template-columns: 5.25rem 1fr;
+  }
+
+  .dashboard__news .admin-badge {
+    grid-column: 2;
+  }
 }
 
 /* A phone number or a timestamp broken across two lines is harder to read than a wider column. */
@@ -937,4 +1012,250 @@ textarea {
   border-radius: 4px;
   background: var(--admin-attention-background);
   color: var(--admin-attention-text);
+}
+
+/* News summary: the top of an announcement or event. The first question is
+   whether visitors see it, so the homepage status leads. */
+.news-summary {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: 1.5rem;
+  margin-block-end: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-elevation-0);
+}
+
+.news-summary__picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--theme-elevation-700);
+  overflow: hidden;
+}
+
+.news-summary__picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.news-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.news-summary a {
+  color: var(--teal);
+}
+
+.news-summary__hint,
+.news-summary__details {
+  margin-block: 0.75rem 0;
+}
+
+.news-summary__languages {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-summary__languages li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  padding: 0.45rem 0.5rem;
+  border-block-start: 1px solid var(--theme-elevation-100);
+}
+
+.news-summary__languages li > :last-child {
+  margin-inline-start: auto;
+}
+
+.news-summary__languages li[aria-current='true'] {
+  background: color-mix(in oklch, var(--teal) 7%, transparent);
+}
+
+.news-summary__absent {
+  color: var(--theme-elevation-600);
+}
+
+.news-summary__editing {
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.news-thumbnail {
+  display: block;
+  inline-size: 4.5rem;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .news-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The everyday destinations at the top of the menu. */
+.nav-shortcuts {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  margin-block-end: 0.75rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--gold);
+}
+
+.nav-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.25rem;
+  color: var(--theme-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-shortcuts a:hover {
+  color: var(--teal);
+}
+
+.nav-shortcuts__count {
+  min-inline-size: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Payload sets the language switcher from the right edge on a phone, which in a
+   right-to-left page is on top of the page's own name. */
+.app-header__localizer.localizer {
+  right: auto;
+  left: 5.5rem;
+}
+
+@media (max-width: 768px) {
+  .app-header__localizer.localizer {
+    left: 3.75rem;
+  }
+}
+
+/* Orders and the dashboard have no content language, so a switcher there only raises a question. */
+.template-default__wrap:has(.dashboard, .collection-list--orders, .order-summary) .app-header__localizer {
+  display: none;
+}
+
+/* The buttons that shared the search row are hidden above; their empty box is not. */
+.search-bar .search-filter {
+  grid-column: 1 / -1;
+}
+
+.search-bar .search-bar__actions {
+  display: none;
+}
+
+/* The list's description says what the whole collection is; on a single item it is noise above the form. */
+.template-default__wrap:has(.collection-edit:not([class*='global-edit--'])) .doc-header__after-header {
+  display: none;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Text is typed in the admin's own face, set off from the frame around it. */
+.rich-text-lexical {
+  --font-serif: var(--font-body);
+}
+
+.rich-text-lexical .ContentEditable__root {
+  padding: 0.75rem 1rem;
+}
+
+.rich-text-lexical .LexicalEditorTheme__placeholder {
+  inset: 0.75rem 1rem auto;
+  padding: 0;
+}
+
+/* A table of seven columns on a phone shows two and hides the rest off screen.
+   Each row becomes a card instead: its title on the first line, the other
+   values after it, the picture at the side. */
+@media (max-width: 768px) {
+  .collection-list .table thead,
+  .collection-list .table .cell-_select {
+    display: none;
+  }
+
+  .collection-list .table {
+    left: 0;
+    inline-size: 100%;
+    padding: 0;
+  }
+
+  .collection-list .table table,
+  .collection-list .table tbody {
+    display: block;
+  }
+
+  .collection-list .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.9rem;
+    min-block-size: 4rem;
+    padding-block: 0.9rem;
+  }
+
+  .collection-list .table td {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .collection-list .table td:empty {
+    display: none;
+  }
+
+  .collection-list .table .cell-displayTitle,
+  .collection-list .table .cell-title,
+  .collection-list .table .cell-filename,
+  .collection-list .table .cell-contents {
+    flex-basis: 100%;
+    font-weight: 600;
+  }
+
+  .collection-list .table .cell-contents {
+    font-weight: 400;
+  }
+
+  .collection-list .table tr:has(.cell-cover img, .cell-newsPicture img) {
+    padding-inline-start: 5.5rem;
+  }
+
+  /* Hebrew is the expected title language and adds nothing here; another language carries a badge. */
+  .collection-list .table .cell-displayTitleLocale:not(:has(.admin-badge)) {
+    display: none;
+  }
+
+  .collection-list .table .cell-cover,
+  .collection-list .table .cell-newsPicture {
+    position: absolute;
+    inset-block-start: 0.9rem;
+    inset-inline-start: 0;
+  }
+
+  .collection-list .table .cell-cover img {
+    margin-inline-start: 1rem;
+  }
 }

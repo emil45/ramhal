@@ -1,4 +1,6 @@
+import { DAY_ONLY_DATE_ADMIN } from './fields/adminDate.ts'
 import { localizedDisplayTitleFields } from './fields/localizedDisplayTitleFields.ts'
+import { newsOverviewFields } from './fields/newsOverviewFields.ts'
 import { computeDisplayTitleBeforeChange } from './hooks/displayTitle.ts'
 import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
@@ -17,10 +19,10 @@ export const Events: CollectionConfig = {
     plural: 'אירועים',
   },
   admin: {
-    group: 'תוכן',
+    group: 'דף הבית',
     description: 'אירועים חד-פעמיים, כמו הילולה או סמינר. אירוע נשאר באתר עד שמוחקים אותו.',
     useAsTitle: 'displayTitle',
-    defaultColumns: ['displayTitle', 'displayTitleLocale', 'startsAt', 'location'],
+    defaultColumns: ['displayTitle', 'newsPicture', 'newsStatus', 'startsAt', 'location', 'displayTitleLocale'],
   },
   defaultSort: '-startsAt',
   hooks: {
@@ -30,113 +32,109 @@ export const Events: CollectionConfig = {
   },
   fields: [
     ...localizedDisplayTitleFields(),
+    ...newsOverviewFields(),
     {
-      type: 'tabs',
-      tabs: [
+      name: 'title',
+      type: 'text',
+      label: 'כותרת',
+      required: false, // enforced by validate below, in at least one locale, not this one
+      localized: true,
+      validate: requiredInAtLeastOneLocale('events'),
+    },
+    {
+      type: 'row',
+      fields: [
         {
-          label: 'תוכן',
-          fields: [
-            {
-              name: 'title',
-              type: 'text',
-              label: 'כותרת',
-              required: false, // enforced by validate below, in at least one locale, not this one
-              localized: true,
-              validate: requiredInAtLeastOneLocale('events'),
-            },
-            {
-              name: 'description',
-              type: 'richText',
-              label: 'תיאור',
-              localized: true,
-            },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'time',
-                  type: 'text',
-                  label: 'שעה',
-                  admin: { description: 'למשל 20:00' },
-                },
-                {
-                  name: 'phone',
-                  type: 'text',
-                  label: 'טלפון לפרטים',
-                },
-              ],
-            },
-            {
-              name: 'artwork',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'תמונת רקע',
-              admin: {
-                description:
-                  'צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.',
-              },
-            },
-            {
-              name: 'image',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'מודעה',
-              admin: {
-                description:
-                  'מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.',
-              },
-            },
-            {
-              name: 'mobileImage',
-              type: 'upload',
-              relationTo: 'media',
-              label: 'מודעה לטלפון',
-              admin: {
-                description:
-                  'לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.',
-              },
-            },
-            {
-              name: 'link',
-              type: 'group',
-              label: 'קישור',
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'label',
-                      type: 'text',
-                      label: 'טקסט הקישור',
-                      localized: true,
-                    },
-                    {
-                      name: 'url',
-                      type: 'text',
-                      label: 'כתובת',
-                      validate: validateNewsLinkUrl,
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
+          name: 'startsAt',
+          type: 'date',
+          label: 'תאריך האירוע',
+          required: true,
+          admin: DAY_ONLY_DATE_ADMIN,
+        },
+        {
+          name: 'time',
+          type: 'text',
+          label: 'שעה',
+          admin: { description: 'למשל 20:00' },
         },
       ],
     },
     {
-      name: 'startsAt',
-      type: 'date',
-      label: 'תאריך התחלה',
-      required: true,
-      admin: { position: 'sidebar' },
+      type: 'row',
+      fields: [
+        {
+          name: 'location',
+          type: 'text',
+          label: 'מיקום',
+          localized: true,
+        },
+        {
+          name: 'phone',
+          type: 'text',
+          label: 'טלפון לפרטים',
+        },
+      ],
     },
     {
-      name: 'location',
-      type: 'text',
-      label: 'מיקום',
+      name: 'artwork',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'תמונת רקע',
+      admin: {
+        description:
+          'צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.',
+      },
+    },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'מודעה',
+      admin: {
+        description:
+          'מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.',
+      },
+    },
+    {
+      name: 'mobileImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'מודעה לטלפון',
+      admin: {
+        condition: (data) => Boolean(data.image),
+        description:
+          'לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.',
+      },
+    },
+    {
+      name: 'description',
+      type: 'richText',
+      label: 'תיאור',
       localized: true,
-      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'link',
+      type: 'group',
+      label: 'קישור (לא חובה)',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'label',
+              type: 'text',
+              label: 'טקסט הקישור',
+              localized: true,
+            },
+            {
+              name: 'url',
+              type: 'text',
+              label: 'כתובת',
+              validate: validateNewsLinkUrl,
+            },
+          ],
+        },
+      ],
     },
   ],
 }

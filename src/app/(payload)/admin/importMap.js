@@ -39,12 +39,19 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BookQuickFilters as BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab } from '../../../components/admin/BookQuickFilters'
+import { NewsSummary as NewsSummary_9aedb237ef33ede69e5310652b27aa5b } from '../../../components/admin/NewsSummary'
+import { NewsPictureCell as NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd } from '../../../components/admin/NewsPictureCell'
+import { NewsStatusCell as NewsStatusCell_584e317567fb7688661c3534db46878a } from '../../../components/admin/NewsStatusCell'
+import { DateCell as DateCell_093a014748f480a2661135ac2d830549 } from '../../../components/admin/DateCell'
 import { AltTextCell as AltTextCell_28ba22f1830e9779422f4e121b2408ad } from '../../../components/admin/AltTextCell'
 import { MediaQuickFilters as MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461 } from '../../../components/admin/MediaQuickFilters'
 import { ScheduleRowLabel as ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1 } from '../../../components/admin/ScheduleRowLabel'
+import { ShippingTierRowLabel as ShippingTierRowLabel_2f38e1b85c05cec5254c901493d345e4 } from '../../../components/admin/ShippingTierRowLabel'
+import { ShippingZoneRowLabel as ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090 } from '../../../components/admin/ShippingZoneRowLabel'
 import { Icon as Icon_8c7579001d094aae258586b09a2f4a85 } from '../../../components/admin/graphics/Icon'
 import { Logo as Logo_da4f7e8a6c72793056168c73c78f997f } from '../../../components/admin/graphics/Logo'
 import { GoogleSignInLink as GoogleSignInLink_aa6dae133623a882b35e41a561f7b7e7 } from '../../../components/admin/GoogleSignInLink'
+import { NavShortcuts as NavShortcuts_39ab2011fc7921b4c6abef3b0c657ea5 } from '../../../components/admin/NavShortcuts'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -92,12 +99,19 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/BookQuickFilters#BookQuickFilters": BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab,
+  "/components/admin/NewsSummary#NewsSummary": NewsSummary_9aedb237ef33ede69e5310652b27aa5b,
+  "/components/admin/NewsPictureCell#NewsPictureCell": NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd,
+  "/components/admin/NewsStatusCell#NewsStatusCell": NewsStatusCell_584e317567fb7688661c3534db46878a,
+  "/components/admin/DateCell#DateCell": DateCell_093a014748f480a2661135ac2d830549,
   "/components/admin/AltTextCell#AltTextCell": AltTextCell_28ba22f1830e9779422f4e121b2408ad,
   "/components/admin/MediaQuickFilters#MediaQuickFilters": MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461,
   "/components/admin/ScheduleRowLabel#ScheduleRowLabel": ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1,
+  "/components/admin/ShippingTierRowLabel#ShippingTierRowLabel": ShippingTierRowLabel_2f38e1b85c05cec5254c901493d345e4,
+  "/components/admin/ShippingZoneRowLabel#ShippingZoneRowLabel": ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090,
   "/components/admin/graphics/Icon#Icon": Icon_8c7579001d094aae258586b09a2f4a85,
   "/components/admin/graphics/Logo#Logo": Logo_da4f7e8a6c72793056168c73c78f997f,
   "/components/admin/GoogleSignInLink#GoogleSignInLink": GoogleSignInLink_aa6dae133623a882b35e41a561f7b7e7,
+  "/components/admin/NavShortcuts#NavShortcuts": NavShortcuts_39ab2011fc7921b4c6abef3b0c657ea5,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

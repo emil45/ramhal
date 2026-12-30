@@ -40,7 +40,8 @@ export const Books: CollectionConfig = {
     // displayTitle must be first: Payload links only the first defaultColumns
     // entry to the edit view (buildColumnState isLinkedColumn), so this is
     // what makes a row title clickable.
-    defaultColumns: ['displayTitle', 'cover', 'displayTitleLocale', 'bookLanguage', 'prices', 'inStock'],
+    defaultColumns: ['displayTitle', 'cover', 'bookLanguage', 'prices', 'inStock'],
+    pagination: { defaultLimit: 25 },
     components: {
       beforeListTable: ['/components/admin/BookQuickFilters#BookQuickFilters'],
     },

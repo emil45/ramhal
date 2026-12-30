@@ -72,11 +72,11 @@ export interface Config {
     categories: Category;
     announcements: Announcement;
     events: Event;
-    pages: Page;
     series: Series;
     'recording-series': RecordingSeries;
     recordings: Recording;
     lessons: Lesson;
+    pages: Page;
     articles: Article;
     media: Media;
     paymentEvents: PaymentEvent;
@@ -102,11 +102,11 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
-    pages: PagesSelect<false> | PagesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
     'recording-series': RecordingSeriesSelect<false> | RecordingSeriesSelect<true>;
     recordings: RecordingsSelect<false> | RecordingsSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     paymentEvents: PaymentEventsSelect<false> | PaymentEventsSelect<true>;
@@ -517,21 +517,6 @@ export interface Announcement {
   displayTitle?: string | null;
   displayTitleLocale?: string | null;
   title?: string | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
   /**
    * למשל: בכל יום חמישי
    */
@@ -554,26 +539,7 @@ export interface Announcement {
    * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
-  link?: {
-    label?: string | null;
-    url?: string | null;
-  };
-  startsAt: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * אירועים חד-פעמיים, כמו הילולה או סמינר. אירוע נשאר באתר עד שמוחקים אותו.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  displayTitle?: string | null;
-  displayTitleLocale?: string | null;
-  title?: string | null;
-  description?: {
+  body?: {
     root: {
       type: string;
       children: {
@@ -589,9 +555,33 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   /**
+   * קובע את הסדר: ההודעה החדשה ביותר מופיעה ראשונה.
+   */
+  startsAt: string;
+  link?: {
+    label?: string | null;
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * אירועים חד-פעמיים, כמו הילולה או סמינר. אירוע נשאר באתר עד שמוחקים אותו.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  displayTitle?: string | null;
+  displayTitleLocale?: string | null;
+  title?: string | null;
+  startsAt: string;
+  /**
    * למשל 20:00
    */
   time?: string | null;
+  location?: string | null;
   phone?: string | null;
   /**
    * צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.
@@ -605,12 +595,111 @@ export interface Event {
    * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   link?: {
     label?: string | null;
     url?: string | null;
   };
-  startsAt: string;
-  location?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * הסדרות שבעמוד ״שיעורי שמע״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recording-series".
+ */
+export interface RecordingSeries {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * נוצרת אוטומטית משם הסדרה. אם משנים אותה, קישורים ישנים לסדרה יפסיקו לעבוד.
+   */
+  slug: string;
+  language: 'he' | 'fr';
+  /**
+   * לפי הנושא מקובצות הסדרות בעמוד.
+   */
+  topic: 'books' | 'festivals' | 'themes' | 'meditation';
+  /**
+   * הספר שהסדרה מלמדת, אם יש. בעמוד הסדרה יופיע קישור לספר, ובעמוד הספר — קישור להאזנה.
+   */
+  relatedBooks?: (number | Book)[] | null;
+  /**
+   * גוררים שורה כדי לשנות את סדר השיעורים. כדי להוסיף שיעור — ״הוספת חדש״ ובחירת קובץ MP3.
+   */
+  recordings?: {
+    docs?: (number | Recording)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * קובצי השמע של השיעורים המוקלטים. בדרך כלל נוח יותר להוסיף שיעור מתוך עמוד הסדרה.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordings".
+ */
+export interface Recording {
+  id: number;
+  _recordings_recordings_order?: string | null;
+  prefix?: string | null;
+  title: string;
+  series: number | RecordingSeries;
+  /**
+   * לא חובה. כשממולא, האורך מוצג ליד השיעור ברשימה.
+   */
+  durationSeconds?: number | null;
+  legacyPath?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons".
+ */
+export interface Lesson {
+  id: number;
+  title: string;
+  series: number | Series;
+  youtubeId?: string | null;
+  /**
+   * מפתח הקובץ באחסון האובייקטים — לא הקובץ עצמו.
+   */
+  audioKey?: string | null;
+  recordedAt?: string | null;
+  language?: ('he' | 'fr') | null;
+  durationSeconds?: number | null;
+  /**
+   * חותמת הזמן במקור הסנכרון; מונעת עדכון כפול בסנכרון חוזר.
+   */
+  sourceUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -780,92 +869,6 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * הסדרות שבעמוד ״שיעורי שמע״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recording-series".
- */
-export interface RecordingSeries {
-  id: number;
-  _order?: string | null;
-  title: string;
-  /**
-   * נוצרת אוטומטית משם הסדרה. אם משנים אותה, קישורים ישנים לסדרה יפסיקו לעבוד.
-   */
-  slug: string;
-  language: 'he' | 'fr';
-  /**
-   * לפי הנושא מקובצות הסדרות בעמוד.
-   */
-  topic: 'books' | 'festivals' | 'themes' | 'meditation';
-  /**
-   * הספר שהסדרה מלמדת, אם יש. בעמוד הסדרה יופיע קישור לספר, ובעמוד הספר — קישור להאזנה.
-   */
-  relatedBooks?: (number | Book)[] | null;
-  /**
-   * גוררים שורה כדי לשנות את סדר השיעורים. כדי להוסיף שיעור — ״הוספת חדש״ ובחירת קובץ MP3.
-   */
-  recordings?: {
-    docs?: (number | Recording)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * קובצי השמע של השיעורים המוקלטים. בדרך כלל נוח יותר להוסיף שיעור מתוך עמוד הסדרה.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recordings".
- */
-export interface Recording {
-  id: number;
-  _recordings_recordings_order?: string | null;
-  title: string;
-  series: number | RecordingSeries;
-  /**
-   * לא חובה. כשממולא, האורך מוצג ליד השיעור ברשימה.
-   */
-  durationSeconds?: number | null;
-  legacyPath?: string | null;
-  prefix?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lessons".
- */
-export interface Lesson {
-  id: number;
-  title: string;
-  series: number | Series;
-  youtubeId?: string | null;
-  /**
-   * מפתח הקובץ באחסון האובייקטים — לא הקובץ עצמו.
-   */
-  audioKey?: string | null;
-  recordedAt?: string | null;
-  language?: ('he' | 'fr') | null;
-  durationSeconds?: number | null;
-  /**
-   * חותמת הזמן במקור הסנכרון; מונעת עדכון כפול בסנכרון חוזר.
-   */
-  sourceUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1093,10 +1096,6 @@ export interface PayloadLockedDocument {
         value: number | Event;
       } | null)
     | ({
-        relationTo: 'pages';
-        value: number | Page;
-      } | null)
-    | ({
         relationTo: 'series';
         value: number | Series;
       } | null)
@@ -1111,6 +1110,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lessons';
         value: number | Lesson;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'articles';
@@ -1324,7 +1327,6 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   displayTitle?: T;
   displayTitleLocale?: T;
   title?: T;
-  body?: T;
   days?: T;
   time?: T;
   location?: T;
@@ -1332,13 +1334,14 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   artwork?: T;
   image?: T;
   mobileImage?: T;
+  body?: T;
+  startsAt?: T;
   link?:
     | T
     | {
         label?: T;
         url?: T;
       };
-  startsAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1350,20 +1353,90 @@ export interface EventsSelect<T extends boolean = true> {
   displayTitle?: T;
   displayTitleLocale?: T;
   title?: T;
-  description?: T;
+  startsAt?: T;
   time?: T;
+  location?: T;
   phone?: T;
   artwork?: T;
   image?: T;
   mobileImage?: T;
+  description?: T;
   link?:
     | T
     | {
         label?: T;
         url?: T;
       };
-  startsAt?: T;
-  location?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "series_select".
+ */
+export interface SeriesSelect<T extends boolean = true> {
+  _order?: T;
+  displayTitle?: T;
+  displayTitleLocale?: T;
+  title?: T;
+  relatedBooks?: T;
+  youtubePlaylistId?: T;
+  firstLessonYoutubeId?: T;
+  lessonCount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recording-series_select".
+ */
+export interface RecordingSeriesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  language?: T;
+  topic?: T;
+  relatedBooks?: T;
+  recordings?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordings_select".
+ */
+export interface RecordingsSelect<T extends boolean = true> {
+  _recordings_recordings_order?: T;
+  prefix?: T;
+  title?: T;
+  series?: T;
+  durationSeconds?: T;
+  legacyPath?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons_select".
+ */
+export interface LessonsSelect<T extends boolean = true> {
+  title?: T;
+  series?: T;
+  youtubeId?: T;
+  audioKey?: T;
+  recordedAt?: T;
+  language?: T;
+  durationSeconds?: T;
+  sourceUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1502,76 +1575,6 @@ export interface PagesSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "series_select".
- */
-export interface SeriesSelect<T extends boolean = true> {
-  _order?: T;
-  displayTitle?: T;
-  displayTitleLocale?: T;
-  title?: T;
-  relatedBooks?: T;
-  youtubePlaylistId?: T;
-  firstLessonYoutubeId?: T;
-  lessonCount?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recording-series_select".
- */
-export interface RecordingSeriesSelect<T extends boolean = true> {
-  _order?: T;
-  title?: T;
-  slug?: T;
-  language?: T;
-  topic?: T;
-  relatedBooks?: T;
-  recordings?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recordings_select".
- */
-export interface RecordingsSelect<T extends boolean = true> {
-  _recordings_recordings_order?: T;
-  title?: T;
-  series?: T;
-  durationSeconds?: T;
-  legacyPath?: T;
-  prefix?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lessons_select".
- */
-export interface LessonsSelect<T extends boolean = true> {
-  title?: T;
-  series?: T;
-  youtubeId?: T;
-  audioKey?: T;
-  recordedAt?: T;
-  language?: T;
-  durationSeconds?: T;
-  sourceUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1760,7 +1763,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים׳.
+ * הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים לצפייה׳.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "coursesPage".

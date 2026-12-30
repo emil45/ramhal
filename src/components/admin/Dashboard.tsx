@@ -1,15 +1,56 @@
 import Link from 'next/link'
 
-import { formatAdminDate } from '../../lib/admin/adminDateTime.ts'
+import { NewsStatusBadge } from './NewsStatusBadge.tsx'
+import { OrderStageBadge } from './OrderStageBadge.tsx'
+import { formatAdminCompactDateTime } from '../../lib/admin/adminDateTime.ts'
 import { getDashboardSummary } from '../../lib/admin/dashboardData.ts'
+import { ORDERS_LIST_PATH } from '../../lib/admin/ordersToSend.ts'
 
 import type { AdminViewServerProps } from 'payload'
+import type { DashboardCount, DashboardNewsItem } from '../../lib/admin/dashboardData.ts'
+import type { Order } from '@/payload-types'
 
-function CountCard({ label, count, href }: { label: string; count: number; href: string }) {
+function OrderRow({ order }: { order: Order }) {
   return (
-    <Link href={href} className={count > 0 ? 'dashboard__count dashboard__count--attention' : 'dashboard__count'}>
-      <span className="dashboard__count-number">{count}</span>
-      <span>{label}</span>
+    <li>
+      <Link className="dashboard__row dashboard__order" href={`${ORDERS_LIST_PATH}/${order.id}`}>
+        <span className="dashboard__order-number">{order.id}</span>
+        <strong className="dashboard__order-name">{order.contactName}</strong>
+        <OrderStageBadge rowData={order} />
+        <span className="dashboard__order-contents">{order.contents}</span>
+        <span className="dashboard__order-destination">{order.destination}</span>
+        <bdi dir="ltr" className="dashboard__order-date">
+          {formatAdminCompactDateTime(order.createdAt)}
+        </bdi>
+      </Link>
+    </li>
+  )
+}
+
+function NewsRow({ item }: { item: DashboardNewsItem }) {
+  return (
+    <li>
+      <Link className="dashboard__row dashboard__news" href={item.href}>
+        <span className="dashboard__news-picture">
+          {/* eslint-disable-next-line @next/next/no-img-element -- already resized by Payload */}
+          {item.pictureUrl && <img src={item.pictureUrl} alt="" />}
+        </span>
+        <span className="dashboard__news-text">
+          <strong>{item.title}</strong>
+          <span className="dashboard__quiet">
+            {item.kindLabel} · {item.date}
+          </span>
+        </span>
+        <NewsStatusBadge status={item.status} />
+      </Link>
+    </li>
+  )
+}
+
+function CountLink({ label, count, href }: DashboardCount) {
+  return (
+    <Link className="dashboard__count" href={href}>
+      <strong>{count}</strong> {label}
     </Link>
   )
 }
@@ -26,65 +67,69 @@ function CountCard({ label, count, href }: { label: string; count: number; href:
  * types. Styles are in admin-theme.css.
  */
 export async function Dashboard(props: AdminViewServerProps) {
-  const { payload } = props
-  const summary = await getDashboardSummary(payload)
+  const summary = await getDashboardSummary(props.payload)
 
   return (
     <div className="dashboard">
-      <h1>מה דורש אותי היום</h1>
-      <p className="dashboard__intro">סקירה חיה של מה שממתין לטיפול.</p>
-
-      <div className="dashboard__counts">
-        <CountCard label="הזמנות ששולמו וטרם נשלחו" count={summary.outstandingOrderCount} href={summary.outstandingOrdersHref} />
-        <CountCard label="הזמנות ממתינות לתשלום" count={summary.pendingOrderCount} href={summary.pendingOrdersHref} />
-        <CountCard label="ספרים ללא עטיפה" count={summary.booksMissingCover.count} href={summary.booksMissingCover.href} />
-        <CountCard label="ספרים ללא מחיר" count={summary.booksMissingPrice.count} href={summary.booksMissingPrice.href} />
-        <CountCard label="ספרים ללא תיאור" count={summary.booksMissingDescription.count} href={summary.booksMissingDescription.href} />
-      </div>
-
-      <div className="dashboard__columns">
-        <section>
-          <h2>אירועים</h2>
-          {summary.events.length === 0 ? (
-            <p className="dashboard__empty">אין אירועים.</p>
-          ) : (
-            <ul className="dashboard__list">
-              {summary.events.map((event) => (
-                <li key={event.id}>
-                  <Link href={`/admin/collections/events/${event.id}`}>
-                    {event.displayTitle ?? event.title} — {formatAdminDate(event.startsAt)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section>
-          <h2>הודעות</h2>
-          {summary.announcements.length === 0 ? (
-            <p className="dashboard__empty">אין הודעות.</p>
-          ) : (
-            <ul className="dashboard__list">
-              {summary.announcements.map((announcement) => (
-                <li key={announcement.id}>
-                  <Link href={`/admin/collections/announcements/${announcement.id}`}>{announcement.displayTitle ?? announcement.title}</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      <section>
-        <h2>פעולות מהירות</h2>
+      <header className="dashboard__header">
+        <h1>מה דורש אותי היום</h1>
         <div className="dashboard__actions">
-          <Link href="/admin/collections/announcements/create">+ הודעה חדשה</Link>
-          <Link href="/admin/collections/events/create">+ אירוע חדש</Link>
-          <Link href="/admin/collections/books/create">+ ספר חדש</Link>
-          <a href="/" target="_blank" rel="noreferrer">צפייה באתר</a>
+          <Link href="/admin/collections/announcements/create">+ הודעה</Link>
+          <Link href="/admin/collections/events/create">+ אירוע</Link>
+          <Link href="/admin/collections/books/create">+ ספר</Link>
+          <Link href="/admin/globals/schedule">עדכון לוח הזמנים</Link>
         </div>
+      </header>
+
+      <section className="dashboard__section">
+        <div className="dashboard__section-header">
+          <h2>הזמנות לשליחה ({summary.ordersToSendCount})</h2>
+          {summary.pendingOrders.count > 0 && <CountLink {...summary.pendingOrders} />}
+        </div>
+        {summary.ordersToSend.length === 0 ? (
+          <p className="dashboard__empty">אין הזמנות שמחכות. כל מה ששולם כבר נשלח.</p>
+        ) : (
+          <ul className="dashboard__list">
+            {summary.ordersToSend.map((order) => (
+              <OrderRow key={order.id} order={order} />
+            ))}
+          </ul>
+        )}
+        {summary.ordersToSendCount > summary.ordersToSend.length && (
+          <Link className="dashboard__more" href={summary.ordersToSendHref}>
+            לכל {summary.ordersToSendCount} ההזמנות לשליחה
+          </Link>
+        )}
       </section>
+
+      <section className="dashboard__section">
+        <div className="dashboard__section-header">
+          <h2>הודעות ואירועים</h2>
+          <a className="dashboard__count" href="/" target="_blank" rel="noreferrer">
+            צפייה בדף הבית
+          </a>
+        </div>
+        {summary.news.length === 0 ? (
+          <p className="dashboard__empty">אין כרגע הודעות או אירועים.</p>
+        ) : (
+          <ul className="dashboard__list">
+            {summary.news.map((item) => (
+              <NewsRow key={item.key} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {summary.booksToComplete.length > 0 && (
+        <section className="dashboard__section">
+          <div className="dashboard__section-header">
+            <h2>ספרים שכדאי להשלים</h2>
+            {summary.booksToComplete.map((count) => (
+              <CountLink key={count.href} {...count} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

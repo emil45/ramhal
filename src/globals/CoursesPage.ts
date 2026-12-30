@@ -6,10 +6,10 @@ import type { GlobalConfig } from 'payload'
 // every other prose field, so each language is written, not backfilled with Hebrew.
 export const CoursesPage: GlobalConfig = {
   slug: 'coursesPage',
-  label: 'כותרת עמוד השיעורים',
+  label: 'כותרת עמוד הצפייה',
   admin: {
-    group: 'תוכן',
-    description: 'הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים׳.',
+    group: 'שיעורים',
+    description: 'הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים לצפייה׳.',
   },
   hooks: {
     afterChange: [revalidateStorefront],

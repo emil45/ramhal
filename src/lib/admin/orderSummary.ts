@@ -3,6 +3,7 @@ import { FULFILMENT_STATUSES, PAYMENT_STATUSES } from '../shop/orderStatus.ts'
 import { formatPrice, roundMoney } from '../shop/price.ts'
 import { LOCALE_CONFIG, LOCALES } from '../locale/locale.ts'
 import { formatAdminDateTime } from './adminDateTime.ts'
+import { isRecord, readText } from './readDocument.ts'
 
 import type { Currency } from '../shop/currency.ts'
 import type { FulfilmentStatus, PaymentStatus } from '../shop/orderStatus.ts'
@@ -34,14 +35,6 @@ export type OrderSummary = {
 }
 
 const COUNTRY_NAMES = new Intl.DisplayNames(LOCALE_CONFIG.he.intlTag, { type: 'region' })
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function readText(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
 
 function readNumber(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0

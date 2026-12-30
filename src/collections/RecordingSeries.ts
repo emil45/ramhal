@@ -18,7 +18,7 @@ export const RecordingSeries: CollectionConfig = {
   // Drag-and-drop in the list sets the order the series appear on the site.
   orderable: true,
   admin: {
-    group: 'תוכן',
+    group: 'שיעורים',
     description:
       'הסדרות שבעמוד ״שיעורי שמע״. כל סדרה מרכזת הקלטות בשפה אחת; גוררים שורה כדי לשנות את הסדר באתר.',
     useAsTitle: 'title',

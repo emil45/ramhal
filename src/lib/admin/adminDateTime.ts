@@ -18,6 +18,14 @@ const COMPACT_FORMATTER = new Intl.DateTimeFormat(LOCALE_CONFIG.he.intlTag, {
 
 const DATE_FORMATTER = new Intl.DateTimeFormat(LOCALE_CONFIG.he.intlTag, { dateStyle: 'long', timeZone: INSTITUTE_TIME_ZONE })
 
+// ISO order (year first), so two days compare as text.
+const COMPARABLE_DAY_FORMATTER = new Intl.DateTimeFormat('en-CA', { dateStyle: 'short', timeZone: INSTITUTE_TIME_ZONE })
+
+/** Whether the timestamp's day is over in Jerusalem; something taking place today is not past yet. */
+export function isBeforeToday(isoTimestamp: string, now: Date): boolean {
+  return COMPARABLE_DAY_FORMATTER.format(new Date(isoTimestamp)) < COMPARABLE_DAY_FORMATTER.format(now)
+}
+
 /** An ISO timestamp as a date alone: "29 באוקטובר 2026". */
 export function formatAdminDate(isoTimestamp: string): string {
   return DATE_FORMATTER.format(new Date(isoTimestamp))

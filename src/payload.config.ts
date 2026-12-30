@@ -77,11 +77,11 @@ const collections: CollectionConfig[] = [
   Categories,
   Announcements,
   Events,
-  Pages,
   Series,
   RecordingSeries,
   Recordings,
   Lessons,
+  Pages,
   Articles,
   Media,
   Users,
@@ -117,7 +117,10 @@ export default buildConfig({
     // Custom admin components are referenced by path from here (src/), not
     // from the working directory Payload would otherwise assume.
     importMap: { baseDir: path.resolve(dirname) },
+    // Payload's default asks gravatar.com for the picture of a hash of the editor's email address.
+    avatar: 'default',
     components: {
+      beforeNavLinks: ['/components/admin/NavShortcuts#NavShortcuts'],
       beforeLogin: ['/components/admin/GoogleSignInLink#GoogleSignInLink'],
       graphics: {
         Logo: '/components/admin/graphics/Logo#Logo',
@@ -246,6 +249,21 @@ export default buildConfig({
     // Payload's own label for the preview button is "תצוגה מקדימה", which
     // promises a draft; saving here is publishing, so
     // the button only opens the live page.
-    translations: { he: { version: { preview: 'צפייה בעמוד באתר' } } },
+    // The others replace wording that reads as translated software ("create
+    // new", "bulk distribution upload", "<without X>").
+    translations: {
+      he: {
+        version: { preview: 'צפייה בעמוד באתר' },
+        general: {
+          createNew: 'הוספה',
+          createNewLabel: 'הוספת {{label}}',
+          noLabel: '—',
+          noResultsDescription: 'עדיין אין כאן פריטים, או שאף פריט לא מתאים לחיפוש ולסינון.',
+          updatedSuccessfully: 'נשמר בהצלחה.',
+        },
+        fields: { chooseFromExisting: 'בחירה מהקיימים' },
+        upload: { bulkUpload: 'העלאת כמה קבצים יחד', dragAndDrop: 'גוררים קובץ לכאן' },
+      },
+    },
   },
 })
