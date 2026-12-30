@@ -1,8 +1,7 @@
 import { daysBefore, formatAdminDate } from './adminDateTime.ts'
 import { adminListFilterHref } from './adminListFilters.ts'
-import { newsStatus } from './newsStatus.ts'
+import { summariseNews } from './newsSummary.ts'
 import { ORDERS_LIST_PATH, ORDERS_TO_SEND } from './ordersToSend.ts'
-import { mediaUrl } from './readDocument.ts'
 import { salesTotals } from './salesTotals.ts'
 
 import type { Payload } from 'payload'
@@ -19,7 +18,7 @@ export type DashboardNewsItem = {
   title: string
   kindLabel: string
   date: string
-  pictureUrl: string | null
+  pictureId: number | null
   status: NewsStatus
 }
 
@@ -37,14 +36,15 @@ export type DashboardSummary = {
 
 function newsItem(kind: NewsKind, news: Announcement | Event, now: Date): DashboardNewsItem {
   const collection = kind === 'event' ? 'events' : 'announcements'
+  const { status, leadingPicture } = summariseNews(kind, news, now)
   return {
     key: `${kind}-${news.id}`,
     href: `/admin/collections/${collection}/${news.id}`,
-    title: news.displayTitle ?? news.title ?? '',
+    title: news.displayTitle ?? '',
     kindLabel: kind === 'event' ? 'אירוע' : 'הודעה',
     date: formatAdminDate(news.startsAt),
-    pictureUrl: mediaUrl(news.artwork, 'thumbnail') ?? mediaUrl(news.image, 'thumbnail'),
-    status: newsStatus(kind, news, now),
+    pictureId: leadingPicture?.mediaId ?? null,
+    status,
   }
 }
 
@@ -65,8 +65,8 @@ export async function getDashboardSummary(payload: Payload, now: Date): Promise<
       payload.count({ collection: 'books', where: { cover: { exists: false } } }),
       payload.count({ collection: 'books', where: { description: { exists: false } } }),
       payload.count({ collection: 'books', where: { price: { exists: false } } }),
-      payload.find({ collection: 'events', locale: 'he', pagination: false, sort: 'startsAt', depth: 1 }),
-      payload.find({ collection: 'announcements', locale: 'he', pagination: false, sort: '-startsAt', depth: 1 }),
+      payload.find({ collection: 'events', locale: 'all', pagination: false, sort: 'startsAt', depth: 0 }),
+      payload.find({ collection: 'announcements', locale: 'all', pagination: false, sort: '-startsAt', depth: 0 }),
     ])
 
   return {

@@ -1,4 +1,6 @@
-import { isRecord } from './readDocument.ts'
+import { isRecord, readLocalized } from './readDocument.ts'
+
+import type { Locale } from '../locale/locale.ts'
 
 /**
  * A news item keeps its one picture in one of two fields, because the homepage
@@ -20,6 +22,12 @@ export function readNewsPicture(artwork: unknown, image: unknown): NewsPicture |
   if (artworkId !== null) return { mediaId: artworkId, kind: 'photograph' }
   const imageId = readMediaId(image)
   return imageId === null ? null : { mediaId: imageId, kind: 'poster' }
+}
+
+/** The picture given to one language, from an item read with every language at once (`locale=all`). */
+export function pictureGivenTo(locale: Locale, news: unknown): NewsPicture | null {
+  if (!isRecord(news)) return null
+  return readNewsPicture(readLocalized(news.artwork, locale), readLocalized(news.image, locale))
 }
 
 /** Where a picture is stored once it is chosen, or once the editor says what kind it is. */

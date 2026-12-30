@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { MediaThumbnail } from './MediaThumbnail.tsx'
 import { NewsStatusBadge } from './NewsStatusBadge.tsx'
 
 import type { DashboardNewsItem } from '../../lib/admin/dashboardData.ts'
@@ -22,8 +23,7 @@ export function DashboardNews({ news }: { news: DashboardNewsItem[] }) {
             <li key={item.key}>
               <Link href={item.href} prefetch={false}>
                 <span className="dashboard__news-picture">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- already resized by Payload */}
-                  {item.pictureUrl && <img src={item.pictureUrl} alt="" />}
+                  <MediaThumbnail mediaId={item.pictureId} />
                 </span>
                 <span className="dashboard__news-text">
                   <strong>{item.title}</strong>
