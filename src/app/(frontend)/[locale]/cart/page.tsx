@@ -22,7 +22,6 @@ import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
 import { bookPath, cataloguePath, localePath } from '@/lib/locale/routes'
-import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { cn } from '@/lib/utils'
@@ -38,11 +37,10 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
   const dict = getDictionary(locale)
 
   if (!isOnlineOrderingOpen(locale)) {
-    const contact = await getContactDetails(locale)
     return (
       <div className="page-container transaction-page">
         <SectionHeading as="h1">{dict.cart.title}</SectionHeading>
-        <OrderingClosedNotice dict={dict} email={contact.email} />
+        <OrderingClosedNotice dict={dict} locale={locale} />
       </div>
     )
   }

@@ -27,7 +27,7 @@ export function cataloguePath(locale: Locale): string {
 }
 
 const SHARED_PAGE_SEGMENTS = [
-  'beit-ramhal', 'cart', 'courses', 'donate', 'press', 'privacy', 'questions-and-answers', 'rabbi-chriqui', 'ramhal',
+  'beit-ramhal', 'cart', 'contact', 'courses', 'donate', 'press', 'privacy', 'questions-and-answers', 'rabbi-chriqui', 'ramhal',
   'recordings',
 ]
 
@@ -62,6 +62,10 @@ export function recordingsPath(locale: Locale): string {
 
 export function recordedSeriesPath(locale: Locale, slug: string): string {
   return localePath(locale, `/${RECORDINGS_SEGMENT}/${RECORDED_SERIES_SEGMENT}/${slug}`)
+}
+
+export function contactPath(locale: Locale): string {
+  return localePath(locale, '/contact')
 }
 
 export function donatePath(locale: Locale): string {

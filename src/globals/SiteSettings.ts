@@ -37,6 +37,33 @@ export const SiteSettings: GlobalConfig = {
           label: 'טלפון',
         },
         {
+          name: 'mobilePhone',
+          type: 'text',
+          label: 'טלפון נייד',
+          admin: { description: 'מופיע בעמוד ׳צור קשר׳.' },
+        },
+        {
+          name: 'mobileHasWhatsApp',
+          type: 'checkbox',
+          label: 'אפשר לכתוב לנייד גם בווטסאפ',
+          defaultValue: false,
+          admin: { description: 'כשמסומן, בעמוד ׳צור קשר׳ מופיע כפתור שפותח שיחת ווטסאפ עם המספר הנייד.' },
+        },
+        {
+          name: 'phoneHours',
+          type: 'textarea',
+          label: 'שעות מענה טלפוני',
+          localized: true,
+          admin: { description: 'מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.' },
+        },
+        {
+          name: 'openingHours',
+          type: 'textarea',
+          label: 'שעות פתיחה',
+          localized: true,
+          admin: { description: 'מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.' },
+        },
+        {
           name: 'email',
           type: 'email',
           label: 'דוא"ל',

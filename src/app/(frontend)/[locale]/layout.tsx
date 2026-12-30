@@ -8,8 +8,8 @@ import { DirectionProvider } from '@/components/ui/direction'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { shareCard } from '@/app/(frontend)/shareCard'
 import { HIDE_CLOSED_NEW_SITE_NOTICE } from '@/lib/content/newSiteNotice'
-import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
+import { contactPath } from '@/lib/locale/routes'
 import { readServerUrl } from '@/lib/platform/serverUrl'
 
 import type { Metadata } from 'next'
@@ -52,7 +52,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   const dict = getDictionary(locale)
   const { direction } = LOCALE_CONFIG[locale]
-  const { email } = await getContactDetails(locale)
 
   return (
     // The script below marks this element before React takes over the page.
@@ -68,15 +67,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           >
             {dict.nav.skipToContent}
           </a>
-          {email ? (
-            <NewSiteNotice
-              closeLabel={dict.newSiteNotice.close}
-              contactAction={dict.newSiteNotice.contactAction}
-              email={email}
-              emailSubject={dict.newSiteNotice.emailSubject}
-              message={dict.newSiteNotice.message}
-            />
-          ) : null}
+          <NewSiteNotice
+            closeLabel={dict.newSiteNotice.close}
+            contactAction={dict.newSiteNotice.contactAction}
+            contactHref={contactPath(locale)}
+            message={dict.newSiteNotice.message}
+          />
           <Header dict={dict} locale={locale} />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer dict={dict} locale={locale} />

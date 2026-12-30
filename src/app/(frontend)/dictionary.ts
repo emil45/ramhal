@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/locale/locale'
 // dictionary is the right size. No i18n library earns its keep here.
 const DICTIONARIES = {
   he: {
-    nav: { home: 'מכון רמח״ל', homePage: 'דף הבית', catalogue: 'ספרים', courses: 'שיעורים לצפייה', recordings: 'שיעורי שמע', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
+    nav: { home: 'מכון רמח״ל', homePage: 'דף הבית', catalogue: 'ספרים', courses: 'שיעורים לצפייה', recordings: 'שיעורי שמע', questions: 'שו״ת', ramhal: 'הרמח״ל', chriqui: 'הרב שריקי', beitRamhal: 'בית רמח״ל', contact: 'צור קשר', donate: 'תרומה', cart: 'עגלה', menu: 'תפריט', closeMenu: 'סגירה', siteLanguage: 'שפת האתר', skipToContent: 'דלג לתוכן', cartLabel: (n: number) => (n === 0 ? 'עגלת הקניות' : n === 1 ? 'עגלת הקניות, פריט אחד' : `עגלת הקניות, ${n} פריטים`) },
     catalogue: {
       title: 'חנות הספרים',
       intro: 'כתבי הרמח״ל ופירושיהם. משלוח בארץ ואיסוף מבית רמח״ל.',
@@ -41,7 +41,6 @@ const DICTIONARIES = {
         'הספר אזל ואי אפשר להזמין אותו כרגע. ניתן ליצור קשר עם המכון לבירור מתי יחזור למלאי.',
       unavailableTitle: 'לא זמין לרכישה באזור זה',
       unavailableBody: 'ספר זה אינו זמין כרגע לרכישה במטבע המוצג. ניתן ליצור קשר עם המכון לבירור אפשרויות רכישה.',
-      contactUs: 'צור קשר',
       category: 'קטגוריה',
       language: 'שפת החיבור',
       isbn: 'מספר ISBN',
@@ -139,7 +138,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'ארמית/צרפתית',
       unknown: 'לא ידוע',
     },
-    newSiteNotice: { message: 'האתר החדש שלנו עלה לאוויר! עמכם\u00a0הסליחה על כל טעות,', contactAction: 'נשמח שתספרו לנו', emailSubject: 'טעות באתר החדש', close: 'סגירת ההודעה' },
+    newSiteNotice: { message: 'האתר החדש שלנו עלה לאוויר! עמכם\u00a0הסליחה על כל טעות,', contactAction: 'נשמח שתספרו לנו', close: 'סגירת ההודעה' },
     footer: { privacyLabel: 'מדיניות פרטיות', rights: 'מכון רמח״ל · כל הזכויות שמורות', contactTitle: 'יצירת קשר', exploreTitle: 'באתר', socialTitle: 'עקבו אחרינו', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'כתובת', phone: 'טלפון', email: 'דוא״ל' },
     checkout: {
       title: 'תשלום',
@@ -261,7 +260,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'בעמוד זה', viewSchedule: 'ללוח השיעורים והתפילות' },
   },
   en: {
-    nav: { home: 'Machon Ramhal', homePage: 'Home', catalogue: 'Books', courses: 'Video lessons', recordings: 'Audio lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
+    nav: { home: 'Machon Ramhal', homePage: 'Home', catalogue: 'Books', courses: 'Video lessons', recordings: 'Audio lessons', questions: 'Q&A', ramhal: 'The Ramhal', chriqui: 'Rabbi Chriqui', beitRamhal: 'Beit Ramhal', contact: 'Contact us', donate: 'Donate', cart: 'Cart', menu: 'Menu', closeMenu: 'Close', siteLanguage: 'Site language', skipToContent: 'Skip to content', cartLabel: (n: number) => (n === 0 ? 'Shopping cart' : `Shopping cart, ${n} ${n === 1 ? 'item' : 'items'}`) },
     catalogue: {
       title: 'Bookshop',
       intro: 'The Ramhal’s writings and commentaries.',
@@ -299,7 +298,6 @@ const DICTIONARIES = {
       unavailableTitle: 'Not available for purchase in this region',
       unavailableBody:
         "This book isn't currently available for purchase in the displayed currency. Contact the institute to ask about purchasing options.",
-      contactUs: 'Contact us',
       category: 'Category',
       language: 'Language',
       isbn: 'ISBN',
@@ -397,7 +395,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'Aramaic/French',
       unknown: 'Unknown',
     },
-    newSiteNotice: { message: 'Our new website is live! Please forgive any mistakes, and', contactAction: 'tell us about them', emailSubject: 'A mistake on the new website', close: 'Close this notice' },
+    newSiteNotice: { message: 'Our new website is live! Please forgive any mistakes, and', contactAction: 'tell us about them', close: 'Close this notice' },
     footer: { privacyLabel: 'Privacy policy', rights: 'Machon Ramhal · All rights reserved', contactTitle: 'Contact', exploreTitle: 'Explore', socialTitle: 'Follow us', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Address', phone: 'Phone', email: 'Email' },
     checkout: {
       title: 'Checkout',
@@ -519,7 +517,7 @@ const DICTIONARIES = {
     pages: { tableOfContents: 'On this page', viewSchedule: 'View classes and prayer times' },
   },
   fr: {
-    nav: { home: 'Institut Ramhal', homePage: 'Accueil', catalogue: 'Livres', courses: 'Cours vidéo', recordings: 'Cours audio', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
+    nav: { home: 'Institut Ramhal', homePage: 'Accueil', catalogue: 'Livres', courses: 'Cours vidéo', recordings: 'Cours audio', questions: 'Questions–réponses', ramhal: 'Le Ramhal', chriqui: 'Rav Chriqui', beitRamhal: 'Beit Ramhal', contact: 'Nous contacter', donate: 'Faire un don', cart: 'Panier', menu: 'Menu', closeMenu: 'Fermer', siteLanguage: 'Langue du site', skipToContent: 'Aller au contenu', cartLabel: (n: number) => (n === 0 ? 'Panier' : `Panier, ${n} ${n === 1 ? 'article' : 'articles'}`) },
     catalogue: {
       title: 'Librairie',
       intro: 'Les écrits du Ramhal et leurs commentaires.',
@@ -557,7 +555,6 @@ const DICTIONARIES = {
       unavailableTitle: 'Non disponible à l’achat dans cette région',
       unavailableBody:
         "Ce livre n'est pas disponible à l'achat dans la devise affichée. Contactez l'institut pour connaître les options d'achat.",
-      contactUs: 'Nous contacter',
       category: 'Catégorie',
       language: 'Langue',
       isbn: 'ISBN',
@@ -655,7 +652,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'Araméen/Français',
       unknown: 'Inconnue',
     },
-    newSiteNotice: { message: 'Notre nouveau site est en ligne\u00a0! Excusez nos erreurs et', contactAction: 'signalez-les-nous', emailSubject: 'Une erreur sur le nouveau site', close: 'Fermer ce message' },
+    newSiteNotice: { message: 'Notre nouveau site est en ligne\u00a0! Excusez nos erreurs et', contactAction: 'signalez-les-nous', close: 'Fermer ce message' },
     footer: { privacyLabel: 'Confidentialité', rights: 'Institut Ramhal · Tous droits réservés', contactTitle: 'Contact', exploreTitle: 'Parcourir', socialTitle: 'Suivez-nous', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Adresse', phone: 'Téléphone', email: 'Courriel' },
     checkout: {
       title: 'Paiement',

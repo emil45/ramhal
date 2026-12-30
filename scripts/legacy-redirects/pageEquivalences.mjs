@@ -5,13 +5,14 @@
 //
 // Left out on purpose, so they get a real 404:
 //   - essays and articles (§14), the shop cart, and pages whose body is empty;
-//   - the institute description (/מכון-רמח-ל), contact (/צור-קשר), the mp3 archive (/mp3) and
+//   - the institute description (/מכון-רמח-ל), the mp3 archive (/mp3) and
 //     the CD/DVD listing (/CD-DVD.html): the owner decided none of them is carried over.
 export const PAGE_EQUIVALENCES = {
   catalogue: ['/ספרים.html', '/ספרים-בצרפתית.html', '/ספרים-באנגלית.html', '/Category.html'],
   ramhal: ['/הרמח-ל.html', '/תולדות-הרמח-ל.html', '/תולדות-הרמח-ל-1-1.html', '/רמח-ל-ותורתו.html'],
   beitRamhal: ['/בית-רמח-ל.html'],
   rabbiChriqui: ['/הרב-מרדכי-שריקי-שליט-א.html'],
+  contact: ['/צור-קשר.html'],
   donate: ['/לתרומות-להדפסת-הספרים-ואחזקת-הכולל-1.html'],
   courses: [
     '/שיעורים-מוקלטים.html',
