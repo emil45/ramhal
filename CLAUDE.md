@@ -128,8 +128,10 @@ the server started while an editor works.
 - **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
   as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
   stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork. The editor sees
-  one picture box for both (`NewsPictureField`).
-- **News never falls back to Hebrew**: an announcement or event is on a language's homepage only when its title is
+  one picture box for both (`NewsPictureField`). Each language has its own picture; one without any shows the whole
+  Hebrew set, never a mix (`src/lib/content/newsPictures.ts`). Only the date, hour, phone and link address are shared.
+  The old picture columns on `announcements` and `events` stay, unused, so the version before this can be rolled back to.
+- **News words never fall back to Hebrew**: an announcement or event is on a language's homepage only when its title is
   written in that language (`src/lib/content/homeStream.ts`). With none, the page opens without the stage.
 - **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
   two real categories exist.

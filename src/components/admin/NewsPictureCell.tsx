@@ -1,14 +1,10 @@
-'use client'
+import { MediaThumbnail } from './MediaThumbnail.tsx'
+import { readNewsRow } from './readNewsRow.ts'
 
-import { useMediaPicture } from './useMediaPicture.ts'
+import type { DefaultServerCellComponentProps } from 'payload'
 
-import type { DefaultCellComponentProps } from 'payload'
-
-/** The picture the homepage shows for a news item: its photograph, or else its poster. */
-export function NewsPictureCell({ rowData }: DefaultCellComponentProps) {
-  const url = useMediaPicture(rowData?.artwork ?? rowData?.image, 'thumbnail')
-
-  if (!url) return null
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img className="news-thumbnail" src={url} alt="" />
+/** The picture column of the announcements and events lists. */
+export async function NewsPictureCell(props: DefaultServerCellComponentProps) {
+  const summary = await readNewsRow(props)
+  return <MediaThumbnail className="news-thumbnail" mediaId={summary?.leadingPicture?.mediaId ?? null} />
 }

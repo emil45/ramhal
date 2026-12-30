@@ -4,10 +4,14 @@ import { toast, useField, useFormFields, useListDrawer } from '@payloadcms/ui'
 import { ImagePlus } from 'lucide-react'
 import { useId, useState } from 'react'
 
+import { useEditingLocale } from './useEditingLocale.ts'
 import { useMediaPicture } from './useMediaPicture.ts'
 import { useMediaUpload } from './useMediaUpload.ts'
+import { useNewsSummary } from './useNewsSummary.ts'
 import { readNewsPicture, storeNewsPicture } from '../../lib/admin/newsPicture.ts'
-import { readText } from '../../lib/admin/readDocument.ts'
+import { inLanguages } from '../../lib/admin/newsSummary.ts'
+import { LANGUAGE_NAMES, readText } from '../../lib/admin/readDocument.ts'
+import { DEFAULT_LOCALE } from '../../lib/locale/locale.ts'
 
 import type { NewsPicture, NewsPictureKind } from '../../lib/admin/newsPicture.ts'
 
@@ -19,7 +23,11 @@ const KINDS: { kind: NewsPictureKind; label: string; hint: string }[] = [
   { kind: 'poster', label: 'מודעה מוכנה עם כיתוב', hint: 'מוצגת בשלמותה, בלי חיתוך. הכי יפה: לרוחב, ביחס 16:9.' },
 ]
 
-/** The picture of an announcement or event: dropped, taken from the device or picked from the library, in one step. */
+/**
+ * The picture of an announcement or event: dropped, taken from the device or
+ * picked from the library, in one step. Each language has its own; a language
+ * without one shows the Hebrew picture here, as the site does, and says so.
+ */
 export function NewsPictureField() {
   const { value: artwork, setValue: setArtwork } = useField<unknown>({ path: 'artwork' })
   const { value: image, setValue: setImage } = useField<unknown>({ path: 'image' })
@@ -31,7 +39,12 @@ export function NewsPictureField() {
   const kindName = useId()
 
   const picture = readNewsPicture(artwork, image)
-  const pictureUrl = useMediaPicture(picture?.mediaId, 'card')
+  const editingLocale = useEditingLocale()
+  const isTranslation = editingLocale !== DEFAULT_LOCALE
+  const summary = useNewsSummary()
+  const hebrewPicture = isTranslation ? (summary?.hebrewPicture ?? null) : null
+  const shownPicture = picture ?? hebrewPicture
+  const pictureUrl = useMediaPicture(shownPicture?.mediaId, 'card')
 
   function store(next: NewsPicture | null) {
     const fields = storeNewsPicture(next)
@@ -40,7 +53,7 @@ export function NewsPictureField() {
   }
 
   function choose(mediaId: number) {
-    store({ mediaId, kind: picture?.kind ?? 'photograph' })
+    store({ mediaId, kind: shownPicture?.kind ?? 'photograph' })
   }
 
   async function upload(file: File | undefined) {
@@ -66,7 +79,7 @@ export function NewsPictureField() {
 
   return (
     <div className="field-type news-picture-field">
-      <span className="field-label">תמונה</span>
+      <span className="field-label">{isTranslation ? `תמונה ${inLanguages([editingLocale])}` : 'תמונה'}</span>
       <div
         className="news-picture-field__box"
         data-dragged-over={isDraggedOver || undefined}
@@ -81,14 +94,19 @@ export function NewsPictureField() {
           void upload(event.dataTransfer.files[0])
         }}
       >
-        {picture && pictureUrl && (
+        {shownPicture && pictureUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pictureUrl} alt="" />
+        )}
+        {!picture && hebrewPicture && (
+          <p className="news-picture-field__borrowed">
+            <strong>זו התמונה של העברית.</strong> היא מוצגת גם {inLanguages([editingLocale])}, עד שמעלים כאן תמונה אחרת.
+          </p>
         )}
         <div className="news-picture-field__actions">
           <label className={picture ? 'admin-button' : 'admin-button admin-button--primary'} aria-disabled={isUploading}>
             <ImagePlus aria-hidden className="admin-icon" />
-            {isUploading ? 'מעלה…' : picture ? 'החלפת התמונה' : 'העלאת תמונה'}
+            {isUploading ? 'מעלה…' : picture ? 'החלפת התמונה' : isTranslation ? `העלאת תמונה ל${LANGUAGE_NAMES[editingLocale]}` : 'העלאת תמונה'}
             <input
               type="file"
               accept={ACCEPTED_TYPES.join(',')}
@@ -105,11 +123,11 @@ export function NewsPictureField() {
           </button>
           {picture && (
             <button type="button" className="admin-button" disabled={isUploading} onClick={() => store(null)}>
-              הסרה
+              {hebrewPicture ? 'חזרה לתמונה של העברית' : 'הסרה'}
             </button>
           )}
         </div>
-        {!picture && <p className="news-picture-field__hint">בלי תמונה הפריט לא מוצג בדף הבית.</p>}
+        {!shownPicture && <p className="news-picture-field__hint">בלי תמונה הפריט לא מוצג בדף הבית.</p>}
       </div>
 
       {picture && (
