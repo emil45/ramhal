@@ -80,7 +80,9 @@ on. `npm run check` runs everything a commit needs.
 `open-next.config.ts`; the rendered pages are cached in R2 and D1). Merging to `main` publishes nothing:
 `npm run deploy` publishes the current commit. It applies migrations to production, builds a fresh copy
 of the commit and uploads it. It needs the Cloudflare login kept apart in `~/.config/ramhal-cloudflare`
-(`XDG_CONFIG_HOME=~/.config/ramhal-cloudflare npx wrangler login`). Settings that are not secret are
+(`XDG_CONFIG_HOME=~/.config/ramhal-cloudflare npx wrangler login`). `scripts/split-worker.mjs`, which
+wrangler runs before an upload, keeps Next.js and Payload out of the Worker's entry, so that a picture or a
+stored page is answered without loading them; nothing `worker.mjs` imports may pull them back in. Settings that are not secret are
 `vars` in `wrangler.jsonc`; secrets are set with `wrangler secret put` and cannot be read back. Undo a bad
 deployment with `wrangler rollback`, which does not undo a migration.
 

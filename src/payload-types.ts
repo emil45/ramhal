@@ -826,6 +826,7 @@ export interface RecordingSeries {
 export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
+  prefix?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -833,7 +834,6 @@ export interface Recording {
    */
   durationSeconds?: number | null;
   legacyPath?: string | null;
-  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1542,11 +1542,11 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
  */
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
+  prefix?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
   legacyPath?: T;
-  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
