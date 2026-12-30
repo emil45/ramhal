@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import type { CollectionConfig, GlobalConfig } from 'payload'
 import { defaultGetToken, OAuth2Plugin } from 'payload-oauth2'
+import pg from 'pg'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -44,7 +45,8 @@ import { hideApiUrl } from './lib/admin/hideApiUrl.ts'
 import { showUnsavedChanges, showUnsavedChangesInGlobal } from './lib/admin/showUnsavedChanges.ts'
 import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/mediaStorage.ts'
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
-import { ONE_CONNECTION_PER_USE, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
+import { currentDatabaseRequest, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
+import { createRequestScopedPool } from './lib/platform/requestScopedPool.ts'
 import { signInCallbackUrl, signInOnEveryAddress } from './lib/auth/signInAddress.ts'
 import { readServerUrl } from './lib/platform/serverUrl.ts'
 
@@ -151,10 +153,8 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
-    pool: {
-      connectionString: databaseUri,
-      ...(runsOnCloudflareWorkers() ? ONE_CONNECTION_PER_USE : {}),
-    },
+    pool: { connectionString: databaseUri },
+    ...(runsOnCloudflareWorkers() ? { pg: { ...pg, Pool: createRequestScopedPool(currentDatabaseRequest) } } : {}),
     // Schema comes from the committed migrations (`npm run db:migrate`) and
     // from nowhere else. With Payload's default, `next dev` pushed the schema
     // straight into the database and recorded a batch -1 "dev" row in
