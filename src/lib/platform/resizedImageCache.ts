@@ -1,3 +1,5 @@
+import { requestedShareFit, SHARE_PARAMETER } from './sharePicture.ts'
+
 const SECONDS_PER_HOUR = 3600
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR
 
@@ -28,12 +30,14 @@ export function isResizedImageRequest(request: Request): boolean {
   return request.method === 'GET' && new URL(request.url).pathname === IMAGE_PATH
 }
 
-/** One key per picture, size, quality and format. Other parameters are left out, so that adding one to
+/** One key per picture, size, quality, format and shared-link frame. Other parameters are left out, so that adding one to
  * the address cannot make the same picture be resized again. */
 export function resizedImageKey(request: Request): string {
   const url = new URL(request.url)
   const key = new URL(IMAGE_PATH, url.origin)
   for (const name of ['url', 'w', 'q']) key.searchParams.set(name, url.searchParams.get(name) ?? '')
+  const shareFit = requestedShareFit(request)
+  if (shareFit) key.searchParams.set(SHARE_PARAMETER, shareFit)
   key.searchParams.set('webp', String(request.headers.get('accept')?.includes('image/webp') ?? false))
   return key.href
 }

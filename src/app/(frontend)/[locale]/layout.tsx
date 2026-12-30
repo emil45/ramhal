@@ -6,9 +6,13 @@ import { Header } from '@/components/storefront/Header'
 import { NewSiteNotice } from '@/components/storefront/NewSiteNotice'
 import { DirectionProvider } from '@/components/ui/direction'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { shareCard } from '@/app/(frontend)/shareCard'
 import { HIDE_CLOSED_NEW_SITE_NOTICE } from '@/lib/content/newSiteNotice'
 import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
+import { readServerUrl } from '@/lib/platform/serverUrl'
+
+import type { Metadata } from 'next'
 
 import '@/app/(frontend)/globals.css'
 
@@ -26,6 +30,20 @@ export const revalidate = false
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }))
+}
+
+/** What every page says about itself in a browser tab, a search result and a shared link, unless it says otherwise. */
+export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await params
+  if (!isLocale(locale)) return {}
+
+  const dict = getDictionary(locale)
+  return {
+    metadataBase: new URL(readServerUrl()),
+    title: { default: `${dict.nav.home} | ${dict.home.brandLine}`, template: `%s | ${dict.nav.home}` },
+    description: dict.home.tagline,
+    openGraph: shareCard(locale, null),
+  }
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {

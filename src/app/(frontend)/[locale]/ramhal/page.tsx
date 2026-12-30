@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import { RamhalArticleLayout } from './RamhalArticleLayout'
 import { RamhalSection } from './RamhalSection'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { shareCard } from '@/app/(frontend)/shareCard'
 import { ArticleBodyBlock } from '@/components/storefront/blocks/ArticleBodyBlock'
 import { isLocale } from '@/lib/locale/locale'
+import { photographSharePicture } from '@/lib/platform/sharePicture'
 import { groupPageSections } from '@/lib/content/pageSections'
 import { getPageBySlug } from '@/lib/content/pagesData'
 import { buildTableOfContents } from '@/lib/content/tableOfContents'
@@ -17,8 +19,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/ramhal'>
   const page = await getPageBySlug('ramhal', locale)
   if (!page) return {}
 
-  const dict = getDictionary(locale)
-  return { title: `${page.title} | ${dict.nav.home}`, description: page.metaDescription ?? undefined }
+  const photograph = typeof page.heroImage === 'object' ? page.heroImage : null
+  return {
+    title: page.title ?? undefined,
+    description: page.metaDescription ?? undefined,
+    openGraph: shareCard(locale, photographSharePicture(photograph)),
+  }
 }
 
 export default async function RamhalPage({ params }: PageProps<'/[locale]/ramhal'>) {

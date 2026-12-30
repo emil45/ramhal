@@ -148,6 +148,10 @@ width too.
   read-only mode). `public/` holds brand furniture only (logo, emblem). Upload to Media, never commit
   an image. Video stays on YouTube. Resized pictures are kept in Cloudflare's cache by the Worker's entry,
   `worker.mjs` (`src/lib/platform/resizedImageCache.ts`); the adapter itself never stores them.
+- **Shared links** (WhatsApp and the like): the locale layout gives every page a title, text and the institute's
+  card (`public/brand/share-<locale>.jpg`, 1200×630); a page with its own picture passes it to `shareCard`. The
+  Worker's entry turns such a picture into a landscape JPEG (`src/lib/platform/sharePicture.ts`), which `next start`
+  does not do.
 - **Prices and totals are computed server-side**; an order snapshots the price paid. Payment status
   and fulfilment status are separate. Payments sit behind `src/lib/payment/paymentProvider.ts`
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider

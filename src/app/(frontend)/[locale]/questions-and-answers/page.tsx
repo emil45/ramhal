@@ -8,7 +8,7 @@ import { getContactDetails } from '@/lib/content/siteSettingsData'
 
 const CONTENT = {
   he: {
-    metadataTitle: 'שו״ת עם הרב מרדכי שריקי | מכון רמח״ל',
+    metadataTitle: 'שו״ת עם הרב מרדכי שריקי',
     metadataDescription: 'שאלות ותשובות עם הרב מרדכי שריקי בענייני רמח״ל, אמונה, קבלה ועבודת ה׳. שליחת שאלות למכון רמח״ל בדוא״ל.',
     eyebrow: 'שאלות ותשובות עם הרב מרדכי שריקי',
     title: 'שו״ת',
@@ -39,7 +39,7 @@ const CONTENT = {
     },
   },
   en: {
-    metadataTitle: 'Questions & Answers with Rabbi Mordechai Chriqui | Machon Ramhal',
+    metadataTitle: 'Questions & Answers with Rabbi Mordechai Chriqui',
     metadataDescription: 'Questions and answers with Rabbi Mordechai Chriqui on the Ramhal, Jewish thought, kabbalah and spiritual practice. Send a question to Machon Ramhal by email.',
     eyebrow: 'Questions and answers with Rabbi Mordechai Chriqui',
     title: 'Questions & Answers',
@@ -70,7 +70,7 @@ const CONTENT = {
     },
   },
   fr: {
-    metadataTitle: 'Questions–réponses avec le Rav Mordekhaï Chriqui | Institut Ramhal',
+    metadataTitle: 'Questions–réponses avec le Rav Mordekhaï Chriqui',
     metadataDescription: 'Questions et réponses avec le Rav Mordekhaï Chriqui sur le Ramhal, la pensée juive, la kabbale et le service divin. Envoyez votre question par e-mail.',
     eyebrow: 'Questions–réponses avec le Rav Mordekhaï Chriqui',
     title: 'Questions–réponses',
