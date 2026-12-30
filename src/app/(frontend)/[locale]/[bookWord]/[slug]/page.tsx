@@ -53,7 +53,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWor
   const [cover] = collectBookImages(book.cover, book.gallery)
   return {
     title: book.displayTitle,
-    description: excerpt(book.description) ?? book.subtitle ?? getDictionary(locale).home.tagline,
+    // `||`, because a subtitle an editor cleared is saved as an empty text.
+    description: excerpt(book.description) || book.subtitle || getDictionary(locale).home.tagline,
     openGraph: shareCard(locale, bookSharePicture(cover)),
     alternates: pageAddresses(locale, (target) => bookPath(target, book.urlSlug)),
   }
