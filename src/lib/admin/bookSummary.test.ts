@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasWrittenText, summariseBook } from '@/lib/admin/bookSummary'
+import { summariseBook } from '@/lib/admin/bookSummary'
+import { hasWrittenText } from '@/lib/admin/readDocument'
 
 function paragraph(text: string) {
   return { root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text }] }] } }

@@ -3,6 +3,7 @@ import { CURRENCIES } from '../shop/currency.ts'
 import { formatPrice } from '../shop/price.ts'
 import { LOCALES } from '../locale/locale.ts'
 import { bookPath } from '../locale/routes.ts'
+import { firstLocalizedText, hasWrittenText, isRecord, LANGUAGE_NAMES, mediaUrl, readLocalized, readRecords, readText } from './readDocument.ts'
 
 import type { Currency } from '../shop/currency.ts'
 import type { Locale } from '../locale/locale.ts'
@@ -42,50 +43,6 @@ export type BookSummary = {
 
 const INSTITUTE_NAME = 'מכון רמח״ל'
 
-// The admin is Hebrew-only, so each site language is named in Hebrew, not in its own script.
-const LANGUAGE_NAMES: Record<Locale, string> = { he: 'עברית', en: 'אנגלית', fr: 'צרפתית' }
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function readText(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function readRecords(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.filter(isRecord) : []
-}
-
-/** A localized field read with `locale=all` is an object keyed by locale. */
-function readLocalized(value: unknown, locale: Locale): unknown {
-  return isRecord(value) ? value[locale] : undefined
-}
-
-/** The first language that has the text, Hebrew first, as the admin's own title does. */
-function firstLocalizedText(value: unknown): string {
-  for (const locale of LOCALES) {
-    const text = readText(readLocalized(value, locale))
-    if (text) return text
-  }
-  return ''
-}
-
-function mediaUrl(media: unknown): string | null {
-  if (!isRecord(media)) return null
-  const sizes = isRecord(media.sizes) ? media.sizes : {}
-  const card = isRecord(sizes.card) ? readText(sizes.card.url) : ''
-  return card || readText(media.url) || null
-}
-
-/** Rich text counts as written once any of its text nodes holds a visible character. */
-export function hasWrittenText(node: unknown): boolean {
-  if (!isRecord(node)) return false
-  if (readText(node.text)) return true
-  const children = isRecord(node.root) ? [node.root] : Array.isArray(node.children) ? node.children : []
-  return children.some(hasWrittenText)
-}
-
 function readPrices(values: unknown): BookSummaryPrice[] {
   return readRecords(values).flatMap((row) => {
     const currency = CURRENCIES.find((option) => option === row.currency)
@@ -111,7 +68,7 @@ export function summariseBook(values: unknown): BookSummary {
   const book = isRecord(values) ? values : {}
   const urlSlug = readText(book.urlSlug)
   const gallery = readRecords(book.gallery)
-  const coverUrl = mediaUrl(book.cover) ?? gallery.map((row) => mediaUrl(row.image)).find((url) => url !== null) ?? null
+  const coverUrl = mediaUrl(book.cover, 'card') ?? gallery.map((row) => mediaUrl(row.image, 'card')).find((url) => url !== null) ?? null
   const category = isRecord(book.category) ? firstLocalizedText(book.category.title) || readText(book.category.title) : ''
   const fromInstitute = book.fromInstitute !== false
   const publisherName = firstLocalizedText(book.publisherName)
