@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import type { CollectionConfig, GlobalConfig } from 'payload'
-import { OAuth2Plugin } from 'payload-oauth2'
+import { defaultGetToken, OAuth2Plugin } from 'payload-oauth2'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -44,6 +44,7 @@ import { showUnsavedChanges, showUnsavedChangesInGlobal } from './lib/admin/show
 import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/mediaStorage.ts'
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
 import { ONE_CONNECTION_PER_USE, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
+import { signInCallbackUrl, signInOnEveryAddress } from './lib/auth/signInAddress.ts'
 import { readServerUrl } from './lib/platform/serverUrl.ts'
 
 // Payload has one global limit for files sent through the server. Covers and page
@@ -67,6 +68,7 @@ function storageForCollection(prefix?: string) {
   }
 }
 const serverUrl = readServerUrl()
+const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token'
 
 // The order here is the order of the admin navigation: Payload lists the groups
 // in order of first appearance and the entries inside a group in array order.
@@ -195,7 +197,18 @@ export default buildConfig({
       clientId: googleSignIn.clientId,
       clientSecret: googleSignIn.clientSecret,
       providerAuthorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-      tokenEndpoint: 'https://oauth2.googleapis.com/token',
+      tokenEndpoint: GOOGLE_TOKEN_ENDPOINT,
+      // Google compares this address with the one the sign-in began with.
+      getToken: (code, req) =>
+        defaultGetToken(
+          GOOGLE_TOKEN_ENDPOINT,
+          googleSignIn.clientId,
+          googleSignIn.clientSecret,
+          signInCallbackUrl(serverUrl, req.headers.get('host')),
+          code,
+          true,
+          req,
+        ),
       scopes: ['openid', 'https://www.googleapis.com/auth/userinfo.email', 'https://www.googleapis.com/auth/userinfo.profile'],
       useEmailAsIdentity: true,
       // The plugin's own default field, minus the admin form ever showing
@@ -223,6 +236,7 @@ export default buildConfig({
       // Never reflects the provider's error back to the browser.
       failureRedirect: () => '/admin',
     }),
+    signInOnEveryAddress(serverUrl),
   ],
   // Hebrew is the root locale; English and French are prefixed. The scheme
   // extends to a fourth language by adding one entry here — see

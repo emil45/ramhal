@@ -24,7 +24,7 @@ async function placeTestOrder(): Promise<Order> {
   await placeOrder({
     cart: [{ bookId: books[0].id, colorId: null, quantity: 1 }],
     form: checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING),
-    locale: 'he',
+    locale: 'he', siteUrl: 'https://www.ramhal.com',
   })
   const placed = (await findOrdersOf(run)).find((order) => !before.has(order.id))
   if (!placed) throw new Error('placeOrder created no order')
