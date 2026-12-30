@@ -113,6 +113,9 @@ const uploadEnvironment = {
   ...systemEnvironment,
   XDG_CONFIG_HOME: WRANGLER_LOGIN_DIRECTORY,
   CLOUDFLARE_ACCOUNT_ID: workerConfiguration.account_id,
+  // Before the upload, wrangler starts a local Worker to fill the page cache, and it refuses to start one with a
+  // Hyperdrive binding unless it has a local database to use instead. Nothing there connects to it.
+  CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: 'postgresql://unused:unused@localhost:5432/unused',
 }
 for (let attempt = 1; ; attempt++) {
   try {
