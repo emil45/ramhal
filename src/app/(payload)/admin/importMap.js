@@ -54,6 +54,7 @@ import { MediaQuickFilters as MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461
 import { ScheduleRowLabel as ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1 } from '../../../components/admin/ScheduleRowLabel'
 import { BookCountPriceRowLabel as BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57 } from '../../../components/admin/BookCountPriceRowLabel'
 import { ShippingZoneRowLabel as ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090 } from '../../../components/admin/ShippingZoneRowLabel'
+import { PhoneRowLabel as PhoneRowLabel_9d10a195ef61820020d5dbd773550b36 } from '../../../components/admin/PhoneRowLabel'
 import { AdminNav as AdminNav_19841d374d087084e1e4a7344ccda895 } from '../../../components/admin/shell/AdminNav'
 import { Icon as Icon_8c7579001d094aae258586b09a2f4a85 } from '../../../components/admin/graphics/Icon'
 import { Logo as Logo_da4f7e8a6c72793056168c73c78f997f } from '../../../components/admin/graphics/Logo'
@@ -121,6 +122,7 @@ export const importMap = {
   "/components/admin/ScheduleRowLabel#ScheduleRowLabel": ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1,
   "/components/admin/BookCountPriceRowLabel#BookCountPriceRowLabel": BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57,
   "/components/admin/ShippingZoneRowLabel#ShippingZoneRowLabel": ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090,
+  "/components/admin/PhoneRowLabel#PhoneRowLabel": PhoneRowLabel_9d10a195ef61820020d5dbd773550b36,
   "/components/admin/shell/AdminNav#AdminNav": AdminNav_19841d374d087084e1e4a7344ccda895,
   "/components/admin/graphics/Icon#Icon": Icon_8c7579001d094aae258586b09a2f4a85,
   "/components/admin/graphics/Logo#Logo": Logo_da4f7e8a6c72793056168c73c78f997f,

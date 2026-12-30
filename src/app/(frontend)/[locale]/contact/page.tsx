@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { getDictionary } from '@/app/(frontend)/dictionary'
-import { whatsAppHref } from '@/lib/admin/customerContact'
+import { contactPhones } from '@/lib/content/contactPhones'
 import { formatPhone } from '@/lib/content/formatPhone'
 import { googleMapsHref, wazeHref } from '@/lib/content/mapLinks'
 import { organizationData, scriptJson } from '@/lib/content/organizationData'
@@ -14,7 +14,6 @@ import { isLocale } from '@/lib/locale/locale'
 import { pageAddresses } from '@/lib/locale/pageAddresses'
 import { contactPath, localePath } from '@/lib/locale/routes'
 import { readServerUrl } from '@/lib/platform/serverUrl'
-import { ISRAEL_COUNTRY_CODE } from '@/lib/shop/shipping'
 
 import type { LucideIcon } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -27,7 +26,8 @@ const CONTENT = {
     lead: 'לשאלות על ספרים, הזמנות ושיעורים, או כדי לבקר במכון.',
     phoneTitle: 'טלפון',
     phoneHours: 'מענה טלפוני',
-    whatsApp: 'שליחת הודעה בווטסאפ',
+    whatsApp: 'ווטסאפ',
+    whatsAppAction: 'שליחת הודעה בווטסאפ למספר',
     visitTitle: 'ביקור במכון',
     openingHours: 'שעות פתיחה',
     emailTitle: 'דוא״ל',
@@ -39,7 +39,8 @@ const CONTENT = {
     lead: 'For questions about books, orders and lessons, or to visit the institute.',
     phoneTitle: 'Phone',
     phoneHours: 'Phone hours',
-    whatsApp: 'Message us on WhatsApp',
+    whatsApp: 'WhatsApp',
+    whatsAppAction: 'Message us on WhatsApp at',
     visitTitle: 'Visit us',
     openingHours: 'Opening hours',
     emailTitle: 'Email',
@@ -51,7 +52,8 @@ const CONTENT = {
     lead: 'Pour toute question sur les livres, les commandes et les cours, ou pour visiter l’institut.',
     phoneTitle: 'Téléphone',
     phoneHours: 'Permanence téléphonique',
-    whatsApp: 'Nous écrire sur WhatsApp',
+    whatsApp: 'WhatsApp',
+    whatsAppAction: 'Nous écrire sur WhatsApp au',
     visitTitle: 'Nous rendre visite',
     openingHours: 'Horaires d’ouverture',
     emailTitle: 'Courriel',
@@ -101,16 +103,14 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
 
   const content = CONTENT[locale]
   const [contact, socialLinks] = await Promise.all([getContactDetails(locale), getSocialLinks(locale)])
-  const phones = [contact.phone, contact.mobilePhone].flatMap((phone) => phone || [])
-  const whatsAppUrl =
-    contact.mobilePhone && contact.mobileHasWhatsApp ? whatsAppHref(contact.mobilePhone, ISRAEL_COUNTRY_CODE) : null
+  const phones = contactPhones(contact)
   const serverUrl = readServerUrl()
   const organization = organizationData({
     address: contact.address,
     email: contact.email,
     logoUrl: `${serverUrl}/logo.png`,
     name: getDictionary(locale).nav.home,
-    phones,
+    phones: phones.map((phone) => phone.number),
     socialUrls: socialLinks.map((link) => link.url),
     url: new URL(localePath(locale, '/'), serverUrl).href,
   })
@@ -125,19 +125,27 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
       <div className="grid gap-px border border-border bg-border lg:grid-cols-3">
         {phones.length > 0 ? (
           <ContactPanel icon={Phone} title={content.phoneTitle}>
-            <div className="flex flex-col">
-              {phones.map((phone) => (
-                <a key={phone} href={phoneHref(phone)} dir="ltr" className={LARGE_LINK}>
-                  {formatPhone(phone)}
-                </a>
+            <ul className="flex flex-col gap-2">
+              {phones.map(({ number, whatsAppUrl }) => (
+                <li key={number} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <a href={phoneHref(number)} dir="ltr" className={LARGE_LINK}>
+                    {formatPhone(number)}
+                  </a>
+                  {whatsAppUrl ? (
+                    <a
+                      href={whatsAppUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${content.whatsAppAction} ${formatPhone(number)}`}
+                      className={buttonVariants({ variant: 'outline' })}
+                    >
+                      <MessageCircle aria-hidden className="size-4" />
+                      {content.whatsApp}
+                    </a>
+                  ) : null}
+                </li>
               ))}
-            </div>
-            {whatsAppUrl ? (
-              <a href={whatsAppUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'outline' })}>
-                <MessageCircle aria-hidden className="size-4" />
-                {content.whatsApp}
-              </a>
-            ) : null}
+            </ul>
             {contact.phoneHours ? <Hours hours={contact.phoneHours} label={content.phoneHours} /> : null}
           </ContactPanel>
         ) : null}

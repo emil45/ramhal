@@ -31,6 +31,7 @@ import * as migration_20261230_144732_one_shekel_price from './20261230_144732_o
 import * as migration_20261230_151535_contact_page_details from './20261230_151535_contact_page_details';
 import * as migration_20261230_152138_news_pictures_per_language from './20261230_152138_news_pictures_per_language';
 import * as migration_20261230_174402_series_lesson_count_optional from './20261230_174402_series_lesson_count_optional';
+import * as migration_20261230_174633_contact_more_phones from './20261230_174633_contact_more_phones';
 
 export const migrations = [
   {
@@ -196,6 +197,11 @@ export const migrations = [
   {
     up: migration_20261230_174402_series_lesson_count_optional.up,
     down: migration_20261230_174402_series_lesson_count_optional.down,
-    name: '20261230_174402_series_lesson_count_optional'
+    name: '20261230_174402_series_lesson_count_optional',
+  },
+  {
+    up: migration_20261230_174633_contact_more_phones.up,
+    down: migration_20261230_174633_contact_more_phones.down,
+    name: '20261230_174633_contact_more_phones'
   },
 ];

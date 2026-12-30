@@ -648,7 +648,6 @@ export interface RecordingSeries {
 export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
-  prefix?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -656,6 +655,7 @@ export interface Recording {
    */
   durationSeconds?: number | null;
   legacyPath?: string | null;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1379,11 +1379,11 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
  */
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
-  prefix?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
   legacyPath?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1876,13 +1876,15 @@ export interface SiteSetting {
     address?: string | null;
     phone?: string | null;
     /**
-     * מופיע בעמוד ׳צור קשר׳.
+     * מופיעים בעמוד ׳צור קשר׳, מתחת לטלפון הראשי. ליד מספר שמסומן ׳יש ווטסאפ׳ מופיע כפתור שפותח איתו שיחה.
      */
-    mobilePhone?: string | null;
-    /**
-     * כשמסומן, בעמוד ׳צור קשר׳ מופיע כפתור שפותח שיחת ווטסאפ עם המספר הנייד.
-     */
-    mobileHasWhatsApp?: boolean | null;
+    morePhones?:
+      | {
+          number: string;
+          hasWhatsApp?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
     /**
      * מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.
      */
@@ -2009,8 +2011,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         address?: T;
         phone?: T;
-        mobilePhone?: T;
-        mobileHasWhatsApp?: T;
+        morePhones?:
+          | T
+          | {
+              number?: T;
+              hasWhatsApp?: T;
+              id?: T;
+            };
         phoneHours?: T;
         openingHours?: T;
         email?: T;
