@@ -5,7 +5,8 @@ import type { Locale } from '@/lib/locale/locale'
 export type Course = {
   id: number
   title: string
-  lessonCount: number
+  /** Null when the editor left it empty: a series that keeps growing shows no number. */
+  lessonCount: number | null
   playlistId: string
   firstLessonVideoId: string
   bookIds: number[]
@@ -24,7 +25,7 @@ export function toCourse(series: Series): Course {
   return {
     id: series.id,
     title: series.title || series.displayTitle || '',
-    lessonCount: series.lessonCount,
+    lessonCount: series.lessonCount ?? null,
     playlistId: series.youtubePlaylistId,
     firstLessonVideoId: series.firstLessonYoutubeId,
     bookIds: (series.relatedBooks ?? []).map((book) => (typeof book === 'number' ? book : book.id)),

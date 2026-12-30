@@ -500,9 +500,9 @@ export interface Series {
    */
   firstLessonYoutubeId: string;
   /**
-   * כמה סרטונים יש בפלייליסט. כשמעלים שיעורים חדשים — מעדכנים כאן.
+   * לא חובה. כמה סרטונים יש בפלייליסט. אם משאירים ריק, לא יוצג באתר מספר שיעורים.
    */
-  lessonCount: number;
+  lessonCount?: number | null;
   updatedAt: string;
   createdAt: string;
 }

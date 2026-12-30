@@ -108,9 +108,11 @@ export default async function CoursesPage({ params }: PageProps<'/[locale]/cours
               </div>
               <div className="flex items-baseline justify-between gap-3 border-b border-border py-4">
                 <span className="type-heading">{openingCourse.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {dict.home.lessonCount(openingCourse.lessonCount)}
-                </span>
+                {openingCourse.lessonCount === null ? null : (
+                  <span className="text-sm text-muted-foreground">
+                    {dict.home.lessonCount(openingCourse.lessonCount)}
+                  </span>
+                )}
               </div>
             </a>
           ) : null}

@@ -2026,7 +2026,7 @@
           "name": "lesson_count",
           "type": "numeric",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -9371,6 +9371,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b6cfaf13-8bc9-4f1d-8532-6a94b2831a30",
+  "id": "9f7350a4-351c-4f13-9440-7bcf84abc877",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
