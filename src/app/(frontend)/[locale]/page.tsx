@@ -61,6 +61,9 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const studyHallImage = typeof place?.heroImage === 'object' ? place.heroImage : null
   const portrait = typeof rabbi?.heroImage === 'object' ? rabbi.heroImage : null
 
+  // The news, when there is any, fills the opening screen; pictures under it must not compete with its own.
+  const heroOpensPage = news.length === 0
+
   const bookStage =
     heroBooks.length > 0 ? (
       <figure className="hero-library">
@@ -79,7 +82,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   fill
                   sizes="(min-width: 1024px) 300px, 40vw"
                   className="object-contain"
-                  priority
+                  priority={heroOpensPage}
                 />
               ) : (
                 <CoverImage
@@ -87,7 +90,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                   cover={typeof book.cover === 'object' ? book.cover : null}
                   title={book.displayTitle}
                   sizes="300px"
-                  priority
+                  priority={heroOpensPage}
                 />
               )}
             </Link>
@@ -106,7 +109,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
-            priority
+            priority={heroOpensPage}
           />
         </div>
       </div>
