@@ -2,6 +2,7 @@ import {
   BookOpen,
   CalendarDays,
   Clock,
+  Coins,
   CreditCard,
   File,
   FileText,
@@ -35,7 +36,8 @@ const ICONS: Record<string, LucideIcon> = {
   media: Images,
   users: Users,
   paymentEvents: CreditCard,
-  shippingSettings: Truck,
+  shippingRates: Truck,
+  exchangeRates: Coins,
   siteSettings: Settings,
 }
 

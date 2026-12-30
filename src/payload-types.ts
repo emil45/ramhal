@@ -125,13 +125,15 @@ export interface Config {
   globals: {
     coursesPage: CoursesPage;
     schedule: Schedule;
-    shippingSettings: ShippingSetting;
+    shippingRates: ShippingRate;
+    exchangeRates: ExchangeRate;
     siteSettings: SiteSetting;
   };
   globalsSelect: {
     coursesPage: CoursesPageSelect<false> | CoursesPageSelect<true>;
     schedule: ScheduleSelect<false> | ScheduleSelect<true>;
-    shippingSettings: ShippingSettingsSelect<false> | ShippingSettingsSelect<true>;
+    shippingRates: ShippingRatesSelect<false> | ShippingRatesSelect<true>;
+    exchangeRates: ExchangeRatesSelect<false> | ExchangeRatesSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'he' | 'en' | 'fr';
@@ -212,8 +214,13 @@ export interface Order {
    * סכום בשקלים/דולרים/יורו — עד שתי ספרות עשרוניות.
    */
   total: number;
+  /**
+   * כמה שקלים שוותה יחידה אחת של המטבע. ריק בהזמנה בשקלים.
+   */
+  exchangeRate?: number | null;
   shippingZone: string;
   destinationCountry: string;
+  deliveryMethod?: ('registeredMail' | 'courier' | 'pickup' | 'airmail') | null;
   isPickup?: boolean | null;
   provider: string;
   providerRef?: string | null;
@@ -283,20 +290,13 @@ export interface Book {
    */
   publishedAt?: string | null;
   /**
-   * מחיר אחד לכל מטבע. ספר בלי מחיר במטבע מסוים מוצג, אבל אי אפשר לקנות אותו במטבע הזה.
+   * מחיר הספר עצמו, בלי משלוח. ספר בלי מחיר מוצג באתר, אבל אי אפשר לקנות אותו.
    */
-  prices: {
-    currency: 'ILS' | 'EUR' | 'USD';
-    /**
-     * עד שתי ספרות עשרוניות, למשל 55 או 55.50.
-     */
-    amount: number;
-    /**
-     * לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את הסכום בפועל, עם תווית ׳מבצע׳.
-     */
-    compareAtAmount?: number | null;
-    id?: string | null;
-  }[];
+  price?: number | null;
+  /**
+   * לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את המחיר בפועל, עם תווית ׳מבצע׳.
+   */
+  priceBeforeSale?: number | null;
   /**
    * בטלו את הסימון כשהספר אזל; הוא יוסתר מהאתר עד שתסמנו אותו שוב.
    */
@@ -310,7 +310,7 @@ export interface Book {
    */
   featuredOnHomepage?: boolean | null;
   /**
-   * כמה יחידות משלוח סופר הספר הזה בחישוב עלות המשלוח (בדרך כלל 1).
+   * לכמה ספרים נחשב הפריט הזה בחישוב המשלוח לחו״ל. בדרך כלל 1; לסט של שבעה כרכים 7.
    */
   shippingUnits: number;
   cover?: (number | null) | Media;
@@ -1210,8 +1210,10 @@ export interface OrdersSelect<T extends boolean = true> {
   subtotal?: T;
   shippingCost?: T;
   total?: T;
+  exchangeRate?: T;
   shippingZone?: T;
   destinationCountry?: T;
+  deliveryMethod?: T;
   isPickup?: T;
   provider?: T;
   providerRef?: T;
@@ -1244,14 +1246,8 @@ export interface BooksSelect<T extends boolean = true> {
   isbn?: T;
   endorsementCredits?: T;
   publishedAt?: T;
-  prices?:
-    | T
-    | {
-        currency?: T;
-        amount?: T;
-        compareAtAmount?: T;
-        id?: T;
-      };
+  price?: T;
+  priceBeforeSale?: T;
   inStock?: T;
   markedNew?: T;
   featuredOnHomepage?: T;
@@ -1797,45 +1793,73 @@ export interface Schedule {
   createdAt?: string | null;
 }
 /**
- * אזורי המשלוח ומחירו לפי מספר הספרים בהזמנה. המדינה נבחרת על ידי הלקוח בתשלום, והמטבע נקבע לפי שפת האתר שבה הוא גולש — לכן לכל מדרגה יש סכום בכל שלושת המטבעות.
+ * המשלוח מתווסף למחיר הספרים בשורה נפרדת, בעגלה ובתשלום. כל הסכומים בשקלים.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "shippingSettings".
+ * via the `definition` "shippingRates".
  */
-export interface ShippingSetting {
+export interface ShippingRate {
   id: number;
-  zones: {
+  /**
+   * מחיר קבוע להזמנה, בלי קשר למספר הספרים. איסוף עצמי מהמכון תמיד חינם.
+   */
+  israel: {
+    registeredMailPrice: number;
+    courierPrice: number;
     /**
-     * למשל ישראל, אירופה, שאר העולם.
+     * לפי מחיר הספרים בלבד, בלי המשלוח. אם משאירים ריק, אין משלוח חינם.
      */
-    name: string;
+    freeRegisteredMailAbove?: number | null;
+  };
+  /**
+   * המחיר נקבע לפי המדינה ומספר הספרים, ותמיד בתשלום.
+   */
+  abroad?: {
     /**
-     * קודי מדינה בני שתי אותיות (ISO), למשל IL, FR.
+     * כל עוד לא מסומן, האתר שולח בישראל בלבד והמחירים שלמטה הם טיוטה. סמנו רק אחרי שעדכנתם אותם.
      */
-    countries: string[];
-    tiers: {
-      minUnits: number;
-      /**
-       * סכום אחד בכל מטבע (שקלים, יורו, דולרים), למשל 30 או 30.50 — עד שתי ספרות עשרוניות.
-       */
-      amounts: {
-        currency: 'ILS' | 'EUR' | 'USD';
-        amount: number;
-        id?: string | null;
-      }[];
-      id?: string | null;
-    }[];
-    /**
-     * משלוח חינם החל ממספר היחידות הזה. אם משאירים ריק — אין משלוח חינם.
-     */
-    freeAboveUnits?: number | null;
-    allowPickup?: boolean | null;
-    /**
-     * האזור שחל כשהיעד לא מתאים לאף אזור אחר. יש לסמן אזור אחד בדיוק.
-     */
-    isDefault?: boolean | null;
-    id?: string | null;
-  }[];
+    isOpen?: boolean | null;
+    zones?:
+      | {
+          /**
+           * למשל אירופה, ארצות הברית.
+           */
+          name: string;
+          /**
+           * קודי מדינה בני שתי אותיות (ISO), למשל FR, US. האתר שולח רק למדינות שמופיעות כאן.
+           */
+          countries: string[];
+          /**
+           * הזמנה גדולה מהמספר הגבוה ביותר ברשימה מחושבת כשתי חבילות או יותר.
+           */
+          bookCountPrices: {
+            upToBooks: number;
+            price: number;
+            id?: string | null;
+          }[];
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * כל המחירים נקבעים בשקלים. המחיר בדולרים וביורו מחושב לפי השערים כאן ומעוגל כלפי מעלה לדולר או ליורו שלם. שמירה מעדכנת מיד את כל המחירים באתר; הזמנות קיימות לא משתנות. מספיק לבדוק פעם בחודש, או כשהשער זז ביותר מחמישה אחוזים.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "exchangeRates".
+ */
+export interface ExchangeRate {
+  id: number;
+  /**
+   * כמה שקלים שווה יחידה אחת, למשל 3.32.
+   */
+  usd: number;
+  /**
+   * כמה שקלים שווה יחידה אחת, למשל 3.54.
+   */
+  eur: number;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1914,32 +1938,46 @@ export interface ScheduleSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "shippingSettings_select".
+ * via the `definition` "shippingRates_select".
  */
-export interface ShippingSettingsSelect<T extends boolean = true> {
-  zones?:
+export interface ShippingRatesSelect<T extends boolean = true> {
+  israel?:
     | T
     | {
-        name?: T;
-        countries?: T;
-        tiers?:
+        registeredMailPrice?: T;
+        courierPrice?: T;
+        freeRegisteredMailAbove?: T;
+      };
+  abroad?:
+    | T
+    | {
+        isOpen?: T;
+        zones?:
           | T
           | {
-              minUnits?: T;
-              amounts?:
+              name?: T;
+              countries?: T;
+              bookCountPrices?:
                 | T
                 | {
-                    currency?: T;
-                    amount?: T;
+                    upToBooks?: T;
+                    price?: T;
                     id?: T;
                   };
               id?: T;
             };
-        freeAboveUnits?: T;
-        allowPickup?: T;
-        isDefault?: T;
-        id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "exchangeRates_select".
+ */
+export interface ExchangeRatesSelect<T extends boolean = true> {
+  usd?: T;
+  eur?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

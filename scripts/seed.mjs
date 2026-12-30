@@ -10,7 +10,6 @@ import { buildConfig, getPayload } from 'payload'
 import { Categories } from '../src/collections/Categories.ts'
 import { Media } from '../src/collections/Media.ts'
 import { Schedule } from '../src/globals/Schedule.ts'
-import { ShippingSettings } from '../src/globals/ShippingSettings.ts'
 import { SiteSettings } from '../src/globals/SiteSettings.ts'
 import { seed } from '../src/seed.ts'
 
@@ -29,7 +28,7 @@ const payload = await getPayload({
   config: buildConfig({
     secret: process.env.PAYLOAD_SECRET ?? 'seed-runner',
     collections: [Categories, Media],
-    globals: [Schedule, ShippingSettings, SiteSettings],
+    globals: [Schedule, SiteSettings],
     localization: {
       locales: [
         { code: 'he', label: 'עברית', rtl: true },

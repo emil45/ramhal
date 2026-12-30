@@ -1,4 +1,5 @@
 import { CURRENCIES } from '../shop/currency.ts'
+import { DELIVERY_METHOD_LABELS, readDeliveryMethod } from '../shop/deliveryMethod.ts'
 import { FULFILMENT_STATUSES, PAYMENT_STATUSES } from '../shop/orderStatus.ts'
 import { formatPrice, roundMoney } from '../shop/price.ts'
 import { LOCALE_CONFIG, LOCALES } from '../locale/locale.ts'
@@ -17,7 +18,8 @@ export type OrderSummaryItem = {
   lineTotal: string
 }
 
-export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; addressLines: string[]; city: string; country: string }
+/** `method` is null on an order placed before customers chose how to receive it. */
+export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; method: string | null; addressLines: string[]; city: string; country: string }
 
 /** An order as the person packing it reads it: who it goes to, what goes in the parcel, and what was paid. */
 export type OrderSummary = {
@@ -107,6 +109,7 @@ export function summariseOrder(values: unknown): OrderSummary {
   const storedFulfilmentStatus = readOption(FULFILMENT_STATUSES, order.fulfilmentStatus)
   const fulfilmentStatus = paymentStatus === 'paid' ? (storedFulfilmentStatus ?? 'new') : storedFulfilmentStatus
   const isPickup = order.isPickup === true
+  const deliveryMethod = readDeliveryMethod(order.deliveryMethod)
   const language = readOption(LOCALES, order.locale)
   const phone = readText(customer.phone)
   const destinationCountry = readText(order.destinationCountry)
@@ -127,6 +130,7 @@ export function summariseOrder(values: unknown): OrderSummary {
     ? { kind: 'pickup' }
     : {
         kind: 'post',
+        method: deliveryMethod && DELIVERY_METHOD_LABELS[deliveryMethod],
         addressLines: [readText(address.line1), readText(address.line2), cityLine].filter(Boolean),
         city: readText(address.city),
         country: countryName(destinationCountry),

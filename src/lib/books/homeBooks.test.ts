@@ -4,6 +4,9 @@ import { sortCatalogue } from '@/lib/books/availability'
 import { selectHomeBooks } from '@/lib/books/homeBooks'
 
 import type { CatalogueBook } from '@/lib/books/booksData'
+import type { Currency } from '@/lib/shop/currency'
+
+const priced = (currency: Currency, amount: number): CatalogueBook['prices'] => [{ currency, amount, compareAtAmount: null }]
 
 function book(id: number, overrides: Partial<CatalogueBook> = {}): CatalogueBook {
   return {
@@ -11,7 +14,7 @@ function book(id: number, overrides: Partial<CatalogueBook> = {}): CatalogueBook
     displayTitle: `Book ${id}`,
     urlSlug: `book-${id}`,
     bookLanguage: 'he',
-    prices: [{ currency: 'ILS', amount: 50 }],
+    prices: priced('ILS', 50),
     category: null,
     hasColors: false,
     ...overrides,
@@ -58,8 +61,8 @@ describe('the homepage book selection', () => {
     const books = [
       book(1),
       book(2),
-      book(3, { markedNew: true, prices: [{ currency: 'EUR', amount: 30 }] }),
-      book(4, { featuredOnHomepage: true, prices: [{ currency: 'ILS', amount: 0 }] }),
+      book(3, { markedNew: true, prices: priced('EUR', 30) }),
+      book(4, { featuredOnHomepage: true, prices: priced('ILS', 0) }),
     ]
     expect(ids(selectHomeBooks(books, 'he', 'ILS', [2, 1, 3], 6))).toEqual([2, 1])
   })

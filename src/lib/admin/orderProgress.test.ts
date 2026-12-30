@@ -4,7 +4,7 @@ import { orderProgress } from '@/lib/admin/orderProgress'
 
 import type { OrderSummary } from '@/lib/admin/orderSummary'
 
-const BY_POST: OrderSummary['delivery'] = { kind: 'post', addressLines: [], city: 'חיפה', country: 'ישראל' }
+const BY_POST: OrderSummary['delivery'] = { kind: 'post', method: null, addressLines: [], city: 'חיפה', country: 'ישראל' }
 
 function states(paymentStatus: OrderSummary['paymentStatus'], fulfilmentStatus: OrderSummary['fulfilmentStatus']) {
   return orderProgress({ paymentStatus, fulfilmentStatus, delivery: BY_POST })?.map((step) => step.state)

@@ -84,7 +84,9 @@ export default async function OrderPage({ params }: PageProps<'/[locale]/order/[
                 <dd className="tabular-nums">{money(order.subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">{text.shipping}</dt>
+                <dt className="text-muted-foreground">
+                  {order.deliveryMethod ? dict.checkout.deliveryMethods[order.deliveryMethod] : text.shipping}
+                </dt>
                 <dd className="tabular-nums">{order.shippingCost === 0 ? text.shippingFree : money(order.shippingCost)}</dd>
               </div>
               <Separator />

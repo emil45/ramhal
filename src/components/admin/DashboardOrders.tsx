@@ -41,7 +41,7 @@ function OrderToSend({ order, now }: { order: Order; now: Date }) {
           ))}
         </span>
         <span className="parcel__address">
-          {delivery.kind === 'pickup' ? 'איסוף עצמי' : <IsolatedParts parts={[...delivery.addressLines, delivery.country]} />}
+          {delivery.kind === 'pickup' ? 'איסוף עצמי' : <IsolatedParts parts={[...delivery.addressLines, delivery.country, ...(delivery.method ? [delivery.method] : [])]} />}
         </span>
       </Link>
       <OrderStepButtons orderId={order.id} status={fulfilmentStatus ?? 'new'} steps={nextSteps} />

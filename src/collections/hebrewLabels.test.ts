@@ -20,8 +20,9 @@ import { Recordings } from './Recordings'
 import { Series } from './Series'
 import { Users } from './Users'
 import { CoursesPage } from '../globals/CoursesPage'
+import { ExchangeRates } from '../globals/ExchangeRates'
 import { Schedule } from '../globals/Schedule'
-import { ShippingSettings } from '../globals/ShippingSettings'
+import { ShippingRates } from '../globals/ShippingRates'
 import { SiteSettings } from '../globals/SiteSettings'
 
 const HEBREW = /[֐-׿]/
@@ -48,7 +49,7 @@ const collections: CollectionConfig[] = [
   Users,
 ]
 
-const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingSettings, SiteSettings]
+const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteSettings]
 
 describe('every collection has Hebrew admin labels', () => {
   it.each(collections)('$slug', (collection) => {

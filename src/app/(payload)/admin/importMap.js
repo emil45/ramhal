@@ -13,8 +13,8 @@ import { DeleteOrders as DeleteOrders_f658806ad8f3d482b7263ab6f343cad9 } from '.
 import { UnsavedChangesNotice as UnsavedChangesNotice_2aa31727505b98cd4d03d98d86c4c458 } from '../../../components/admin/shell/UnsavedChangesNotice'
 import { LanguageBadge as LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb } from '../../../components/admin/LanguageBadge'
 import { BookSummary as BookSummary_e0af2ff3a1338a2ec878948d659aea38 } from '../../../components/admin/BookSummary'
-import { PriceList as PriceList_0ec60e1a05a1558847842fb1309b91f2 } from '../../../components/admin/PriceList'
-import { PriceRowLabel as PriceRowLabel_bbbe891bb4390bdda0f78a9cecee8829 } from '../../../components/admin/PriceRowLabel'
+import { ShekelPriceCell as ShekelPriceCell_e08a5ca9abdf18c7e94d722ceea05ab4 } from '../../../components/admin/ShekelPriceCell'
+import { PricePreview as PricePreview_1460c48b201553b2b3a44b18eb8bd40c } from '../../../components/admin/PricePreview'
 import { StockSwitchCell as StockSwitchCell_3777ad37fbe449e9c3140d5b7f415e86 } from '../../../components/admin/StockSwitchCell'
 import { CoverThumbnail as CoverThumbnail_d182782dca98d2714f9c94f6bbab659e } from '../../../components/admin/CoverThumbnail'
 import { SwatchField as SwatchField_4a5f4a1e2a32af2381d291c2ea792a16 } from '../../../components/admin/SwatchField'
@@ -52,7 +52,7 @@ import { DateCell as DateCell_093a014748f480a2661135ac2d830549 } from '../../../
 import { AltTextCell as AltTextCell_28ba22f1830e9779422f4e121b2408ad } from '../../../components/admin/AltTextCell'
 import { MediaQuickFilters as MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461 } from '../../../components/admin/MediaQuickFilters'
 import { ScheduleRowLabel as ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1 } from '../../../components/admin/ScheduleRowLabel'
-import { ShippingTierRowLabel as ShippingTierRowLabel_2f38e1b85c05cec5254c901493d345e4 } from '../../../components/admin/ShippingTierRowLabel'
+import { BookCountPriceRowLabel as BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57 } from '../../../components/admin/BookCountPriceRowLabel'
 import { ShippingZoneRowLabel as ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090 } from '../../../components/admin/ShippingZoneRowLabel'
 import { AdminNav as AdminNav_19841d374d087084e1e4a7344ccda895 } from '../../../components/admin/shell/AdminNav'
 import { Icon as Icon_8c7579001d094aae258586b09a2f4a85 } from '../../../components/admin/graphics/Icon'
@@ -80,8 +80,8 @@ export const importMap = {
   "/components/admin/shell/UnsavedChangesNotice#UnsavedChangesNotice": UnsavedChangesNotice_2aa31727505b98cd4d03d98d86c4c458,
   "/components/admin/LanguageBadge#LanguageBadge": LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb,
   "/components/admin/BookSummary#BookSummary": BookSummary_e0af2ff3a1338a2ec878948d659aea38,
-  "/components/admin/PriceList#PriceList": PriceList_0ec60e1a05a1558847842fb1309b91f2,
-  "/components/admin/PriceRowLabel#PriceRowLabel": PriceRowLabel_bbbe891bb4390bdda0f78a9cecee8829,
+  "/components/admin/ShekelPriceCell#ShekelPriceCell": ShekelPriceCell_e08a5ca9abdf18c7e94d722ceea05ab4,
+  "/components/admin/PricePreview#PricePreview": PricePreview_1460c48b201553b2b3a44b18eb8bd40c,
   "/components/admin/StockSwitchCell#StockSwitchCell": StockSwitchCell_3777ad37fbe449e9c3140d5b7f415e86,
   "/components/admin/CoverThumbnail#CoverThumbnail": CoverThumbnail_d182782dca98d2714f9c94f6bbab659e,
   "/components/admin/SwatchField#SwatchField": SwatchField_4a5f4a1e2a32af2381d291c2ea792a16,
@@ -119,7 +119,7 @@ export const importMap = {
   "/components/admin/AltTextCell#AltTextCell": AltTextCell_28ba22f1830e9779422f4e121b2408ad,
   "/components/admin/MediaQuickFilters#MediaQuickFilters": MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461,
   "/components/admin/ScheduleRowLabel#ScheduleRowLabel": ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1,
-  "/components/admin/ShippingTierRowLabel#ShippingTierRowLabel": ShippingTierRowLabel_2f38e1b85c05cec5254c901493d345e4,
+  "/components/admin/BookCountPriceRowLabel#BookCountPriceRowLabel": BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57,
   "/components/admin/ShippingZoneRowLabel#ShippingZoneRowLabel": ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090,
   "/components/admin/shell/AdminNav#AdminNav": AdminNav_19841d374d087084e1e4a7344ccda895,
   "/components/admin/graphics/Icon#Icon": Icon_8c7579001d094aae258586b09a2f4a85,

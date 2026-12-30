@@ -38,9 +38,10 @@ export function describeOrderContents(values: unknown): string {
   return `${describeBookCount(bookCount)} · ${titles.join(', ')}`
 }
 
-/** Where the parcel goes, as short as a list row allows: the city and country, or pickup. */
+/** Where the parcel goes, as short as a list row allows: how it is sent and the city and country, or pickup. */
 export function describeDestination(values: unknown): string {
   const { delivery } = summariseOrder(values)
   if (delivery.kind === 'pickup') return 'איסוף עצמי'
-  return [delivery.city, delivery.country].filter(Boolean).join(', ')
+  const place = [delivery.city, delivery.country].filter(Boolean).join(', ')
+  return [delivery.method, place].filter(Boolean).join(' · ')
 }
