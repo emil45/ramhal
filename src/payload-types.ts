@@ -69,7 +69,6 @@ export interface Config {
   collections: {
     orders: Order;
     books: Book;
-    categories: Category;
     announcements: Announcement;
     events: Event;
     series: Series;
@@ -79,6 +78,7 @@ export interface Config {
     pages: Page;
     articles: Article;
     media: Media;
+    categories: Category;
     paymentEvents: PaymentEvent;
     carts: Cart;
     mockPaymentSessions: MockPaymentSession;
@@ -99,7 +99,6 @@ export interface Config {
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     books: BooksSelect<false> | BooksSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
@@ -109,6 +108,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     paymentEvents: PaymentEventsSelect<false> | PaymentEventsSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     mockPaymentSessions: MockPaymentSessionsSelect<false> | MockPaymentSessionsSelect<true>;
@@ -1084,10 +1084,6 @@ export interface PayloadLockedDocument {
         value: number | Book;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
         relationTo: 'announcements';
         value: number | Announcement;
       } | null)
@@ -1122,6 +1118,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'paymentEvents';
@@ -1304,18 +1304,6 @@ export interface BooksSelect<T extends boolean = true> {
       };
   importKey?: T;
   importedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  displayTitle?: T;
-  displayTitleLocale?: T;
-  title?: T;
-  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1652,6 +1640,18 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  displayTitle?: T;
+  displayTitleLocale?: T;
+  title?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

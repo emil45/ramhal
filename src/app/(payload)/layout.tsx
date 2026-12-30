@@ -6,6 +6,10 @@ import type { ServerFunctionClient } from 'payload'
 import type React from 'react'
 
 import './admin-theme.css'
+import './admin-shell.css'
+import './admin-dashboard.css'
+import './admin-lists.css'
+import './admin-documents.css'
 import { importMap } from './admin/importMap.js'
 
 // Same interface font as the storefront, self-hosted the

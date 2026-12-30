@@ -13,7 +13,7 @@ export const Categories: CollectionConfig = {
     plural: 'קטגוריות',
   },
   admin: {
-    group: 'חנות',
+    group: 'הגדרות',
     useAsTitle: 'displayTitle',
     defaultColumns: ['displayTitle', 'displayTitleLocale'],
     description:

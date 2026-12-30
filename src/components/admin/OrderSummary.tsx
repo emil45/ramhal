@@ -1,24 +1,21 @@
 'use client'
 
 import { Button, useAllFormFields, useField, useForm, useFormProcessing } from '@payloadcms/ui'
+import { MessageCircle } from 'lucide-react'
 import { reduceFieldsToValues } from 'payload/shared'
 
 import { AdminBadge } from './AdminBadge.tsx'
+import { CopyButton } from './CopyButton.tsx'
 import { FULFILMENT_STATUS_TONES } from './FulfilmentStatusBadge.tsx'
+import { OrderProgress } from './OrderProgress.tsx'
 import { PAYMENT_STATUS_TONES } from './PaymentStatusBadge.tsx'
 import { describeBookCount, summariseOrder } from '../../lib/admin/orderSummary.ts'
+import { ORDER_STEP_LABELS } from '../../lib/admin/orderSteps.ts'
 import { FULFILMENT_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../lib/shop/orderStatus.ts'
 
 import type { FulfilmentStatus } from '../../lib/shop/orderStatus.ts'
 
 const FULFILMENT_STATUS_PATH = 'fulfilmentStatus'
-
-const STEP_BUTTON_LABELS: Record<FulfilmentStatus, string> = {
-  new: 'החזר לחדשה',
-  packed: 'סמן כארוזה',
-  posted: 'סמן כנשלחה',
-  collected: 'סמן כנאספה',
-}
 
 /**
  * The top of an order page, written for the person who packs and posts it:
@@ -41,6 +38,7 @@ export function OrderSummary() {
   }
 
   const { recipient, delivery } = summary
+  const addressLabel = delivery.kind === 'post' ? [recipient.name, ...delivery.addressLines, delivery.country, recipient.phone].filter(Boolean).join('\n') : ''
 
   return (
     <section className="order-summary" aria-label="סיכום ההזמנה">
@@ -61,6 +59,8 @@ export function OrderSummary() {
         </div>
       </header>
 
+      <OrderProgress order={summary} />
+
       {summary.paymentStatus !== 'paid' && (
         <p className="order-summary__warning" role="alert">
           ההזמנה עדיין לא שולמה. אין לשלוח אותה.
@@ -74,13 +74,24 @@ export function OrderSummary() {
           {delivery.kind === 'post' ? (
             <address className="order-summary__address">
               {delivery.addressLines.map((line) => (
-                <span key={line}>{line}</span>
+                <span key={line}>
+                  <bdi>{line}</bdi>
+                </span>
               ))}
               <span>{delivery.country}</span>
             </address>
           ) : (
             <p className="order-summary__address">הלקוח יאסוף את ההזמנה מהמכון.</p>
           )}
+          <div className="order-summary__shortcuts">
+            {delivery.kind === 'post' && <CopyButton text={addressLabel}>העתקת הכתובת</CopyButton>}
+            {recipient.whatsAppHref && (
+              <a className="admin-button" href={recipient.whatsAppHref} target="_blank" rel="noreferrer">
+                <MessageCircle aria-hidden className="admin-icon" />
+                וואטסאפ
+              </a>
+            )}
+          </div>
           <dl className="order-summary__contact">
             <dt>טלפון</dt>
             <dd>
@@ -132,14 +143,14 @@ export function OrderSummary() {
       </div>
 
       <footer className="order-summary__actions">
-        {summary.nextSteps.map((step) => (
-          <Button key={step} buttonStyle="primary" size="medium" disabled={processing} onClick={() => void moveTo(step)}>
-            {STEP_BUTTON_LABELS[step]}
+        {summary.nextSteps.map((step, index) => (
+          <Button key={step} buttonStyle={index === 0 ? 'primary' : 'secondary'} size="medium" disabled={processing} onClick={() => void moveTo(step)}>
+            {ORDER_STEP_LABELS[step]}
           </Button>
         ))}
         {summary.canReopen && (
           <Button buttonStyle="secondary" size="medium" disabled={processing} onClick={() => void moveTo('new')}>
-            {STEP_BUTTON_LABELS.new}
+            {ORDER_STEP_LABELS.new}
           </Button>
         )}
         <Button buttonStyle="secondary" size="medium" onClick={() => window.print()}>

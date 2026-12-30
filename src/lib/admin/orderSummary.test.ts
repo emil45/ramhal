@@ -31,7 +31,12 @@ const PAID_ORDER = {
 describe('the order summary at the top of an order', () => {
   it('says who to send it to and where, address lines in reading order and the country by name', () => {
     const summary = summariseOrder(PAID_ORDER)
-    expect(summary.recipient).toEqual({ name: 'עמנואל איכילוב', phone: '+972500000000', email: 'reader@example.com' })
+    expect(summary.recipient).toEqual({
+      name: 'עמנואל איכילוב',
+      phone: '+972500000000',
+      whatsAppHref: 'https://wa.me/972500000000',
+      email: 'reader@example.com',
+    })
     expect(summary.delivery).toEqual({
       kind: 'post',
       addressLines: ['יעקב בן סירא 6', 'דירה 16', '9310000 ירושלים'],

@@ -8,7 +8,7 @@ export const CoursesPage: GlobalConfig = {
   slug: 'coursesPage',
   label: 'כותרת עמוד הצפייה',
   admin: {
-    group: 'שיעורים',
+    group: 'הגדרות',
     description: 'הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים לצפייה׳.',
   },
   hooks: {

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { AdminBadge } from './AdminBadge.tsx'
 import { summariseBook } from '../../lib/admin/bookSummary.ts'
+import { DEFAULT_LOCALE } from '../../lib/locale/locale.ts'
 
 import type { BookSummary as Summary } from '../../lib/admin/bookSummary.ts'
 
@@ -113,39 +114,42 @@ export function BookSummary() {
           </dd>
         </dl>
 
-        <table className="book-summary__languages">
-          <thead>
-            <tr>
-              <th scope="col">שפה</th>
-              <th scope="col">כותרת</th>
-              <th scope="col">תיאור</th>
-              <th scope="col" aria-label="קישורים" />
-            </tr>
-          </thead>
-          <tbody>
-            {summary.languages.map((language) => (
-              <tr key={language.locale} aria-current={language.locale === editingLocale ? 'true' : undefined}>
-                <th scope="row">{language.label}</th>
-                <td>{language.title ? <bdi>{language.title}</bdi> : <span className="book-summary__absent">אין</span>}</td>
-                <td>{language.hasDescription ? 'יש' : <span className="book-summary__absent">אין</span>}</td>
-                <td>
-                  <div className="book-summary__links">
-                    {language.locale === editingLocale ? (
-                      <span className="book-summary__editing">עורכים כעת</span>
-                    ) : (
-                      <a href={`?locale=${language.locale}`}>עריכה ב{language.label}</a>
-                    )}
-                    {language.sitePath && (
-                      <a href={language.sitePath} target="_blank" rel="noreferrer">
-                        צפייה באתר
-                      </a>
-                    )}
-                  </div>
-                </td>
+        <details className="translations-overview" open={editingLocale !== DEFAULT_LOCALE}>
+          <summary>תרגומים לאנגלית ולצרפתית</summary>
+          <table className="book-summary__languages">
+            <thead>
+              <tr>
+                <th scope="col">שפה</th>
+                <th scope="col">כותרת</th>
+                <th scope="col">תיאור</th>
+                <th scope="col" aria-label="קישורים" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {summary.languages.map((language) => (
+                <tr key={language.locale} aria-current={language.locale === editingLocale ? 'true' : undefined}>
+                  <th scope="row">{language.label}</th>
+                  <td>{language.title ? <bdi>{language.title}</bdi> : <span className="book-summary__absent">אין</span>}</td>
+                  <td>{language.hasDescription ? 'יש' : <span className="book-summary__absent">אין</span>}</td>
+                  <td>
+                    <div className="book-summary__links">
+                      {language.locale === editingLocale ? (
+                        <span className="book-summary__editing">עורכים כעת</span>
+                      ) : (
+                        <a href={`?locale=${language.locale}`}>עריכה ב{language.label}</a>
+                      )}
+                      {language.sitePath && (
+                        <a href={language.sitePath} target="_blank" rel="noreferrer">
+                          צפייה באתר
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
 
         {summary.missing.length > 0 && (
           <p className="book-summary__missing">כדאי להשלים: {summary.missing.join(' · ')}</p>
