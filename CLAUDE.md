@@ -82,7 +82,10 @@ on. `npm run check` runs everything a commit needs.
 of the commit and uploads it. It needs the Cloudflare login kept apart in `~/.config/ramhal-cloudflare`
 (`XDG_CONFIG_HOME=~/.config/ramhal-cloudflare npx wrangler login`). `scripts/split-worker.mjs`, which
 wrangler runs before an upload, keeps Next.js and Payload out of the Worker's entry, so that a picture or a
-stored page is answered without loading them; nothing `worker.mjs` imports may pull them back in. Settings that are not secret are
+stored page is answered without loading them; nothing `worker.mjs` imports may pull them back in. On the Worker each request
+has its own small database pool (`requestScopedPool.ts`): opening a connection to Neon takes about 60 ms, so never go
+back to one per query. With a `HYPERDRIVE` binding in `wrangler.jsonc` those connections come from Cloudflare's own pool,
+whose query cache must stay off, or a page shows old data after a save; without it they go to `DATABASE_URI`. Settings that are not secret are
 `vars` in `wrangler.jsonc`; secrets are set with `wrangler secret put` and cannot be read back. Undo a bad
 deployment with `wrangler rollback`, which does not undo a migration.
 

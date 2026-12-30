@@ -1,12 +1,25 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
+
+import type { DatabaseRequest } from './requestScopedPool.ts'
+
+declare global {
+  interface CloudflareEnv {
+    /**
+     * Cloudflare's own pool of open connections to the database (wrangler.jsonc). Its query cache must stay
+     * off, or a page rendered just after a save shows what was there before. Without it, connections go
+     * straight to DATABASE_URI.
+     */
+    HYPERDRIVE?: { connectionString: string }
+  }
+}
+
 /** True inside Cloudflare's Workers runtime; false under Node, including `next build`. */
 export function runsOnCloudflareWorkers(): boolean {
   return typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
 }
 
-/**
- * Pool settings for Cloudflare Workers, which refuse to let one request use a
- * connection, or a wait for one, that belongs to another. Every connection is
- * opened fresh and closed after a single use, and the pool never makes a caller
- * queue. Neon's own pooler, on the other side, keeps this cheap.
- */
-export const ONE_CONNECTION_PER_USE = { max: Number.MAX_SAFE_INTEGER, maxUses: 1 }
+/** The request being answered, as the database pool needs it. */
+export function currentDatabaseRequest(): DatabaseRequest {
+  const { ctx, env } = getCloudflareContext()
+  return { identity: ctx, connectionString: env.HYPERDRIVE?.connectionString }
+}

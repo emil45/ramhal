@@ -1,5 +1,6 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 import { readAppEnvironment } from "./src/lib/platform/appEnvironment";
 
@@ -29,4 +30,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPayload(nextConfig);
+// The database adapter's schema generator: 5 MB that only `npm run migrate:create` uses, on the development
+// server. Left in the published site, Cloudflare reads all of it each time it starts a server.
+const WITHOUT_SCHEMA_GENERATOR: NextConfig = {
+  turbopack: { resolveAlias: { "drizzle-kit/api": "./src/lib/platform/schemaGeneratorLeftOut.ts" } },
+};
+
+const configForPhase = (phase: string): NextConfig =>
+  withPayload(phase === PHASE_PRODUCTION_BUILD ? { ...nextConfig, ...WITHOUT_SCHEMA_GENERATOR } : nextConfig);
+
+export default configForPhase;
