@@ -225,6 +225,10 @@
   border-radius: 2px;
   box-shadow: none;
 }
+/* Set by NewSiteNotice, before the first paint, for a visitor who closed it. */
+html[data-new-site-notice='closed'] .new-site-notice {
+  display: none;
+}
 .site-header {
   position: relative;
   z-index: 30;

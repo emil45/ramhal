@@ -136,6 +136,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'ארמית/צרפתית',
       unknown: 'לא ידוע',
     },
+    newSiteNotice: { message: 'האתר החדש שלנו עלה לאוויר! עמכם\u00a0הסליחה על כל טעות,', contactAction: 'נשמח שתספרו לנו', emailSubject: 'טעות באתר החדש', close: 'סגירת ההודעה' },
     footer: { privacyLabel: 'מדיניות פרטיות', rights: 'מכון רמח״ל · כל הזכויות שמורות', contactTitle: 'יצירת קשר', exploreTitle: 'באתר', socialTitle: 'עקבו אחרינו', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'כתובת', phone: 'טלפון', email: 'דוא״ל' },
     checkout: {
       title: 'תשלום',
@@ -384,6 +385,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'Aramaic/French',
       unknown: 'Unknown',
     },
+    newSiteNotice: { message: 'Our new website is live! Please forgive any mistakes, and', contactAction: 'tell us about them', emailSubject: 'A mistake on the new website', close: 'Close this notice' },
     footer: { privacyLabel: 'Privacy policy', rights: 'Machon Ramhal · All rights reserved', contactTitle: 'Contact', exploreTitle: 'Explore', socialTitle: 'Follow us', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Address', phone: 'Phone', email: 'Email' },
     checkout: {
       title: 'Checkout',
@@ -632,6 +634,7 @@ const DICTIONARIES = {
       'aramaic-fr': 'Araméen/Français',
       unknown: 'Inconnue',
     },
+    newSiteNotice: { message: 'Notre nouveau site est en ligne\u00a0! Excusez nos erreurs et', contactAction: 'signalez-les-nous', emailSubject: 'Une erreur sur le nouveau site', close: 'Fermer ce message' },
     footer: { privacyLabel: 'Confidentialité', rights: 'Institut Ramhal · Tous droits réservés', contactTitle: 'Contact', exploreTitle: 'Parcourir', socialTitle: 'Suivez-nous', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Adresse', phone: 'Téléphone', email: 'Courriel' },
     checkout: {
       title: 'Paiement',

@@ -3,8 +3,11 @@ import { notFound } from 'next/navigation'
 
 import { Footer } from '@/components/storefront/Footer'
 import { Header } from '@/components/storefront/Header'
+import { NewSiteNotice } from '@/components/storefront/NewSiteNotice'
 import { DirectionProvider } from '@/components/ui/direction'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { HIDE_CLOSED_NEW_SITE_NOTICE } from '@/lib/content/newSiteNotice'
+import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 
 import '@/app/(frontend)/globals.css'
@@ -31,10 +34,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   const dict = getDictionary(locale)
   const { direction } = LOCALE_CONFIG[locale]
+  const { email } = await getContactDetails(locale)
 
   return (
-    <html lang={locale} dir={direction} className={`${ibmPlexSansHebrew.variable} h-full`}>
+    // The script below marks this element before React takes over the page.
+    <html suppressHydrationWarning lang={locale} dir={direction} className={`${ibmPlexSansHebrew.variable} h-full`}>
       <body className="storefront flex min-h-full flex-col bg-background text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: HIDE_CLOSED_NEW_SITE_NOTICE }} />
         {/* Base UI's popups (the mobile nav sheet) place themselves from this,
             not from the document's dir attribute. */}
         <DirectionProvider direction={direction}>
@@ -44,6 +50,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           >
             {dict.nav.skipToContent}
           </a>
+          {email ? (
+            <NewSiteNotice
+              closeLabel={dict.newSiteNotice.close}
+              contactAction={dict.newSiteNotice.contactAction}
+              email={email}
+              emailSubject={dict.newSiteNotice.emailSubject}
+              message={dict.newSiteNotice.message}
+            />
+          ) : null}
           <Header dict={dict} locale={locale} />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer dict={dict} locale={locale} />
