@@ -13,7 +13,7 @@ function internationalDigits(phone: string, destinationCountry: string): string 
   return ''
 }
 
-/** Opens a WhatsApp chat with the customer, or `null` when the number does not say for certain whose it is. */
+/** Opens a WhatsApp chat with the number, or `null` when the number does not say for certain whose it is. */
 export function whatsAppHref(phone: string, destinationCountry: string): string | null {
   const digits = internationalDigits(phone, destinationCountry)
   return INTERNATIONAL_NUMBER.test(digits) ? `https://wa.me/${digits}` : null

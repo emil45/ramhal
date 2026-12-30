@@ -3,8 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { SocialIcon } from '@/components/storefront/SocialIcon'
+import { phoneHref } from '@/lib/content/phoneHref'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
-import { cataloguePath, coursesPath, donatePath, localePath, questionsPath, recordingsPath } from '@/lib/locale/routes'
+import { cataloguePath, contactPath, coursesPath, donatePath, localePath, questionsPath, recordingsPath } from '@/lib/locale/routes'
 
 import type { Dictionary } from '@/app/(frontend)/dictionary'
 import type { Locale } from '@/lib/locale/locale'
@@ -20,6 +21,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
     { href: localePath(locale, '/ramhal'), label: dict.nav.ramhal },
     { href: localePath(locale, '/rabbi-chriqui'), label: dict.nav.chriqui },
     { href: donatePath(locale), label: dict.nav.donate },
+    { href: contactPath(locale), label: dict.nav.contact },
   ]
 
   return (
@@ -60,7 +62,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
               <p className="flex items-center gap-2">
                 <Phone className="size-5 shrink-0 text-gold" aria-label={dict.footer.phone} />
                 <a
-                  href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                  href={phoneHref(contact.phone)}
                   dir="ltr"
                   className="py-1 text-paper/85 underline-offset-4 hover:text-paper hover:underline"
                 >

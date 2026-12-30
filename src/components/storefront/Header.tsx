@@ -10,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button'
 import {
   BOOK_SEGMENT,
   cataloguePath,
+  contactPath,
   coursesPath,
   donatePath,
   localePath,
@@ -44,7 +45,11 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
           <MobileNav
             closeLabel={dict.nav.closeMenu}
             current={locale}
-            links={[...links, { href: donatePath(locale), label: dict.nav.donate }]}
+            links={[
+              ...links,
+              { href: donatePath(locale), label: dict.nav.donate },
+              { href: contactPath(locale), label: dict.nav.contact },
+            ]}
             menuLabel={dict.nav.menu}
             languageLabel={dict.nav.siteLanguage}
           />

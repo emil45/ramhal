@@ -19,7 +19,6 @@ import { isMockPaymentProviderConfigured } from '@/lib/payment/getPaymentProvide
 import { readPaymentProviderNames } from '@/lib/payment/paymentConfiguration'
 import { selectPrice } from '@/lib/shop/price'
 import { localePath } from '@/lib/locale/routes'
-import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { getShippingRules } from '@/lib/shop/shippingData'
@@ -34,11 +33,10 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
   const dict = getDictionary(locale)
 
   if (!isOnlineOrderingOpen(locale)) {
-    const contact = await getContactDetails(locale)
     return (
       <div className="page-container transaction-page">
         <SectionHeading as="h1">{dict.checkout.title}</SectionHeading>
-        <OrderingClosedNotice dict={dict} email={contact.email} />
+        <OrderingClosedNotice dict={dict} locale={locale} />
       </div>
     )
   }

@@ -4,6 +4,7 @@ import { isOffSite, NewsLink } from '@/components/storefront/NewsLink'
 import { RichText } from '@/components/storefront/RichText'
 import { buttonVariants } from '@/components/ui/button'
 import { formatPhone } from '@/lib/content/formatPhone'
+import { phoneHref } from '@/lib/content/phoneHref'
 import { posterSource } from '@/lib/content/posterSource'
 import { formatHebrewDate } from '@/lib/locale/hebrewDate'
 
@@ -51,7 +52,7 @@ export function NewsDetails({ dict, intlTag, item, locale }: NewsDetailsProps) {
         <div className="news-actions">
           {item.phone ? (
             <a
-              href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}
+              href={phoneHref(item.phone)}
               className={buttonVariants({ size: 'lg', className: 'news-call' })}
             >
               <Phone aria-hidden strokeWidth={1.75} />

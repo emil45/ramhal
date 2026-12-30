@@ -75,6 +75,17 @@ const CONTACT_ADDRESS: LocalizedText = {
   fr: '73 rue Katzenelbogen, Jérusalem 91431, Israël',
 }
 const CONTACT_PHONE = '+972-2-653-5101'
+const CONTACT_MOBILE_PHONE = '054-685-0857'
+const PHONE_HOURS: LocalizedText = {
+  he: 'ימים א׳–ה׳, 9:00–19:00',
+  en: 'Sunday to Thursday, 9:00–19:00 (Israel time)',
+  fr: 'Du dimanche au jeudi, 9h00–19h00 (heure d’Israël)',
+}
+const OPENING_HOURS: LocalizedText = {
+  he: 'ימים א׳–ה׳, 9:00–14:00\nלאחר שעות אלו בתיאום מראש בלבד',
+  en: 'Sunday to Thursday, 9:00–14:00\nAfter these hours by appointment only',
+  fr: 'Du dimanche au jeudi, 9h00–14h00\nEn dehors de ces heures, sur rendez-vous uniquement',
+}
 const CONTACT_EMAIL = 'ramhalcom@gmail.com'
 
 /**
@@ -88,15 +99,32 @@ async function seedContactDetails(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     slug: 'siteSettings',
     locale: 'he',
-    data: { contact: { address: CONTACT_ADDRESS.he, phone: CONTACT_PHONE, email: CONTACT_EMAIL } },
+    data: {
+      contact: {
+        address: CONTACT_ADDRESS.he,
+        phone: CONTACT_PHONE,
+        mobilePhone: CONTACT_MOBILE_PHONE,
+        phoneHours: PHONE_HOURS.he,
+        openingHours: OPENING_HOURS.he,
+        email: CONTACT_EMAIL,
+      },
+    },
     context: SKIP_STOREFRONT_REVALIDATION,
   })
-  await payload.updateGlobal({ slug: 'siteSettings', locale: 'en', data: { contact: { address: CONTACT_ADDRESS.en } },
-    context: SKIP_STOREFRONT_REVALIDATION,
-  })
-  await payload.updateGlobal({ slug: 'siteSettings', locale: 'fr', data: { contact: { address: CONTACT_ADDRESS.fr } },
-    context: SKIP_STOREFRONT_REVALIDATION,
-  })
+  for (const locale of ['en', 'fr'] as const) {
+    await payload.updateGlobal({
+      slug: 'siteSettings',
+      locale,
+      data: {
+        contact: {
+          address: CONTACT_ADDRESS[locale],
+          phoneHours: PHONE_HOURS[locale],
+          openingHours: OPENING_HOURS[locale],
+        },
+      },
+      context: SKIP_STOREFRONT_REVALIDATION,
+    })
+  }
 }
 
 /** Initialises the institute's accounts only when an editor has not already

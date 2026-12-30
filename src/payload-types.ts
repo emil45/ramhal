@@ -1875,6 +1875,22 @@ export interface SiteSetting {
   contact?: {
     address?: string | null;
     phone?: string | null;
+    /**
+     * מופיע בעמוד ׳צור קשר׳.
+     */
+    mobilePhone?: string | null;
+    /**
+     * כשמסומן, בעמוד ׳צור קשר׳ מופיע כפתור שפותח שיחת ווטסאפ עם המספר הנייד.
+     */
+    mobileHasWhatsApp?: boolean | null;
+    /**
+     * מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.
+     */
+    phoneHours?: string | null;
+    /**
+     * מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.
+     */
+    openingHours?: string | null;
     email?: string | null;
   };
   socialLinks?:
@@ -1993,6 +2009,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         address?: T;
         phone?: T;
+        mobilePhone?: T;
+        mobileHasWhatsApp?: T;
+        phoneHours?: T;
+        openingHours?: T;
         email?: T;
       };
   socialLinks?:

@@ -22,9 +22,8 @@ import { collectBookImages } from '@/lib/books/bookImages'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
 import { shelfOf } from '@/lib/books/catalogueView'
-import { BOOK_SEGMENT, cataloguePath, recordedSeriesPath } from '@/lib/locale/routes'
+import { BOOK_SEGMENT, cataloguePath, contactPath, recordedSeriesPath } from '@/lib/locale/routes'
 import { excerpt } from '@/lib/content/excerpt'
-import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
@@ -70,7 +69,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   if (!isLocale(locale) || bookWord !== BOOK_SEGMENT[locale]) notFound()
 
   const dict = getDictionary(locale)
-  const [book, contact] = await Promise.all([getCatalogueBookBySlug(locale, slug), getContactDetails(locale)])
+  const book = await getCatalogueBookBySlug(locale, slug)
   if (!book) notFound()
   const [courses, recordedSeries, relatedCandidates, shippingRules] = await Promise.all([
     getCoursesForBook(locale, book.id),
@@ -168,7 +167,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
                     </ul>
                   </>
                 ) : (
-                  <OrderingClosedNotice dict={dict} email={contact.email} />
+                  <OrderingClosedNotice dict={dict} locale={locale} />
                 )}
               </div>
             ) : (
@@ -179,14 +178,12 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
                 <CardContent className="flex flex-col gap-1 text-sm">
                   <p className="font-medium text-foreground">{unavailable.title}</p>
                   <p className="text-muted-foreground">{unavailable.body}</p>
-                  {contact.email ? (
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="mt-1 inline-flex min-h-12 w-fit items-center font-medium text-teal underline underline-offset-4 hover:text-teal-deep"
-                    >
-                      {dict.book.contactUs}
-                    </a>
-                  ) : null}
+                  <Link
+                    href={contactPath(locale)}
+                    className="mt-1 inline-flex min-h-12 w-fit items-center font-medium text-teal underline underline-offset-4 hover:text-teal-deep"
+                  >
+                    {dict.nav.contact}
+                  </Link>
                 </CardContent>
               </Card>
             )}
