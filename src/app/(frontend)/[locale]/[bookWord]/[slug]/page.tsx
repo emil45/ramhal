@@ -15,7 +15,7 @@ import { RichText } from '@/components/storefront/RichText'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { Card, CardContent } from '@/components/ui/card'
 import { getDictionary } from '@/app/(frontend)/dictionary'
-import { isPurchasable, selectFeaturedBooks } from '@/lib/books/availability'
+import { isOutOfStock, isPurchasable, selectFeaturedBooks } from '@/lib/books/availability'
 import { collectBookImages } from '@/lib/books/bookImages'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
@@ -63,6 +63,9 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   const sale = selectSale(book, currency)
   const publisher = book.publisherName ?? (shelfOf(book) === 'institute' ? dict.book.publisherValue : null)
   const purchasable = isPurchasable(book, currency)
+  const unavailable = isOutOfStock(book)
+    ? { title: dict.book.outOfStockTitle, body: dict.book.outOfStockBody }
+    : { title: dict.book.unavailableTitle, body: dict.book.unavailableBody }
   const images = collectBookImages(book.cover, book.gallery)
   const previewUrl = bookPreviewUrl(book.previewPdf)
   const colors = (book.colors ?? []).flatMap((color) =>
@@ -149,8 +152,8 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
               // and what to do, so the price row itself is skipped here.
               <Card size="sm" className="bg-paper-deep">
                 <CardContent className="flex flex-col gap-1 text-sm">
-                  <p className="font-medium text-foreground">{dict.book.unavailableTitle}</p>
-                  <p className="text-muted-foreground">{dict.book.unavailableBody}</p>
+                  <p className="font-medium text-foreground">{unavailable.title}</p>
+                  <p className="text-muted-foreground">{unavailable.body}</p>
                   {contact.email ? (
                     <a
                       href={`mailto:${contact.email}`}

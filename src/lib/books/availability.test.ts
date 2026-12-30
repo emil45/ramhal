@@ -15,6 +15,14 @@ describe('isPurchasable', () => {
     expect(isPurchasable({ prices: [{ amount: 0, currency: 'EUR' }] }, 'EUR')).toBe(false)
   })
 
+  it('is not purchasable when out of stock, whatever its price', () => {
+    expect(isPurchasable({ prices: [{ amount: 5500, currency: 'ILS' }], inStock: false }, 'ILS')).toBe(false)
+  })
+
+  it('is purchasable when its stock was never recorded', () => {
+    expect(isPurchasable({ prices: [{ amount: 5500, currency: 'ILS' }], inStock: null }, 'ILS')).toBe(true)
+  })
+
   it('is not purchasable for a book with no prices at all', () => {
     expect(isPurchasable({ prices: [] }, 'ILS')).toBe(false)
   })

@@ -126,6 +126,8 @@ width too.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's
   own books and other publishers' (`shelfOf`, `src/lib/books/catalogueView.ts`); the shelf tabs show only
   once both hold a book. The name of another publisher goes in `publisherName`.
+- **Out of stock hides a book.** `books.inStock` off removes it from every list on the site; its own page still
+  opens for old links, says so, and cannot be ordered (`IN_STOCK`, `src/lib/books/booksData.ts`).
 - **A sale is display only.** `prices[].compareAtAmount` is shown crossed out beside `amount`, which is
   always what the cart and the order charge (`selectSale`, `src/lib/shop/salePrice.ts`). `markedNew`
   shows a "new" label until an editor unticks it, puts the book first in the shop's default order and

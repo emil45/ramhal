@@ -20,8 +20,8 @@ export default async function CataloguePage({ params }: PageProps<'/[locale]/[bo
 
   const { currency } = LOCALE_CONFIG[locale]
   const books = await getCatalogueBooks(locale)
-  // Purchasable-in-this-currency books lead; nothing is hidden — see
-  // sortCatalogue's own comment.
+  // Purchasable-in-this-currency books lead; one without a price in this
+  // currency still shows — see sortCatalogue's own comment.
   const sorted = sortCatalogue(books, currency)
 
   return <CatalogueClient books={sorted} locale={locale} />

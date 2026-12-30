@@ -4,15 +4,22 @@ import type { Currency } from '@/lib/shop/currency'
 
 type PricedItem = {
   prices: { amount: number; currency: string }[]
+  inStock?: boolean | null
+}
+
+/** Only an explicit "no" is out of stock: a book whose stock was never recorded is for sale. */
+export function isOutOfStock(item: { inStock?: boolean | null }): boolean {
+  return item.inStock === false
 }
 
 /**
- * A book is purchasable exactly when it carries a real, positive price in
- * the given currency. No price in this currency, or a real 0.00 (a real
+ * A book is purchasable exactly when it is in stock and carries a real,
+ * positive price in the given currency. No price in this currency, or a real 0.00 (a real
  * €0.00 once existed on the French site for a five-volume set), both mean
  * "visible, not purchasable" — never "hidden" and never "free".
  */
 export function isPurchasable(item: PricedItem, currency: Currency): boolean {
+  if (isOutOfStock(item)) return false
   const amount = selectPrice(item, currency)
   return amount !== null && amount > 0
 }
