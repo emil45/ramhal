@@ -3,46 +3,40 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { isCurrentSection } from '@/lib/locale/currentSection'
 import { cn } from '@/lib/utils'
 
-export type NavLink = {
-  href: string
-  label: string
-  /** Further path prefixes that belong to this section, e.g. book pages under "books". */
-  alsoActiveUnder?: string[]
-}
+import type { SectionLink } from '@/lib/locale/currentSection'
 
-function isUnder(pathname: string, prefix: string): boolean {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`)
-}
+export type NavLink = SectionLink & { label: string }
 
 export function NavLinks({ links }: { links: NavLink[] }) {
-  // Hebrew path segments may arrive percent-encoded; the hrefs are not.
-  const pathname = decodeURIComponent(usePathname())
+  const pathname = usePathname()
 
   return (
-    <ul className="flex items-center justify-center gap-0.5">
-      {links.map((link) => {
-        const active = [link.href, ...(link.alsoActiveUnder ?? [])].some((prefix) => isUnder(pathname, prefix))
-        return (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'relative flex h-14 items-center whitespace-nowrap px-2.5 text-sm font-medium text-foreground transition-colors hover:text-teal',
-                // French and English labels are longer than Hebrew ones and
-                // must share a laptop-width header with the wordmark.
-                'ltr:max-2xl:px-1 ltr:max-2xl:text-[0.9375rem] ltr:max-2xl:after:inset-x-1',
-                'after:absolute after:inset-x-2.5 after:bottom-1 after:h-[2px] after:bg-gold after:opacity-0 after:transition-opacity',
-                'aria-[current=page]:text-teal-deep aria-[current=page]:after:opacity-100',
-              )}
-            >
-              {link.label}
-            </Link>
-          </li>
-        )
-      })}
+    <ul className="flex items-center justify-center gap-1.5 ltr:gap-1 ltr:max-[1365px]:gap-0.5">
+      {links.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            aria-current={isCurrentSection(pathname, link) ? 'page' : undefined}
+            className={cn(
+              'relative flex h-11 items-center rounded-md whitespace-nowrap px-2.5 text-sm font-medium text-teal-deep transition-colors',
+              // French and English labels are longer than Hebrew ones and
+              // must share the header with the wordmark at every width: the
+              // page container stops growing at 1360px.
+              'ltr:px-1.5 ltr:text-[0.9375rem] ltr:after:inset-x-1.5 ltr:max-[1365px]:px-1 ltr:max-[1365px]:after:inset-x-1',
+              // The line is there before any hover: a touch screen has none,
+              // and bare words do not look like something to press.
+              'after:absolute after:inset-x-2.5 after:bottom-1 after:h-px after:bg-gold/60 after:transition-colors',
+              'hover:bg-study-paper hover:after:bg-gold focus-visible:bg-study-paper',
+              'aria-[current=page]:bg-study-paper aria-[current=page]:after:h-[3px] aria-[current=page]:after:bg-gold',
+            )}
+          >
+            {link.label}
+          </Link>
+        </li>
+      ))}
     </ul>
   )
 }

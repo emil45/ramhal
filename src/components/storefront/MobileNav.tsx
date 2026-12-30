@@ -1,22 +1,24 @@
 'use client'
 
-import { Globe, Menu } from 'lucide-react'
+import { ChevronRight, Globe, Menu } from 'lucide-react'
 import Link from 'next/link'
-import { useSelectedLayoutSegments } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { isCurrentSection } from '@/lib/locale/currentSection'
 import { LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { localizedPagePath } from '@/lib/locale/routes'
 
+import type { NavLink } from '@/components/storefront/NavLinks'
 import type { Locale } from '@/lib/locale/locale'
 
 type MobileNavProps = {
   closeLabel: string
   current: Locale
   languageLabel: string
-  links: { href: string; label: string }[]
+  links: NavLink[]
   menuLabel: string
 }
 
@@ -24,6 +26,7 @@ type MobileNavProps = {
  * sheet: navigating within the shop keeps this component mounted, so the
  * sheet would otherwise stay open over the page just chosen. */
 export function MobileNav({ closeLabel, current, languageLabel, links, menuLabel }: MobileNavProps) {
+  const pathname = usePathname()
   const segments = useSelectedLayoutSegments()
 
   return (
@@ -66,9 +69,17 @@ export function MobileNav({ closeLabel, current, languageLabel, links, menuLabel
             <SheetClose
               key={link.href}
               nativeButton={false}
-              render={<Link href={link.href} role="link" className="flex min-h-12 items-center rounded-md px-3 py-2 text-lg text-foreground hover:bg-secondary" />}
+              render={
+                <Link
+                  href={link.href}
+                  role="link"
+                  aria-current={isCurrentSection(pathname, link) ? 'page' : undefined}
+                  className="flex min-h-12 items-center justify-between gap-3 border-b border-rule px-3 py-2 text-lg text-teal-deep last:border-b-0 hover:bg-study-paper aria-[current=page]:bg-study-paper aria-[current=page]:font-semibold"
+                />
+              }
             >
               {link.label}
+              <ChevronRight className="size-5 shrink-0 text-gold rtl:rotate-180" aria-hidden />
             </SheetClose>
           ))}
         </nav>
