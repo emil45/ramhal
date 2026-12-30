@@ -12,6 +12,7 @@ import {
   Mic,
   Newspaper,
   Package,
+  PanelTop,
   Settings,
   Tags,
   Truck,
@@ -38,6 +39,7 @@ const ICONS: Record<string, LucideIcon> = {
   paymentEvents: CreditCard,
   shippingRates: Truck,
   exchangeRates: Coins,
+  siteHeader: PanelTop,
   siteSettings: Settings,
 }
 

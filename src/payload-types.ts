@@ -127,6 +127,7 @@ export interface Config {
     schedule: Schedule;
     shippingRates: ShippingRate;
     exchangeRates: ExchangeRate;
+    siteHeader: SiteHeader;
     siteSettings: SiteSetting;
   };
   globalsSelect: {
@@ -134,6 +135,7 @@ export interface Config {
     schedule: ScheduleSelect<false> | ScheduleSelect<true>;
     shippingRates: ShippingRatesSelect<false> | ShippingRatesSelect<true>;
     exchangeRates: ExchangeRatesSelect<false> | ExchangeRatesSelect<true>;
+    siteHeader: SiteHeaderSelect<false> | SiteHeaderSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'he' | 'en' | 'fr';
@@ -648,6 +650,7 @@ export interface RecordingSeries {
 export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
+  prefix?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -655,7 +658,6 @@ export interface Recording {
    */
   durationSeconds?: number | null;
   legacyPath?: string | null;
-  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1379,11 +1381,11 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
  */
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
+  prefix?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
   legacyPath?: T;
-  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1864,6 +1866,35 @@ export interface ExchangeRate {
   createdAt?: string | null;
 }
 /**
+ * גודל הלוגו ושמות הכפתורים בראש האתר. שמירה מעדכנת מיד את האתר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteHeader".
+ */
+export interface SiteHeader {
+  id: number;
+  /**
+   * משותף לכל השפות ולכל עמודי האתר. בטלפון הלוגו גדל פחות, כדי להשאיר מקום לכפתורים.
+   */
+  logoSize: 'regular' | 'large' | 'largest';
+  /**
+   * השמות מופיעים בתפריט ובתחתית האתר. לכל שפה שמות משלה: אנגלית וצרפתית נמצאות תחת ׳תרגום׳. שדה ריק מחזיר את השם המקורי. שמות קצרים נשארים בשורה אחת; כשאין מקום, התפריט עובר לשתי שורות.
+   */
+  menuNames?: {
+    catalogue?: string | null;
+    courses?: string | null;
+    recordings?: string | null;
+    questions?: string | null;
+    beitRamhal?: string | null;
+    ramhal?: string | null;
+    chriqui?: string | null;
+    donate?: string | null;
+    contact?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * פרטי הקשר, הרשתות החברתיות והמטבע שמוצג בכל שפה.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1996,6 +2027,29 @@ export interface ShippingRatesSelect<T extends boolean = true> {
 export interface ExchangeRatesSelect<T extends boolean = true> {
   usd?: T;
   eur?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteHeader_select".
+ */
+export interface SiteHeaderSelect<T extends boolean = true> {
+  logoSize?: T;
+  menuNames?:
+    | T
+    | {
+        catalogue?: T;
+        courses?: T;
+        recordings?: T;
+        questions?: T;
+        beitRamhal?: T;
+        ramhal?: T;
+        chriqui?: T;
+        donate?: T;
+        contact?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

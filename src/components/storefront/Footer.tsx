@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { SocialIcon } from '@/components/storefront/SocialIcon'
 import { phoneHref } from '@/lib/content/phoneHref'
+import { getSiteHeader } from '@/lib/content/siteHeaderData'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
 import { cataloguePath, contactPath, coursesPath, donatePath, localePath, questionsPath, recordingsPath } from '@/lib/locale/routes'
 
@@ -11,17 +12,21 @@ import type { Dictionary } from '@/app/(frontend)/dictionary'
 import type { Locale } from '@/lib/locale/locale'
 
 export async function Footer({ dict, locale }: { dict: Dictionary; locale: Locale }) {
-  const [contact, socialLinks] = await Promise.all([getContactDetails(locale), getSocialLinks(locale)])
+  const [contact, socialLinks, { menuNames }] = await Promise.all([
+    getContactDetails(locale),
+    getSocialLinks(locale),
+    getSiteHeader(locale),
+  ])
   const links = [
-    { href: cataloguePath(locale), label: dict.nav.catalogue },
-    { href: coursesPath(locale), label: dict.nav.courses },
-    { href: recordingsPath(locale), label: dict.nav.recordings },
-    { href: questionsPath(locale), label: dict.nav.questions },
-    { href: localePath(locale, '/beit-ramhal'), label: dict.nav.beitRamhal },
-    { href: localePath(locale, '/ramhal'), label: dict.nav.ramhal },
-    { href: localePath(locale, '/rabbi-chriqui'), label: dict.nav.chriqui },
-    { href: donatePath(locale), label: dict.nav.donate },
-    { href: contactPath(locale), label: dict.nav.contact },
+    { href: cataloguePath(locale), label: menuNames.catalogue },
+    { href: coursesPath(locale), label: menuNames.courses },
+    { href: recordingsPath(locale), label: menuNames.recordings },
+    { href: questionsPath(locale), label: menuNames.questions },
+    { href: localePath(locale, '/beit-ramhal'), label: menuNames.beitRamhal },
+    { href: localePath(locale, '/ramhal'), label: menuNames.ramhal },
+    { href: localePath(locale, '/rabbi-chriqui'), label: menuNames.chriqui },
+    { href: donatePath(locale), label: menuNames.donate },
+    { href: contactPath(locale), label: menuNames.contact },
   ]
 
   return (
