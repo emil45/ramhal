@@ -75,6 +75,11 @@ export function OrderSummary() {
       <div className="order-summary__columns">
         <div className="order-summary__block">
           <h3 className="order-summary__heading">{delivery.kind === 'pickup' ? 'איסוף עצמי' : 'למי לשלוח'}</h3>
+          {delivery.kind === 'post' && delivery.method && (
+            <p>
+              <AdminBadge tone="neutral">{delivery.method}</AdminBadge>
+            </p>
+          )}
           <p className="order-summary__recipient">{recipient.name}</p>
           {delivery.kind === 'post' ? (
             <address className="order-summary__address">

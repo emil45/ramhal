@@ -1,98 +1,109 @@
 import { convertFromShekels } from '@/lib/shop/exchangeRates'
 
 import type { Currency } from '@/lib/shop/currency'
+import type { DeliveryMethod } from '@/lib/shop/deliveryMethod'
 import type { ExchangeRates } from '@/lib/shop/exchangeRates'
 
-/** What a parcel up to this weight costs to send, in shekels. */
-export type WeightPrice = {
-  upToGrams: number
+export const ISRAEL_COUNTRY_CODE = 'IL'
+const ISRAEL_ZONE_NAME = 'ישראל'
+
+/** What sending an order in Israel costs, in shekels, whatever is in it. */
+export type IsraelShipping = {
+  registeredMailPrice: number
+  courierPrice: number
+  /** Books costing more than this go by registered mail for free; null when they never do. */
+  freeRegisteredMailAbove: number | null
+}
+
+/** What sending up to this many books costs, in shekels. */
+export type BookCountPrice = {
+  upToBooks: number
   price: number
 }
 
 export type ShippingZone = {
   name: string
   countries: string[]
-  weightPrices: WeightPrice[]
-  freeAboveUnits: number | null
-  allowPickup: boolean
-  isDefault: boolean
+  bookCountPrices: BookCountPrice[]
 }
 
 /** Everything an editor sets about shipping. */
 export type ShippingRules = {
-  zones: ShippingZone[]
-  /** What a book nobody has weighed yet counts as, packing included. */
-  defaultBookWeightGrams: number
+  israel: IsraelShipping
+  abroad: { isOpen: boolean; zones: ShippingZone[] }
 }
 
-/** What the cart holds, as far as posting it is concerned. */
-export type Parcel = {
-  units: number
-  weightGrams: number
+/** What is being sent and where, as far as its price is concerned. */
+export type Shipment = {
+  countryCode: string
+  bookCount: number
+  /** The books alone, in shekels whatever the customer pays in, because the free-shipping threshold is. */
+  subtotalInShekels: number
 }
 
-export type ShippingQuote = {
+export type DeliveryOption = {
+  method: DeliveryMethod
   zoneName: string
-  currency: Currency
+  /** In the currency the options were asked for. */
   amount: number
-  allowPickup: boolean
+}
+
+/** Countries a customer can order to: Israel, and the zones abroad once they are open. */
+export function servedCountries({ abroad }: ShippingRules): string[] {
+  const countriesAbroad = abroad.isOpen ? abroad.zones.flatMap((zone) => zone.countries) : []
+  return [...new Set([ISRAEL_COUNTRY_CODE, ...countriesAbroad])]
 }
 
 /**
- * The zone that ships to a country: the one listing it, else the zone flagged
- * `isDefault`. Settings with neither cannot quote any order, so that throws.
+ * The shekel price of a number of books: the smallest step that covers it.
+ * More books than the largest step are sent as several parcels, all but the
+ * last of them full.
  */
-export function findShippingZone(zones: ShippingZone[], countryCode: string): ShippingZone {
-  const zone = zones.find((candidate) => candidate.countries.includes(countryCode)) ?? zones.find((candidate) => candidate.isDefault)
-  if (!zone) {
-    throw new Error('No shipping zone matched the destination, and none is flagged as the default.')
+function priceForBooks(zone: ShippingZone, bookCount: number): number {
+  const steps = [...zone.bookCountPrices].sort((a, b) => a.upToBooks - b.upToBooks)
+  const largest = steps.at(-1)
+  if (!largest) throw new Error(`Zone "${zone.name}" has no shipping prices.`)
+
+  const fullParcels = Math.max(0, Math.ceil(bookCount / largest.upToBooks) - 1)
+  const remainingBooks = bookCount - fullParcels * largest.upToBooks
+  const lastParcel = steps.find((step) => step.upToBooks >= remainingBooks) ?? largest
+  return fullParcels * largest.price + lastParcel.price
+}
+
+export function isRegisteredMailFree({ freeRegisteredMailAbove }: IsraelShipping, subtotalInShekels: number): boolean {
+  return freeRegisteredMailAbove !== null && subtotalInShekels > freeRegisteredMailAbove
+}
+
+/**
+ * The ways an order can reach its customer, each with its price, the usual one
+ * first; none for a country the shop does not send to. Prices are set in
+ * shekels and converted exactly as book prices are. The cart, the checkout
+ * form and the server all price through this, so they always agree.
+ */
+export function deliveryOptions(rules: ShippingRules, shipment: Shipment, currency: Currency, rates: ExchangeRates): DeliveryOption[] {
+  const { countryCode, bookCount, subtotalInShekels } = shipment
+  if (!servedCountries(rules).includes(countryCode)) return []
+
+  const option = (method: DeliveryMethod, zoneName: string, shekels: number): DeliveryOption => ({
+    method,
+    zoneName,
+    amount: convertFromShekels(shekels, currency, rates),
+  })
+
+  if (countryCode === ISRAEL_COUNTRY_CODE) {
+    const { israel } = rules
+    return [
+      option('registeredMail', ISRAEL_ZONE_NAME, isRegisteredMailFree(israel, subtotalInShekels) ? 0 : israel.registeredMailPrice),
+      option('courier', ISRAEL_ZONE_NAME, israel.courierPrice),
+      option('pickup', ISRAEL_ZONE_NAME, 0),
+    ]
   }
-  return zone
+
+  const zone = rules.abroad.zones.find((candidate) => candidate.countries.includes(countryCode))
+  return zone ? [option('airmail', zone.name, priceForBooks(zone, bookCount))] : []
 }
 
-/**
- * Countries a customer can ship to. Only those the zones list explicitly: the
- * son controls who the shop ships to by editing the zones, and a zone's
- * `isDefault` fallback is for estimates, not an open invitation to every country.
- */
-export function servedCountries(zones: ShippingZone[]): string[] {
-  return zones.flatMap((zone) => zone.countries)
-}
-
-/**
- * The shekel price of a weight: the lightest step that covers it. Anything
- * heavier than the heaviest step is sent as several parcels, all but the last
- * of them full.
- */
-function priceForWeight(zone: Pick<ShippingZone, 'name' | 'weightPrices'>, weightGrams: number): number {
-  const steps = [...zone.weightPrices].sort((a, b) => a.upToGrams - b.upToGrams)
-  const heaviest = steps.at(-1)
-  if (!heaviest) throw new Error(`Zone "${zone.name}" has no shipping prices.`)
-
-  const fullParcels = Math.max(0, Math.ceil(weightGrams / heaviest.upToGrams) - 1)
-  const remainingGrams = weightGrams - fullParcels * heaviest.upToGrams
-  const lastParcel = steps.find((step) => step.upToGrams >= remainingGrams) ?? heaviest
-  return fullParcels * heaviest.price + lastParcel.price
-}
-
-/**
- * What posting a parcel to a country costs the customer, in the currency they
- * pay in. Priced in shekels by weight, then converted exactly as book prices
- * are; free from the zone's `freeAboveUnits` books up.
- */
-export function calculateShipping(
-  zones: ShippingZone[],
-  destination: { countryCode: string; parcel: Parcel; currency: Currency },
-  rates: ExchangeRates,
-): ShippingQuote {
-  const { countryCode, parcel, currency } = destination
-  const zone = findShippingZone(zones, countryCode)
-  const isFree = zone.freeAboveUnits !== null && parcel.units >= zone.freeAboveUnits
-
-  return {
-    zoneName: zone.name,
-    currency,
-    amount: isFree ? 0 : convertFromShekels(priceForWeight(zone, parcel.weightGrams), currency, rates),
-    allowPickup: zone.allowPickup,
-  }
+/** The option a page shows as picked: the one asked for when it is on offer, else the usual one. */
+export function pickDeliveryOption(options: DeliveryOption[], method: DeliveryMethod | null): DeliveryOption | undefined {
+  return options.find((option) => option.method === method) ?? options[0]
 }

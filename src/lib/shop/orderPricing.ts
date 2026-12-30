@@ -1,19 +1,19 @@
-import { cartParcel } from '@/lib/shop/cart'
+import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
 import { isOutOfStock, isPurchasable } from '@/lib/books/availability'
 import { roundMoney, selectPrice } from '@/lib/shop/price'
 import { rateUsedFor } from '@/lib/shop/exchangeRates'
-import { calculateShipping, servedCountries } from '@/lib/shop/shipping'
+import { deliveryOptions } from '@/lib/shop/shipping'
 
 import type { Currency } from '@/lib/shop/currency'
+import type { DeliveryMethod } from '@/lib/shop/deliveryMethod'
 import type { ExchangeRates } from '@/lib/shop/exchangeRates'
-import type { ShippingQuote, ShippingRules } from '@/lib/shop/shipping'
+import type { ShippingRules } from '@/lib/shop/shipping'
 
 export type PricingBook = {
   id: number
   title: string
   prices: { amount: number; currency: string }[]
   shippingUnits: number
-  weightGrams?: number | null
   inStock?: boolean | null
 }
 
@@ -41,10 +41,9 @@ export type PricedOrder = {
   total: number
   /** Shekels per unit of `currency` when the order was placed; null for an order in shekels. */
   exchangeRate: number | null
-  shippingWeightGrams: number
   shippingZone: string
   destinationCountry: string
-  isPickup: boolean
+  deliveryMethod: DeliveryMethod
 }
 
 /** Expected business failures, returned rather than thrown so the caller can
@@ -55,16 +54,9 @@ export type CheckoutProblem =
   | { kind: 'book-out-of-stock'; bookTitle: string }
   | { kind: 'book-color-unavailable'; bookTitle: string }
   | { kind: 'destination-not-served' }
-  | { kind: 'pickup-not-available' }
+  | { kind: 'delivery-not-available' }
 
 export type PricingResult = { ok: true; order: PricedOrder } | { ok: false; problem: CheckoutProblem }
-
-/** Self-pickup is free; the checkout page and the server both price shipping
- * through this, so the total the customer sees is the total the server
- * computes. */
-export function orderShippingCost(quote: ShippingQuote, isPickup: boolean): number {
-  return isPickup ? 0 : quote.amount
-}
 
 /**
  * Builds the order from the database's numbers — current prices, current
@@ -76,13 +68,12 @@ export function orderShippingCost(quote: ShippingQuote, isPickup: boolean): numb
 export function priceOrder(input: {
   currency: Currency
   destinationCountry: string
-  isPickup: boolean
+  deliveryMethod: DeliveryMethod
   lines: PricingLine[]
   rates: ExchangeRates
   shippingRules: ShippingRules
 }): PricingResult {
-  const { currency, destinationCountry, isPickup, lines, rates, shippingRules } = input
-  const { zones, defaultBookWeightGrams } = shippingRules
+  const { currency, deliveryMethod, destinationCountry, lines, rates, shippingRules } = input
 
   if (lines.length === 0) return { ok: false, problem: { kind: 'empty-cart' } }
 
@@ -93,13 +84,16 @@ export function priceOrder(input: {
     }
   }
 
-  if (!servedCountries(zones).includes(destinationCountry)) {
-    return { ok: false, problem: { kind: 'destination-not-served' } }
+  const shipment = {
+    countryCode: destinationCountry,
+    bookCount: cartBookCount(lines),
+    subtotalInShekels: cartSubtotal(lines, 'ILS'),
   }
+  const options = deliveryOptions(shippingRules, shipment, currency, rates)
+  if (options.length === 0) return { ok: false, problem: { kind: 'destination-not-served' } }
 
-  const parcel = cartParcel(lines, defaultBookWeightGrams)
-  const quote = calculateShipping(zones, { countryCode: destinationCountry, parcel, currency }, rates)
-  if (isPickup && !quote.allowPickup) return { ok: false, problem: { kind: 'pickup-not-available' } }
+  const delivery = options.find((option) => option.method === deliveryMethod)
+  if (!delivery) return { ok: false, problem: { kind: 'delivery-not-available' } }
 
   const snapshots = lines.map(({ book, quantity }): OrderLineSnapshot => {
     const unitPrice = selectPrice(book, currency)
@@ -117,7 +111,7 @@ export function priceOrder(input: {
   })
 
   const subtotal = roundMoney(snapshots.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))
-  const shippingCost = orderShippingCost(quote, isPickup)
+  const shippingCost = delivery.amount
 
   return {
     ok: true,
@@ -128,10 +122,9 @@ export function priceOrder(input: {
       shippingCost,
       total: roundMoney(subtotal + shippingCost),
       exchangeRate: rateUsedFor(currency, rates),
-      shippingWeightGrams: parcel.weightGrams,
-      shippingZone: quote.zoneName,
+      shippingZone: delivery.zoneName,
       destinationCountry,
-      isPickup,
+      deliveryMethod,
     },
   }
 }

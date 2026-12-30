@@ -7,7 +7,7 @@ import { defaultDestinationCountry } from '@/lib/shop/defaultDestination'
 import { servedCountries } from '@/lib/shop/shipping'
 
 import type { Locale } from '@/lib/locale/locale'
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { ShippingRules } from '@/lib/shop/shipping'
 
 // Set by Cloudflare from the visitor's IP; absent under `next dev`, in which case the language's country is used.
 const VISITOR_COUNTRY_HEADER = 'cf-ipcountry'
@@ -22,11 +22,11 @@ export type DestinationCountry = { code: string; name: string }
  */
 export async function getDestinationChoice(
   locale: Locale,
-  zones: ShippingZone[],
+  shippingRules: ShippingRules,
   chosenCountry: string | string[] | undefined,
 ): Promise<{ countries: DestinationCountry[]; countryCode: string | undefined }> {
   const { estimatedShippingCountry, intlTag } = LOCALE_CONFIG[locale]
-  const codes = servedCountries(zones)
+  const codes = servedCountries(shippingRules)
   const names = new Intl.DisplayNames(intlTag, { type: 'region' })
 
   return {

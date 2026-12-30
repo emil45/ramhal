@@ -8,9 +8,9 @@ import { cleanUpTestRun, checkoutFormFor, createTestBook, findOrdersOf, startTes
 
 import type { Book } from '@/payload-types'
 
-// Real database, real Local API — see src/test/checkoutFixtures.ts. Israel
-// shipping is ₪30 for a parcel this light, as the shipping_rates migration sets it.
-const ISRAEL_SHIPPING = 30
+// Real database, real Local API — see src/test/checkoutFixtures.ts. Registered
+// mail in Israel is ₪35, as the shipping_rates migration sets it.
+const ISRAEL_SHIPPING = 35
 const BOOK_PRICE = 55
 
 const run = startTestRun()
@@ -63,6 +63,7 @@ describe('placeOrder', () => {
       total: expectedTotal,
       shippingZone: 'ישראל',
       destinationCountry: 'IL',
+      deliveryMethod: 'registeredMail',
       isPickup: false,
       locale: 'he',
       provider: 'mock',
@@ -72,6 +73,14 @@ describe('placeOrder', () => {
     expect(order.lines).toMatchObject([
       { title: book.title, unitPrice: BOOK_PRICE, currency: 'ILS', quantity: 2, shippingUnits: 1 },
     ])
+  })
+
+  it('refuses an order abroad while those are closed, whatever the form sent', async () => {
+    const form = checkoutFormFor(run, BOOK_PRICE, { countryCode: 'FR', deliveryMethod: 'airmail' })
+
+    const result = await placeOrder({ cart: cartOf(1), form, locale: 'he', siteUrl: 'https://www.ramhal.com' })
+
+    expect(result).toEqual({ ok: false, problem: { kind: 'destination-not-served' } })
   })
 
   it('keeps what was sold and what was paid after the book is repriced and then deleted', async () => {

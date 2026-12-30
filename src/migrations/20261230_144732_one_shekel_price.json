@@ -260,12 +260,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "shipping_weight_grams": {
-          "name": "shipping_weight_grams",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "shipping_zone": {
           "name": "shipping_zone",
           "type": "varchar",
@@ -277,6 +271,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "delivery_method": {
+          "name": "delivery_method",
+          "type": "enum_orders_delivery_method",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
         },
         "is_pickup": {
           "name": "is_pickup",
@@ -989,12 +990,6 @@
           "notNull": false,
           "default": false
         },
-        "weight_grams": {
-          "name": "weight_grams",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "shipping_units": {
           "name": "shipping_units",
           "type": "numeric",
@@ -1379,18 +1374,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "time": {
-          "name": "time",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "phone": {
-          "name": "phone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "artwork_id": {
           "name": "artwork_id",
           "type": "integer",
@@ -1406,6 +1389,18 @@
         "mobile_image_id": {
           "name": "mobile_image_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "time": {
+          "name": "time",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -1570,6 +1565,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "body": {
+          "name": "body",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "days": {
           "name": "days",
           "type": "varchar",
@@ -1579,12 +1580,6 @@
         "location": {
           "name": "location",
           "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "body": {
-          "name": "body",
-          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -1692,12 +1687,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "phone": {
-          "name": "phone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "artwork_id": {
           "name": "artwork_id",
           "type": "integer",
@@ -1713,6 +1702,12 @@
         "mobile_image_id": {
           "name": "mobile_image_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -8240,8 +8235,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.shipping_rates_zones_weight_prices": {
-      "name": "shipping_rates_zones_weight_prices",
+    "public.shipping_rates_abroad_zones_book_count_prices": {
+      "name": "shipping_rates_abroad_zones_book_count_prices",
       "schema": "",
       "columns": {
         "_order": {
@@ -8262,8 +8257,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "up_to_grams": {
-          "name": "up_to_grams",
+        "up_to_books": {
+          "name": "up_to_books",
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
@@ -8276,8 +8271,8 @@
         }
       },
       "indexes": {
-        "shipping_rates_zones_weight_prices_order_idx": {
-          "name": "shipping_rates_zones_weight_prices_order_idx",
+        "shipping_rates_abroad_zones_book_count_prices_order_idx": {
+          "name": "shipping_rates_abroad_zones_book_count_prices_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -8291,8 +8286,8 @@
           "method": "btree",
           "with": {}
         },
-        "shipping_rates_zones_weight_prices_parent_id_idx": {
-          "name": "shipping_rates_zones_weight_prices_parent_id_idx",
+        "shipping_rates_abroad_zones_book_count_prices_parent_id_idx": {
+          "name": "shipping_rates_abroad_zones_book_count_prices_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -8308,10 +8303,10 @@
         }
       },
       "foreignKeys": {
-        "shipping_rates_zones_weight_prices_parent_id_fk": {
-          "name": "shipping_rates_zones_weight_prices_parent_id_fk",
-          "tableFrom": "shipping_rates_zones_weight_prices",
-          "tableTo": "shipping_rates_zones",
+        "shipping_rates_abroad_zones_book_count_prices_parent_id_fk": {
+          "name": "shipping_rates_abroad_zones_book_count_prices_parent_id_fk",
+          "tableFrom": "shipping_rates_abroad_zones_book_count_prices",
+          "tableTo": "shipping_rates_abroad_zones",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -8328,8 +8323,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.shipping_rates_zones": {
-      "name": "shipping_rates_zones",
+    "public.shipping_rates_abroad_zones": {
+      "name": "shipping_rates_abroad_zones",
       "schema": "",
       "columns": {
         "_order": {
@@ -8355,31 +8350,11 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
-        },
-        "free_above_units": {
-          "name": "free_above_units",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "allow_pickup": {
-          "name": "allow_pickup",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
-        "is_default": {
-          "name": "is_default",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         }
       },
       "indexes": {
-        "shipping_rates_zones_order_idx": {
-          "name": "shipping_rates_zones_order_idx",
+        "shipping_rates_abroad_zones_order_idx": {
+          "name": "shipping_rates_abroad_zones_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -8393,8 +8368,8 @@
           "method": "btree",
           "with": {}
         },
-        "shipping_rates_zones_parent_id_idx": {
-          "name": "shipping_rates_zones_parent_id_idx",
+        "shipping_rates_abroad_zones_parent_id_idx": {
+          "name": "shipping_rates_abroad_zones_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -8410,9 +8385,9 @@
         }
       },
       "foreignKeys": {
-        "shipping_rates_zones_parent_id_fk": {
-          "name": "shipping_rates_zones_parent_id_fk",
-          "tableFrom": "shipping_rates_zones",
+        "shipping_rates_abroad_zones_parent_id_fk": {
+          "name": "shipping_rates_abroad_zones_parent_id_fk",
+          "tableFrom": "shipping_rates_abroad_zones",
           "tableTo": "shipping_rates",
           "columnsFrom": [
             "_parent_id"
@@ -8440,11 +8415,30 @@
           "primaryKey": true,
           "notNull": true
         },
-        "default_book_weight_grams": {
-          "name": "default_book_weight_grams",
+        "israel_registered_mail_price": {
+          "name": "israel_registered_mail_price",
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
+        },
+        "israel_courier_price": {
+          "name": "israel_courier_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "israel_free_registered_mail_above": {
+          "name": "israel_free_registered_mail_above",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "abroad_is_open": {
+          "name": "abroad_is_open",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -8970,6 +8964,16 @@
         "USD"
       ]
     },
+    "public.enum_orders_delivery_method": {
+      "name": "enum_orders_delivery_method",
+      "schema": "public",
+      "values": [
+        "registeredMail",
+        "courier",
+        "pickup",
+        "airmail"
+      ]
+    },
     "public.enum_orders_locale": {
       "name": "enum_orders_locale",
       "schema": "public",
@@ -9232,6 +9236,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0f189106-0852-49d6-baa0-f092fd3fcaf9",
+  "id": "3c3c3177-d76e-40f6-b38c-2e613129e547",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -284,17 +284,6 @@ export const Books: CollectionConfig = {
               },
             },
             {
-              // Empty until someone weighs the book; shipping then counts it at the
-              // weight set in the shipping rates (bookWeightGrams, src/lib/shop/cart.ts).
-              name: 'weightGrams',
-              type: 'number',
-              label: 'משקל (גרם)',
-              min: 1,
-              admin: {
-                description: 'משקל הספר כולל אריזה, לחישוב המשלוח. אם ריק, מחושב לפי המשקל הקבוע ב׳מחירי משלוח׳.',
-              },
-            },
-            {
               name: 'shippingUnits',
               type: 'number',
               label: 'נחשב כמספר ספרים',
@@ -302,7 +291,7 @@ export const Books: CollectionConfig = {
               defaultValue: 1,
               min: 1,
               admin: {
-                description: 'לכמה ספרים נחשב הפריט הזה, גם במשלוח חינם וגם במשקל כשלא נשקל. בדרך כלל 1; לסט של שבעה כרכים 7.',
+                description: 'לכמה ספרים נחשב הפריט הזה בחישוב המשלוח לחו״ל. בדרך כלל 1; לסט של שבעה כרכים 7.',
               },
             },
           ],

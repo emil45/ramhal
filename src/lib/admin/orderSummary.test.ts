@@ -39,6 +39,7 @@ describe('the order summary at the top of an order', () => {
     })
     expect(summary.delivery).toEqual({
       kind: 'post',
+      method: null,
       addressLines: ['יעקב בן סירא 6', 'דירה 16', '9310000 ירושלים'],
       city: 'ירושלים',
       country: 'ישראל',
@@ -51,7 +52,11 @@ describe('the order summary at the top of an order', () => {
 
   it('skips address lines the customer left empty', () => {
     const summary = summariseOrder({ ...PAID_ORDER, customer: { ...PAID_ORDER.customer, address: { line1: 'הרב קוק 1', line2: '', city: 'צפת' } } })
-    expect(summary.delivery).toEqual({ kind: 'post', addressLines: ['הרב קוק 1', 'צפת'], city: 'צפת', country: 'ישראל' })
+    expect(summary.delivery).toEqual({ kind: 'post', method: null, addressLines: ['הרב קוק 1', 'צפת'], city: 'צפת', country: 'ישראל' })
+  })
+
+  it('says how the parcel is sent', () => {
+    expect(summariseOrder({ ...PAID_ORDER, deliveryMethod: 'courier' }).delivery).toMatchObject({ kind: 'post', method: 'שליח עד הבית' })
   })
 
   it('shows a pickup order as a pickup, with no address', () => {

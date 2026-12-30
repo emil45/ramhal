@@ -53,7 +53,7 @@ export function checkoutFormFor(run: TestRun, expectedTotal: number, overrides: 
     email: run.email,
     phone: '0501234567',
     countryCode: 'IL',
-    isPickup: false,
+    deliveryMethod: 'registeredMail',
     address: { line1: 'הרצל 1', line2: '', city: 'תל אביב', postalCode: '6100000' },
     expectedTotal,
     ...overrides,

@@ -218,9 +218,9 @@ export interface Order {
    * כמה שקלים שוותה יחידה אחת של המטבע. ריק בהזמנה בשקלים.
    */
   exchangeRate?: number | null;
-  shippingWeightGrams?: number | null;
   shippingZone: string;
   destinationCountry: string;
+  deliveryMethod?: ('registeredMail' | 'courier' | 'pickup' | 'airmail') | null;
   isPickup?: boolean | null;
   provider: string;
   providerRef?: string | null;
@@ -310,11 +310,7 @@ export interface Book {
    */
   featuredOnHomepage?: boolean | null;
   /**
-   * משקל הספר כולל אריזה, לחישוב המשלוח. אם ריק, מחושב לפי המשקל הקבוע ב׳מחירי משלוח׳.
-   */
-  weightGrams?: number | null;
-  /**
-   * לכמה ספרים נחשב הפריט הזה, גם במשלוח חינם וגם במשקל כשלא נשקל. בדרך כלל 1; לסט של שבעה כרכים 7.
+   * לכמה ספרים נחשב הפריט הזה בחישוב המשלוח לחו״ל. בדרך כלל 1; לסט של שבעה כרכים 7.
    */
   shippingUnits: number;
   cover?: (number | null) | Media;
@@ -1215,9 +1211,9 @@ export interface OrdersSelect<T extends boolean = true> {
   shippingCost?: T;
   total?: T;
   exchangeRate?: T;
-  shippingWeightGrams?: T;
   shippingZone?: T;
   destinationCountry?: T;
+  deliveryMethod?: T;
   isPickup?: T;
   provider?: T;
   providerRef?: T;
@@ -1255,7 +1251,6 @@ export interface BooksSelect<T extends boolean = true> {
   inStock?: T;
   markedNew?: T;
   featuredOnHomepage?: T;
-  weightGrams?: T;
   shippingUnits?: T;
   cover?: T;
   gallery?:
@@ -1798,7 +1793,7 @@ export interface Schedule {
   createdAt?: string | null;
 }
 /**
- * מחיר המשלוח נקבע לפי המדינה ומשקל החבילה, ומתווסף למחיר הספרים בשורה נפרדת בעגלה ובתשלום. כל הסכומים בשקלים; הסכום בדולרים וביורו מחושב לפי ׳שערי מטבע׳.
+ * המשלוח מתווסף למחיר הספרים בשורה נפרדת, בעגלה ובתשלום. כל הסכומים בשקלים.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shippingRates".
@@ -1806,37 +1801,46 @@ export interface Schedule {
 export interface ShippingRate {
   id: number;
   /**
-   * המשקל, כולל אריזה, שבו מחשבים משלוח לספר שלא מילאו לו משקל בעמוד הספר.
+   * מחיר קבוע להזמנה, בלי קשר למספר הספרים. איסוף עצמי מהמכון תמיד חינם.
    */
-  defaultBookWeightGrams: number;
-  zones: {
+  israel: {
+    registeredMailPrice: number;
+    courierPrice: number;
     /**
-     * למשל ישראל, אירופה, שאר העולם.
+     * לפי מחיר הספרים בלבד, בלי המשלוח. אם משאירים ריק, אין משלוח חינם.
      */
-    name: string;
+    freeRegisteredMailAbove?: number | null;
+  };
+  /**
+   * המחיר נקבע לפי המדינה ומספר הספרים, ותמיד בתשלום.
+   */
+  abroad?: {
     /**
-     * קודי מדינה בני שתי אותיות (ISO), למשל IL, FR. האתר שולח רק למדינות שמופיעות כאן.
+     * כל עוד לא מסומן, האתר שולח בישראל בלבד והמחירים שלמטה הם טיוטה. סמנו רק אחרי שעדכנתם אותם.
      */
-    countries: string[];
-    /**
-     * חבילה כבדה מהמשקל הגבוה ביותר ברשימה מחושבת כשתי חבילות או יותר.
-     */
-    weightPrices: {
-      upToGrams: number;
-      price: number;
-      id?: string | null;
-    }[];
-    /**
-     * משלוח חינם החל ממספר הספרים הזה. אם משאירים ריק — אין משלוח חינם.
-     */
-    freeAboveUnits?: number | null;
-    allowPickup?: boolean | null;
-    /**
-     * האזור שחל כשהיעד לא מתאים לאף אזור אחר. יש לסמן אזור אחד בדיוק.
-     */
-    isDefault?: boolean | null;
-    id?: string | null;
-  }[];
+    isOpen?: boolean | null;
+    zones?:
+      | {
+          /**
+           * למשל אירופה, ארצות הברית.
+           */
+          name: string;
+          /**
+           * קודי מדינה בני שתי אותיות (ISO), למשל FR, US. האתר שולח רק למדינות שמופיעות כאן.
+           */
+          countries: string[];
+          /**
+           * הזמנה גדולה מהמספר הגבוה ביותר ברשימה מחושבת כשתי חבילות או יותר.
+           */
+          bookCountPrices: {
+            upToBooks: number;
+            price: number;
+            id?: string | null;
+          }[];
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1937,23 +1941,31 @@ export interface ScheduleSelect<T extends boolean = true> {
  * via the `definition` "shippingRates_select".
  */
 export interface ShippingRatesSelect<T extends boolean = true> {
-  defaultBookWeightGrams?: T;
-  zones?:
+  israel?:
     | T
     | {
-        name?: T;
-        countries?: T;
-        weightPrices?:
+        registeredMailPrice?: T;
+        courierPrice?: T;
+        freeRegisteredMailAbove?: T;
+      };
+  abroad?:
+    | T
+    | {
+        isOpen?: T;
+        zones?:
           | T
           | {
-              upToGrams?: T;
-              price?: T;
+              name?: T;
+              countries?: T;
+              bookCountPrices?:
+                | T
+                | {
+                    upToBooks?: T;
+                    price?: T;
+                    id?: T;
+                  };
               id?: T;
             };
-        freeAboveUnits?: T;
-        allowPickup?: T;
-        isDefault?: T;
-        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

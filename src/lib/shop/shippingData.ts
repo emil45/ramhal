@@ -7,17 +7,21 @@ import type { ShippingRules } from '@/lib/shop/shipping'
 
 export async function getShippingRules(): Promise<ShippingRules> {
   const payload = await getPayload({ config })
-  const { defaultBookWeightGrams, zones } = await payload.findGlobal({ slug: 'shippingRates' })
+  const { israel, abroad } = await payload.findGlobal({ slug: 'shippingRates' })
 
   return {
-    defaultBookWeightGrams,
-    zones: zones.map((zone) => ({
-      name: zone.name,
-      countries: zone.countries,
-      weightPrices: zone.weightPrices.map(({ upToGrams, price }) => ({ upToGrams, price })),
-      freeAboveUnits: zone.freeAboveUnits ?? null,
-      allowPickup: zone.allowPickup ?? false,
-      isDefault: zone.isDefault ?? false,
-    })),
+    israel: {
+      registeredMailPrice: israel.registeredMailPrice,
+      courierPrice: israel.courierPrice,
+      freeRegisteredMailAbove: israel.freeRegisteredMailAbove ?? null,
+    },
+    abroad: {
+      isOpen: abroad?.isOpen ?? false,
+      zones: (abroad?.zones ?? []).map(({ name, countries, bookCountPrices }) => ({
+        name,
+        countries,
+        bookCountPrices: bookCountPrices.map(({ upToBooks, price }) => ({ upToBooks, price })),
+      })),
+    },
   }
 }

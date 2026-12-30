@@ -2,7 +2,7 @@ import { ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { CartDestination } from '@/components/storefront/CartDestination'
+import { CartDelivery } from '@/components/storefront/CartDelivery'
 import { CartLineControls } from '@/components/storefront/CartLineControls'
 import { CoverImage } from '@/components/storefront/CoverImage'
 import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNotice'
@@ -13,10 +13,11 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empt
 import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { collectBookImages } from '@/lib/books/bookImages'
-import { cartParcel, cartSubtotal, unitsUntilFreeShipping } from '@/lib/shop/cart'
+import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
+import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
 import { getDestinationChoice } from '@/lib/shop/destinationData'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
-import { calculateShipping, findShippingZone } from '@/lib/shop/shipping'
+import { deliveryOptions, ISRAEL_COUNTRY_CODE, isRegisteredMailFree, pickDeliveryOption } from '@/lib/shop/shipping'
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
@@ -48,7 +49,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
 
   const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, rates, { defaultBookWeightGrams, zones }] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
+  const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
 
   if (lines.length === 0) {
     return (
@@ -69,13 +70,17 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
     )
   }
 
-  const { countries, countryCode } = await getDestinationChoice(locale, zones, (await searchParams).country)
-  if (!countryCode) throw new Error('The shipping rates list no country to ship to.')
+  const { country, delivery: requestedMethod } = await searchParams
+  const { countries, countryCode } = await getDestinationChoice(locale, shippingRules, country)
+  if (!countryCode) throw new Error('The shop has no country to ship to.')
 
-  const parcel = cartParcel(lines, defaultBookWeightGrams)
   const subtotal = cartSubtotal(lines, currency)
-  const shipping = calculateShipping(zones, { countryCode, parcel, currency }, rates)
-  const remainingForFreeShipping = unitsUntilFreeShipping(findShippingZone(zones, countryCode), parcel.units)
+  const subtotalInShekels = cartSubtotal(lines, 'ILS')
+  const options = deliveryOptions(shippingRules, { countryCode, bookCount: cartBookCount(lines), subtotalInShekels }, currency, rates)
+  const delivery = pickDeliveryOption(options, readDeliveryMethod(requestedMethod))
+  if (!delivery) throw new Error(`The shipping rates have no way to deliver to ${countryCode}.`)
+
+  const { israel } = shippingRules
   const money = (amount: number) => formatPrice(amount, currency, locale)
 
   return (
@@ -141,26 +146,42 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
               <span className="text-muted-foreground">{dict.cart.subtotal}</span>
               <span className="font-medium tabular-nums">{money(subtotal)}</span>
             </div>
-            <CartDestination countries={countries} countryCode={countryCode} label={dict.cart.shipTo} />
+            <CartDelivery
+              countries={{
+                label: dict.cart.shipTo,
+                choices: countries.map(({ code, name }) => ({ value: code, label: name })),
+                chosen: countryCode,
+              }}
+              methods={{
+                label: dict.cart.deliveryMethod,
+                choices: options.map(({ method, amount }) => ({
+                  value: method,
+                  label: `${dict.checkout.deliveryMethods[method]} · ${amount === 0 ? dict.checkout.shippingFree : money(amount)}`,
+                })),
+                chosen: delivery.method,
+              }}
+            />
             <div className="flex justify-between">
               <span className="text-muted-foreground">{dict.checkout.shipping}</span>
-              <span className="font-medium tabular-nums">{shipping.amount === 0 ? dict.checkout.shippingFree : money(shipping.amount)}</span>
+              <span className="font-medium tabular-nums">{delivery.amount === 0 ? dict.checkout.shippingFree : money(delivery.amount)}</span>
             </div>
 
-            {remainingForFreeShipping !== null && (
+            {countryCode === ISRAEL_COUNTRY_CODE && israel.freeRegisteredMailAbove !== null && (
               <p className="rounded-sm bg-study-paper px-3 py-2 font-medium text-teal-deep">
-                {remainingForFreeShipping === 0 ? dict.cart.freeShippingReached : dict.cart.freeShippingNudge(remainingForFreeShipping)}
+                {isRegisteredMailFree(israel, subtotalInShekels)
+                  ? dict.cart.freeRegisteredMailReached
+                  : dict.book.freeRegisteredMailAbove(formatPrice(israel.freeRegisteredMailAbove, 'ILS', locale))}
               </p>
             )}
 
             <Separator />
             <div className="flex items-baseline justify-between text-base font-semibold">
               <span>{dict.cart.total}</span>
-              <span className="text-xl tabular-nums text-teal-deep">{money(roundMoney(subtotal + shipping.amount))}</span>
+              <span className="text-xl tabular-nums text-teal-deep">{money(roundMoney(subtotal + delivery.amount))}</span>
             </div>
           </CardContent>
           <CardFooter>
-            <Link href={`${localePath(locale, '/checkout')}?country=${countryCode}`} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            <Link href={`${localePath(locale, '/checkout')}?${new URLSearchParams({ country: countryCode, delivery: delivery.method })}`} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
               {dict.cart.proceedToCheckout}
             </Link>
           </CardFooter>

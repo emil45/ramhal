@@ -52,7 +52,7 @@ import { DateCell as DateCell_093a014748f480a2661135ac2d830549 } from '../../../
 import { AltTextCell as AltTextCell_28ba22f1830e9779422f4e121b2408ad } from '../../../components/admin/AltTextCell'
 import { MediaQuickFilters as MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461 } from '../../../components/admin/MediaQuickFilters'
 import { ScheduleRowLabel as ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1 } from '../../../components/admin/ScheduleRowLabel'
-import { WeightPriceRowLabel as WeightPriceRowLabel_9e1a991d5dd7ce9d14a9050d3e62bfd7 } from '../../../components/admin/WeightPriceRowLabel'
+import { BookCountPriceRowLabel as BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57 } from '../../../components/admin/BookCountPriceRowLabel'
 import { ShippingZoneRowLabel as ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090 } from '../../../components/admin/ShippingZoneRowLabel'
 import { AdminNav as AdminNav_19841d374d087084e1e4a7344ccda895 } from '../../../components/admin/shell/AdminNav'
 import { Icon as Icon_8c7579001d094aae258586b09a2f4a85 } from '../../../components/admin/graphics/Icon'
@@ -119,7 +119,7 @@ export const importMap = {
   "/components/admin/AltTextCell#AltTextCell": AltTextCell_28ba22f1830e9779422f4e121b2408ad,
   "/components/admin/MediaQuickFilters#MediaQuickFilters": MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461,
   "/components/admin/ScheduleRowLabel#ScheduleRowLabel": ScheduleRowLabel_ec2830082d67a7af843fceb58281ffd1,
-  "/components/admin/WeightPriceRowLabel#WeightPriceRowLabel": WeightPriceRowLabel_9e1a991d5dd7ce9d14a9050d3e62bfd7,
+  "/components/admin/BookCountPriceRowLabel#BookCountPriceRowLabel": BookCountPriceRowLabel_563cfd594a7f42fc389c2e65c0022f57,
   "/components/admin/ShippingZoneRowLabel#ShippingZoneRowLabel": ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb56f1090,
   "/components/admin/shell/AdminNav#AdminNav": AdminNav_19841d374d087084e1e4a7344ccda895,
   "/components/admin/graphics/Icon#Icon": Icon_8c7579001d094aae258586b09a2f4a85,

@@ -33,7 +33,7 @@ describe('placeOrder in dollars', () => {
     const placeInDollars = (expectedTotal: number) =>
       placeOrder({
         cart: [{ bookId: book.id, colorId: null, quantity: 1 }],
-        form: checkoutFormFor(run, expectedTotal, { email, isPickup: true }),
+        form: checkoutFormFor(run, expectedTotal, { email, deliveryMethod: 'pickup' }),
         locale: 'en',
         siteUrl: 'https://www.ramhal.com',
       })

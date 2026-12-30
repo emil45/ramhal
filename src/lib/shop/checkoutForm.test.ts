@@ -13,6 +13,7 @@ const validDelivery = {
   email: 'dana@example.com',
   phone: '+972 50-123-4567',
   countryCode: 'IL',
+  deliveryMethod: 'courier',
   addressLine1: 'הרצל 1',
   city: 'תל אביב',
   postalCode: '6100000',
@@ -30,7 +31,7 @@ describe('parseCheckoutForm', () => {
         email: 'dana@example.com',
         phone: '+972 50-123-4567',
         countryCode: 'IL',
-        isPickup: false,
+        deliveryMethod: 'courier',
         address: { line1: 'הרצל 1', line2: '', city: 'תל אביב', postalCode: '6100000' },
         expectedTotal: 8500,
       },
@@ -39,10 +40,10 @@ describe('parseCheckoutForm', () => {
 
   it('needs no postal address for self-pickup', () => {
     const result = parseCheckoutForm(
-      form({ name: 'דנה', email: 'dana@example.com', phone: '0501234567', countryCode: 'IL', pickup: 'on', expectedTotal: '55.50' }),
+      form({ name: 'דנה', email: 'dana@example.com', phone: '0501234567', countryCode: 'IL', deliveryMethod: 'pickup', expectedTotal: '55.50' }),
     )
 
-    expect(result).toMatchObject({ ok: true, values: { isPickup: true } })
+    expect(result).toMatchObject({ ok: true, values: { deliveryMethod: 'pickup' } })
   })
 
   it('accepts an expected total with exactly two decimal places', () => {
@@ -61,6 +62,7 @@ describe('parseCheckoutForm', () => {
         email: 'required',
         phone: 'required',
         countryCode: 'required',
+        deliveryMethod: 'required',
         addressLine1: 'required',
         city: 'required',
         postalCode: 'required',

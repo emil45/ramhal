@@ -9,25 +9,11 @@ import type { ShippingRules } from '@/lib/shop/shipping'
 const rates = { USD: 3.2, EUR: 3.5 }
 
 const shippingRules: ShippingRules = {
-  defaultBookWeightGrams: 600,
-  zones: [
-    {
-      name: 'ישראל',
-      countries: ['IL'],
-      weightPrices: [{ upToGrams: 2000, price: 30 }, { upToGrams: 5000, price: 40 }],
-      freeAboveUnits: 10,
-      allowPickup: true,
-      isDefault: false,
-    },
-    {
-      name: 'אירופה',
-      countries: ['FR', 'BE'],
-      weightPrices: [{ upToGrams: 2000, price: 84 }],
-      freeAboveUnits: 10,
-      allowPickup: false,
-      isDefault: true,
-    },
-  ],
+  israel: { registeredMailPrice: 35, courierPrice: 70, freeRegisteredMailAbove: 500 },
+  abroad: {
+    isOpen: true,
+    zones: [{ name: 'אירופה', countries: ['FR', 'BE'], bookCountPrices: [{ upToBooks: 3, price: 84 }, { upToBooks: 10, price: 210 }] }],
+  },
 }
 
 const book = (overrides: Partial<PricingBook> = {}): PricingBook => ({
@@ -39,8 +25,8 @@ const book = (overrides: Partial<PricingBook> = {}): PricingBook => ({
   ...overrides,
 })
 
-const israelDelivery = { currency: 'ILS', destinationCountry: 'IL', isPickup: false, rates, shippingRules } as const
-const franceInEuros = { ...israelDelivery, currency: 'EUR', destinationCountry: 'FR' } as const
+const israelDelivery = { currency: 'ILS', destinationCountry: 'IL', deliveryMethod: 'registeredMail', rates, shippingRules } as const
+const franceInEuros = { ...israelDelivery, currency: 'EUR', destinationCountry: 'FR', deliveryMethod: 'airmail' } as const
 
 describe('priceOrder', () => {
   it('snapshots each line at the current price, in the order currency', () => {
@@ -55,10 +41,10 @@ describe('priceOrder', () => {
     })
   })
 
-  it('adds the destination zone shipping to the subtotal', () => {
+  it('adds the chosen delivery to the subtotal', () => {
     const result = priceOrder({ ...israelDelivery, lines: [{ book: book(), quantity: 2 }] })
 
-    expect(result).toMatchObject({ ok: true, order: { subtotal: 110, shippingCost: 30, total: 140, shippingZone: 'ישראל' } })
+    expect(result).toMatchObject({ ok: true, order: { subtotal: 110, shippingCost: 35, total: 145, shippingZone: 'ישראל' } })
   })
 
   it('rounds a float-arithmetic subtotal back to two decimal places', () => {
@@ -67,22 +53,33 @@ describe('priceOrder', () => {
     expect(result).toMatchObject({ ok: true, order: { subtotal: 59.97 } })
   })
 
-  it('counts shipping units, not lines, against the free-shipping threshold', () => {
-    const result = priceOrder({ ...israelDelivery, lines: [{ book: book({ shippingUnits: 5 }), quantity: 2 }] })
+  it('sends an order of more than ₪500 in books by registered mail for free, and still charges for a courier', () => {
+    const lines = [{ book: book(), quantity: 10 }]
 
-    expect(result).toMatchObject({ ok: true, order: { shippingCost: 0, total: 110 } })
+    expect(priceOrder({ ...israelDelivery, lines })).toMatchObject({ ok: true, order: { subtotal: 550, shippingCost: 0, total: 550 } })
+    expect(priceOrder({ ...israelDelivery, deliveryMethod: 'courier', lines })).toMatchObject({ ok: true, order: { shippingCost: 70, total: 620 } })
   })
 
-  it('makes self-pickup free in a zone that allows it', () => {
-    const result = priceOrder({ ...israelDelivery, isPickup: true, lines: [{ book: book(), quantity: 1 }] })
+  it('measures the ₪500 in shekels for a customer paying in another currency', () => {
+    const inEurosToIsrael = { ...franceInEuros, destinationCountry: 'IL', deliveryMethod: 'registeredMail' } as const
 
-    expect(result).toMatchObject({ ok: true, order: { isPickup: true, shippingCost: 0, total: 55 } })
+    // Ten copies are €160 on the page and ₪550 in the catalogue; nine are ₪495.
+    expect(priceOrder({ ...inEurosToIsrael, lines: [{ book: book(), quantity: 10 }] })).toMatchObject({ ok: true, order: { shippingCost: 0 } })
+    expect(priceOrder({ ...inEurosToIsrael, lines: [{ book: book(), quantity: 9 }] })).toMatchObject({ ok: true, order: { shippingCost: 10 } })
   })
 
-  it('refuses self-pickup where the zone does not allow it', () => {
-    const result = priceOrder({ ...franceInEuros, isPickup: true, lines: [{ book: book(), quantity: 1 }] })
+  it('makes self-pickup free', () => {
+    const result = priceOrder({ ...israelDelivery, deliveryMethod: 'pickup', lines: [{ book: book(), quantity: 1 }] })
 
-    expect(result).toEqual({ ok: false, problem: { kind: 'pickup-not-available' } })
+    expect(result).toMatchObject({ ok: true, order: { deliveryMethod: 'pickup', shippingCost: 0, total: 55 } })
+  })
+
+  it('refuses a delivery method the destination does not have', () => {
+    const problem = { ok: false, problem: { kind: 'delivery-not-available' } }
+    const lines = [{ book: book(), quantity: 1 }]
+
+    expect(priceOrder({ ...franceInEuros, deliveryMethod: 'pickup', lines })).toEqual(problem)
+    expect(priceOrder({ ...israelDelivery, deliveryMethod: 'airmail', lines })).toEqual(problem)
   })
 
   it('charges book and shipping in the customer currency, and records the rate both were worked out at', () => {
@@ -96,24 +93,29 @@ describe('priceOrder', () => {
   })
 
   it('ships a French reader\'s order to Israel, charging the Israeli rate in euros', () => {
-    const result = priceOrder({ ...franceInEuros, destinationCountry: 'IL', lines: [{ book: book(), quantity: 1 }] })
+    const result = priceOrder({ ...franceInEuros, destinationCountry: 'IL', deliveryMethod: 'registeredMail', lines: [{ book: book(), quantity: 1 }] })
 
-    expect(result).toMatchObject({ ok: true, order: { currency: 'EUR', subtotal: 16, shippingCost: 9, total: 25, shippingZone: 'ישראל' } })
+    expect(result).toMatchObject({ ok: true, order: { currency: 'EUR', subtotal: 16, shippingCost: 10, total: 26, shippingZone: 'ישראל' } })
   })
 
   it('records no exchange rate for an order in shekels', () => {
     expect(priceOrder({ ...israelDelivery, lines: [{ book: book(), quantity: 1 }] })).toMatchObject({ ok: true, order: { exchangeRate: null } })
   })
 
-  it('prices shipping by what the books weigh, using the standard weight for one nobody weighed', () => {
-    const heavy = priceOrder({ ...israelDelivery, lines: [{ book: book({ weightGrams: 2100 }), quantity: 1 }] })
-    const unweighed = priceOrder({ ...israelDelivery, lines: [{ book: book(), quantity: 3 }] })
+  it('prices a set sent abroad as the volumes it stands for', () => {
+    const result = priceOrder({ ...franceInEuros, lines: [{ book: book({ shippingUnits: 7 }), quantity: 1 }] })
 
-    expect(heavy).toMatchObject({ ok: true, order: { shippingCost: 40, shippingWeightGrams: 2100 } })
-    expect(unweighed).toMatchObject({ ok: true, order: { shippingCost: 30, shippingWeightGrams: 1800 } })
+    expect(result).toMatchObject({ ok: true, order: { shippingCost: 60 } })
   })
 
-  it('refuses a country no zone lists, even where a default zone exists', () => {
+  it('refuses every order abroad while those are closed', () => {
+    const closed = { ...shippingRules, abroad: { ...shippingRules.abroad, isOpen: false } }
+    const result = priceOrder({ ...franceInEuros, shippingRules: closed, lines: [{ book: book(), quantity: 1 }] })
+
+    expect(result).toEqual({ ok: false, problem: { kind: 'destination-not-served' } })
+  })
+
+  it('refuses a country no zone lists', () => {
     const result = priceOrder({ ...israelDelivery, destinationCountry: 'AR', lines: [{ book: book(), quantity: 1 }] })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'destination-not-served' } })

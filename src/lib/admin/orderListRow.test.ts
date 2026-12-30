@@ -60,6 +60,7 @@ describe('where an order goes, on one line', () => {
   })
 
   it('says pickup for an order collected in person', () => {
+    expect(describeDestination({ ...ORDER, deliveryMethod: 'courier' })).toBe('שליח עד הבית · צפת, ישראל')
     expect(describeDestination({ ...ORDER, isPickup: true })).toBe('איסוף עצמי')
   })
 

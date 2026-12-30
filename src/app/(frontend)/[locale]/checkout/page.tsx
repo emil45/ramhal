@@ -9,7 +9,8 @@ import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { titleWithColor } from '@/lib/books/bookColors'
-import { cartParcel, cartSubtotal } from '@/lib/shop/cart'
+import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
+import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
 import { getDestinationChoice } from '@/lib/shop/destinationData'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
@@ -44,7 +45,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
 
   const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, rates, { defaultBookWeightGrams, zones }] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
+  const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
 
   if (lines.length === 0) {
     return (
@@ -80,7 +81,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
     )
   }
 
-  const destination = await getDestinationChoice(locale, zones, (await searchParams).country)
+  const { country, delivery } = await searchParams
+  const destination = await getDestinationChoice(locale, shippingRules, country)
 
   return (
     <>
@@ -90,7 +92,9 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
         <CheckoutForm
           countries={destination.countries}
           currency={currency}
+          bookCount={cartBookCount(lines)}
           defaultCountry={destination.countryCode}
+          defaultDeliveryMethod={readDeliveryMethod(delivery)}
           lines={lines.map((line) => ({
             bookId: line.book.id,
             // A book can legitimately have no title in the current locale —
@@ -104,9 +108,9 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
           }))}
           locale={locale}
           subtotal={cartSubtotal(lines, currency)}
-          parcel={cartParcel(lines, defaultBookWeightGrams)}
+          subtotalInShekels={cartSubtotal(lines, 'ILS')}
           rates={rates}
-          zones={zones}
+          shippingRules={shippingRules}
         />
       </div>
     </>

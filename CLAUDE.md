@@ -155,9 +155,10 @@ width too.
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider
   (`choosePaymentProvider.ts`): Grow, through Make (`docs/grow-make-scenarios.md`), for shekel orders to Israel from an
   Israeli mobile; PayPal for the rest. Shipping is a line
-  of its own, never part of a book's price: shekels by destination zone and parcel weight (׳מחירי משלוח׳,
-  `shippingRates`), converted like book prices, free from ten books up and on pickup. A book nobody has
-  weighed counts at the default weight. The cart asks for the country, so it shows the real amount.
+  of its own, never part of a book's price (׳מחירי משלוח׳, `shippingRates`; `deliveryOptions`, `src/lib/shop/shipping.ts`).
+  In Israel the customer picks registered mail, a courier or free pickup, each at one price per order; registered mail is
+  free when the books alone come to more than the saved threshold. Abroad it is by country and number of books, never free,
+  and closed in every language until `abroad.isOpen` is ticked. The rates there are a draft until the institute sets them.
 - **Online ordering is open per language** (`src/lib/shop/onlineOrdering.ts`): closed in English and French until
   shipping abroad is priced. The pages show a contact line instead, and `addToCart` and `placeOrder` refuse too.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.

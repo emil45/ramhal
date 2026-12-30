@@ -9,8 +9,8 @@ import { cleanUpTestRun, checkoutFormFor, countPaymentEventsFor, createTestBook,
 import type { Book, Order, User } from '@/payload-types'
 
 // Real database, real Local API — see src/test/checkoutFixtures.ts. Israel
-// shipping is seeded at ₪30 for fewer than 10 units.
-const ISRAEL_SHIPPING = 30
+// registered mail is ₪35, as the shipping_rates migration sets it.
+const ISRAEL_SHIPPING = 35
 const BOOK_PRICE = 55
 
 const run = startTestRun()

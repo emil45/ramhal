@@ -26,9 +26,9 @@ import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
-import { findShippingZone } from '@/lib/shop/shipping'
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
+import { formatPrice } from '@/lib/shop/price'
 import { selectSale } from '@/lib/shop/salePrice'
 
 const RELATED_BOOK_COUNT = 4
@@ -59,9 +59,8 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
     getShippingRules(),
   ])
 
-  const { currency, estimatedShippingCountry } = LOCALE_CONFIG[locale]
+  const { currency } = LOCALE_CONFIG[locale]
   const relatedBooks = selectFeaturedBooks(relatedCandidates, currency, RELATED_BOOK_COUNT)
-  const shippingZone = findShippingZone(shippingRules.zones, estimatedShippingCountry)
   const sale = selectSale(book, currency)
   const publisher = book.publisherName ?? (shelfOf(book) === 'institute' ? dict.book.publisherValue : null)
   const purchasable = isPurchasable(book, currency)
@@ -136,18 +135,16 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
                         <Truck aria-hidden className="size-5 shrink-0 text-teal" />
                         {dict.book.homeDelivery}
                       </li>
-                      {shippingZone.freeAboveUnits !== null ? (
+                      {shippingRules.israel.freeRegisteredMailAbove !== null ? (
                         <li className="flex items-center gap-3">
                           <PackageCheck aria-hidden className="size-5 shrink-0 text-teal" />
-                          {dict.book.freeShippingFrom(shippingZone.freeAboveUnits)}
+                          {dict.book.freeRegisteredMailAbove(formatPrice(shippingRules.israel.freeRegisteredMailAbove, 'ILS', locale))}
                         </li>
                       ) : null}
-                      {shippingZone.allowPickup ? (
-                        <li className="flex items-center gap-3">
-                          <Store aria-hidden className="size-5 shrink-0 text-teal" />
-                          {dict.book.freePickup}
-                        </li>
-                      ) : null}
+                      <li className="flex items-center gap-3">
+                        <Store aria-hidden className="size-5 shrink-0 text-teal" />
+                        {dict.book.freePickup}
+                      </li>
                     </ul>
                   </>
                 ) : (
