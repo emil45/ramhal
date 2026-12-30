@@ -1,13 +1,13 @@
 import { DAY_ONLY_DATE_ADMIN } from './fields/adminDate.ts'
 import { localizedDisplayTitleFields } from './fields/localizedDisplayTitleFields.ts'
+import { newsLinkFields } from './fields/newsLinkFields.ts'
 import { newsOverviewFields } from './fields/newsOverviewFields.ts'
+import { newsPictureFields } from './fields/newsPictureFields.ts'
 import { computeDisplayTitleBeforeChange } from './hooks/displayTitle.ts'
 import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
 
 import type { CollectionConfig } from 'payload'
-
-import { validateNewsLinkUrl } from '@/lib/content/newsLink'
 
 // Visibility is manual: the storefront shows every announcement that exists,
 // and the son deletes one when it is over. startsAt is
@@ -22,7 +22,7 @@ export const Announcements: CollectionConfig = {
     group: 'דף הבית',
     description: 'ההודעות שמופיעות בדף הבית. הודעה נשארת באתר עד שמוחקים אותה.',
     useAsTitle: 'displayTitle',
-    defaultColumns: ['displayTitle', 'newsPicture', 'newsStatus', 'startsAt', 'displayTitleLocale'],
+    defaultColumns: ['displayTitle', 'newsPicture', 'newsStatus', 'startsAt'],
   },
   defaultSort: '-startsAt',
   hooks: {
@@ -31,7 +31,7 @@ export const Announcements: CollectionConfig = {
     beforeChange: [computeDisplayTitleBeforeChange('announcements')],
   },
   fields: [
-    ...localizedDisplayTitleFields(),
+    ...localizedDisplayTitleFields({ showsLanguageColumn: false }),
     ...newsOverviewFields(),
     {
       name: 'title',
@@ -41,71 +41,7 @@ export const Announcements: CollectionConfig = {
       localized: true,
       validate: requiredInAtLeastOneLocale('announcements'),
     },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'days',
-          type: 'text',
-          label: 'מתי',
-          localized: true,
-          admin: { description: 'למשל: בכל יום חמישי' },
-        },
-        {
-          name: 'time',
-          type: 'text',
-          label: 'שעה',
-          admin: { description: 'למשל 20:00' },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'location',
-          type: 'text',
-          label: 'מיקום',
-          localized: true,
-        },
-        {
-          name: 'phone',
-          type: 'text',
-          label: 'טלפון לפרטים',
-        },
-      ],
-    },
-    {
-      name: 'artwork',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'תמונת רקע',
-      admin: {
-        description:
-          'צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.',
-      },
-    },
-    {
-      name: 'image',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'מודעה',
-      admin: {
-        description:
-          'מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.',
-      },
-    },
-    {
-      name: 'mobileImage',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'מודעה לטלפון',
-      admin: {
-        condition: (data) => Boolean(data.image),
-        description:
-          'לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.',
-      },
-    },
+    ...newsPictureFields(),
     {
       name: 'body',
       type: 'richText',
@@ -113,35 +49,43 @@ export const Announcements: CollectionConfig = {
       localized: true,
     },
     {
-      name: 'startsAt',
-      type: 'date',
-      label: 'תאריך ההודעה',
-      required: true,
-      defaultValue: () => new Date().toISOString(),
-      admin: { ...DAY_ONLY_DATE_ADMIN, description: 'קובע את הסדר: ההודעה החדשה ביותר מופיעה ראשונה.' },
-    },
-    {
-      name: 'link',
-      type: 'group',
-      label: 'קישור (לא חובה)',
+      type: 'collapsible',
+      label: 'מתי ואיפה (לא חובה)',
+      admin: { initCollapsed: true },
       fields: [
         {
           type: 'row',
           fields: [
-            {
-              name: 'label',
-              type: 'text',
-              label: 'טקסט הקישור',
-              localized: true,
-            },
-            {
-              name: 'url',
-              type: 'text',
-              label: 'כתובת',
-              validate: validateNewsLinkUrl,
-            },
+            { name: 'days', type: 'text', label: 'מתי', localized: true, admin: { description: 'למשל: בכל יום חמישי' } },
+            { name: 'time', type: 'text', label: 'שעה', admin: { description: 'למשל 20:00' } },
           ],
         },
+        {
+          type: 'row',
+          fields: [
+            { name: 'location', type: 'text', label: 'מיקום', localized: true },
+            { name: 'phone', type: 'text', label: 'טלפון לפרטים' },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'תאריך וקישור (לא חובה)',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'startsAt',
+          type: 'date',
+          label: 'תאריך ההודעה',
+          required: true,
+          defaultValue: () => new Date().toISOString(),
+          admin: {
+            ...DAY_ONLY_DATE_ADMIN,
+            description: 'ממולא מעצמו בתאריך של היום. ההודעה החדשה ביותר מופיעה ראשונה, והתאריך נכתב באתר כשלא מילאו ״מתי״.',
+          },
+        },
+        ...newsLinkFields(),
       ],
     },
   ],
