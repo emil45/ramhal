@@ -31,6 +31,10 @@
   "d1_databases": [
     { "binding": "NEXT_TAG_CACHE_D1", "database_name": "ramhal-next-tags", "database_id": "78b947a3-745b-4479-8378-ae265edaf003" }
   ],
+  // Keeps connections to the database open between requests. Its query cache is off, so a page never shows what was
+  // there before a save. It holds its own copy of the database password: change it there too, with
+  // `wrangler hyperdrive update`.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "4725b4695e6242b3aba948ffe7317e9f" }],
   // Everything secret is a Worker secret (`wrangler secret put`). See .env.example for each variable.
   "vars": {
     "APP_ENV": "demo",
