@@ -23,6 +23,10 @@ process.loadEnvFile('.env')
 // A login of its own, so publishing never depends on which Cloudflare account wrangler last signed in to.
 const WRANGLER_LOGIN_DIRECTORY = path.join(homedir(), '.config/ramhal-cloudflare')
 
+// Cloudflare refuses a Worker that takes over a second to start, and times each upload afresh. This site
+// takes between 0.6 and 1, so the same upload can be refused once and accepted the next time.
+const UPLOAD_ATTEMPTS = 4
+
 function requireEnv(name) {
   const value = process.env[name]
   if (!value) throw new Error(`${name} is not set. See .env.example.`)
@@ -105,11 +109,17 @@ run('node', ['scripts/migrate.mjs'], {
   env: { ...systemEnvironment, DATABASE_URI: productionConnectionString() },
 })
 run('npx', ['opennextjs-cloudflare', 'build'], { cwd: checkout, env: buildEnvironment })
-run('npx', ['opennextjs-cloudflare', 'deploy'], {
-  cwd: checkout,
-  env: {
-    ...systemEnvironment,
-    XDG_CONFIG_HOME: WRANGLER_LOGIN_DIRECTORY,
-    CLOUDFLARE_ACCOUNT_ID: workerConfiguration.account_id,
-  },
-})
+const uploadEnvironment = {
+  ...systemEnvironment,
+  XDG_CONFIG_HOME: WRANGLER_LOGIN_DIRECTORY,
+  CLOUDFLARE_ACCOUNT_ID: workerConfiguration.account_id,
+}
+for (let attempt = 1; ; attempt++) {
+  try {
+    run('npx', ['opennextjs-cloudflare', 'deploy'], { cwd: checkout, env: uploadEnvironment })
+    break
+  } catch (error) {
+    if (attempt === UPLOAD_ATTEMPTS) throw error
+    console.log(`Upload ${attempt} of ${UPLOAD_ATTEMPTS} was refused; trying again.`)
+  }
+}
