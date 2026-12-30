@@ -4,16 +4,17 @@ import { useDocumentInfo, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { NewsStatusBadge } from './NewsStatusBadge.tsx'
-import { summariseNews } from '../../lib/admin/newsSummary.ts'
-import { DEFAULT_LOCALE } from '../../lib/locale/locale.ts'
+import { inLanguages, summariseNews } from '../../lib/admin/newsSummary.ts'
+import { LANGUAGE_NAMES } from '../../lib/admin/readDocument.ts'
+import { LOCALES } from '../../lib/locale/locale.ts'
 
 import type { NewsSummary as Summary } from '../../lib/admin/newsSummary.ts'
 
 /**
- * The top of an announcement's or event's page: whether it is on the homepage,
- * the picture shown there, and which languages it is written in. Like
- * BookSummary it reads the saved item, not the form, because saving is
- * publishing: this is what visitors see now, and it refreshes after every save.
+ * The top of an announcement's or event's page: whether it is on the homepage
+ * now, and in which languages. It reads the saved item, not the form, because
+ * saving is publishing: this is what visitors see now, and it refreshes after
+ * every save.
  */
 export function NewsSummary() {
   const { id, collectionSlug, lastUpdateTime } = useDocumentInfo()
@@ -24,7 +25,7 @@ export function NewsSummary() {
     if (id === undefined) return
 
     const controller = new AbortController()
-    fetch(`/api/${collectionSlug}/${id}?locale=all&depth=1`, { credentials: 'include', signal: controller.signal })
+    fetch(`/api/${collectionSlug}/${id}?locale=all&depth=0`, { credentials: 'include', signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((news: unknown) => {
         if (news) setSummary(summariseNews(collectionSlug === 'events' ? 'event' : 'announcement', news, new Date()))
@@ -37,51 +38,35 @@ export function NewsSummary() {
   }, [id, collectionSlug, lastUpdateTime])
 
   if (!summary) return null
+  const { status, writtenIn, notWrittenIn } = summary
 
   return (
-    <section className="news-summary" aria-label="סיכום">
-      <div className="news-summary__picture">
-        {summary.pictureUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={summary.pictureUrl} alt="" />
-        ) : (
-          <span>אין תמונה</span>
-        )}
-      </div>
-
-      <div className="news-summary__body">
-        <header className="news-summary__header">
-          <NewsStatusBadge status={summary.status} />
-          {summary.status !== 'noPicture' && (
+    <section className="news-summary" aria-label="מצב בדף הבית">
+      <p className="news-summary__status">
+        <NewsStatusBadge status={status} />
+        {status !== 'noPicture' && (
+          <>
+            <span>{inLanguages(writtenIn)}</span>
             <a href="/" target="_blank" rel="noreferrer">
               צפייה בדף הבית
             </a>
-          )}
-        </header>
-
-        {summary.status === 'noPicture' && <p className="news-summary__hint">כדי שהפריט יופיע בדף הבית, מוסיפים תמונת רקע או מודעה ושומרים.</p>}
-        {summary.status === 'past' && <p className="news-summary__hint">האירוע נשאר בדף הבית עד שמוחקים אותו (בתפריט שלוש הנקודות).</p>}
-
-        {summary.details.length > 0 && <p className="news-summary__details">{summary.details.join(' · ')}</p>}
-
-        <details className="translations-overview" open={editingLocale !== DEFAULT_LOCALE}>
-          <summary>תרגומים לאנגלית ולצרפתית</summary>
-          <ul className="news-summary__languages">
-            {summary.languages.map((language) => (
-              <li key={language.locale} aria-current={language.locale === editingLocale ? 'true' : undefined}>
-                <strong>{language.label}</strong>
-                <span>{language.title ? <bdi>{language.title}</bdi> : 'אין כותרת'}</span>
-                {language.title && !language.hasText && <span className="news-summary__absent">בלי תוכן</span>}
-                {language.locale === editingLocale ? (
-                  <span className="news-summary__editing">עורכים כעת</span>
-                ) : (
-                  <a href={`?locale=${language.locale}`}>עריכה ב{language.label}</a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      </div>
+          </>
+        )}
+      </p>
+      {status === 'noPicture' && <p>כדי שיופיע בדף הבית, מוסיפים תמונה ושומרים.</p>}
+      {status === 'past' && <p>האירוע נשאר בדף הבית עד שמוחקים אותו (בתפריט שלוש הנקודות).</p>}
+      {notWrittenIn.length > 0 && (
+        <p className="news-summary__untranslated">
+          {inLanguages(notWrittenIn)} הפריט לא מופיע, כי לא נכתבה שם כותרת. זה בסדר, התרגום לא חובה.
+        </p>
+      )}
+      <p className="news-summary__translations">
+        {LOCALES.filter((locale) => locale !== editingLocale).map((locale) => (
+          <a key={locale} href={`?locale=${locale}`}>
+            {writtenIn.includes(locale) ? 'עריכה' : 'כתיבה'} ב{LANGUAGE_NAMES[locale]}
+          </a>
+        ))}
+      </p>
     </section>
   )
 }

@@ -213,6 +213,14 @@
   object-fit: cover;
 }
 
+/* On the homepage or not, with the languages beside it */
+.news-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
 /* Total, with the payment company under it */
 .order-total {
   display: inline-flex;

@@ -9,11 +9,6 @@ type NewsLink = {
 type StreamAnnouncement = {
   id: string | number
   title?: string | null
-  // Never blank in practice once a document has been saved at least once —
-  // the fallback below is for the requested locale specifically having no
-  // title, not for a title
-  // missing everywhere.
-  displayTitle?: string | null
   body?: RichTextContent | null
   artwork?: number | Media | null
   image?: number | Media | null
@@ -29,7 +24,6 @@ type StreamAnnouncement = {
 type StreamEvent = {
   id: string | number
   title?: string | null
-  displayTitle?: string | null
   description?: RichTextContent | null
   artwork?: number | Media | null
   image?: number | Media | null
@@ -79,14 +73,19 @@ function resolveLink(link: NewsLink | null | undefined): NewsItem['link'] {
   return label && url ? { label, url } : null
 }
 
-/** Announcements first, then events. Each list keeps the order it arrives in —
+/** The site is read in one language at a time, so an item without a title in that language has nothing to say on it. */
+function isWritten<Item extends { title?: string | null }>(item: Item): item is Item & { title: string } {
+  return resolveText(item.title) !== null
+}
+
+/** Announcements first, then events, leaving out what was not written in the visitor's language. Each list keeps the order it arrives in —
  * the queries in announcementsData.ts and eventsData.ts decide it. */
 export function buildNewsStream(announcements: StreamAnnouncement[], events: StreamEvent[]): NewsItem[] {
   return [
-    ...announcements.map((announcement) => ({
+    ...announcements.filter(isWritten).map((announcement) => ({
       id: String(announcement.id),
       kind: 'announcement' as const,
-      title: announcement.title ?? announcement.displayTitle ?? '',
+      title: announcement.title,
       body: announcement.body ?? null,
       artwork: resolveImage(announcement.artwork),
       image: resolveImage(announcement.image),
@@ -98,10 +97,10 @@ export function buildNewsStream(announcements: StreamAnnouncement[], events: Str
       location: resolveText(announcement.location),
       phone: resolveText(announcement.phone),
     })),
-    ...events.map((event) => ({
+    ...events.filter(isWritten).map((event) => ({
       id: String(event.id),
       kind: 'event' as const,
-      title: event.title ?? event.displayTitle ?? '',
+      title: event.title,
       body: event.description ?? null,
       artwork: resolveImage(event.artwork),
       image: resolveImage(event.image),
