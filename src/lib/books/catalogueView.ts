@@ -1,3 +1,4 @@
+import { isInLanguage } from '@/lib/books/bookLanguages'
 import { selectPrice } from '@/lib/shop/price'
 
 import type { Currency } from '@/lib/shop/currency'
@@ -80,7 +81,7 @@ export function paginateCatalogue<T>(items: T[], requestedPage: number, pageSize
  * empty shelf. An empty string means "all languages", as in the filter.
  */
 export function defaultBookLanguage(locale: Locale, entries: readonly { bookLanguage: string }[]): Locale | '' {
-  return entries.some((entry) => entry.bookLanguage === locale) ? locale : ''
+  return entries.some((entry) => isInLanguage(entry.bookLanguage, locale)) ? locale : ''
 }
 
 /**

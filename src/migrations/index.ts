@@ -30,7 +30,9 @@ import * as migration_20261224_171446_news_artwork_and_details from './20261224_
 import * as migration_20261230_144732_one_shekel_price from './20261230_144732_one_shekel_price';
 import * as migration_20261230_151535_contact_page_details from './20261230_151535_contact_page_details';
 import * as migration_20261230_152138_news_pictures_per_language from './20261230_152138_news_pictures_per_language';
-import * as migration_20261230_174744_site_header from './20261230_174744_site_header';
+import * as migration_20261230_174402_series_lesson_count_optional from './20261230_174402_series_lesson_count_optional';
+import * as migration_20261230_174633_contact_more_phones from './20261230_174633_contact_more_phones';
+import * as migration_20261230_175200_site_header from './20261230_175200_site_header';
 
 export const migrations = [
   {
@@ -194,8 +196,18 @@ export const migrations = [
     name: '20261230_152138_news_pictures_per_language',
   },
   {
-    up: migration_20261230_174744_site_header.up,
-    down: migration_20261230_174744_site_header.down,
-    name: '20261230_174744_site_header'
+    up: migration_20261230_174402_series_lesson_count_optional.up,
+    down: migration_20261230_174402_series_lesson_count_optional.down,
+    name: '20261230_174402_series_lesson_count_optional',
+  },
+  {
+    up: migration_20261230_174633_contact_more_phones.up,
+    down: migration_20261230_174633_contact_more_phones.down,
+    name: '20261230_174633_contact_more_phones',
+  },
+  {
+    up: migration_20261230_175200_site_header.up,
+    down: migration_20261230_175200_site_header.down,
+    name: '20261230_175200_site_header'
   },
 ];

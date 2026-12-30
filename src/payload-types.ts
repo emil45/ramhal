@@ -502,9 +502,9 @@ export interface Series {
    */
   firstLessonYoutubeId: string;
   /**
-   * כמה סרטונים יש בפלייליסט. כשמעלים שיעורים חדשים — מעדכנים כאן.
+   * לא חובה. כמה סרטונים יש בפלייליסט. אם משאירים ריק, לא יוצג באתר מספר שיעורים.
    */
-  lessonCount: number;
+  lessonCount?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1907,13 +1907,15 @@ export interface SiteSetting {
     address?: string | null;
     phone?: string | null;
     /**
-     * מופיע בעמוד ׳צור קשר׳.
+     * מופיעים בעמוד ׳צור קשר׳, מתחת לטלפון הראשי. ליד מספר שמסומן ׳יש ווטסאפ׳ מופיע כפתור שפותח איתו שיחה.
      */
-    mobilePhone?: string | null;
-    /**
-     * כשמסומן, בעמוד ׳צור קשר׳ מופיע כפתור שפותח שיחת ווטסאפ עם המספר הנייד.
-     */
-    mobileHasWhatsApp?: boolean | null;
+    morePhones?:
+      | {
+          number: string;
+          hasWhatsApp?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
     /**
      * מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.
      */
@@ -2063,8 +2065,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         address?: T;
         phone?: T;
-        mobilePhone?: T;
-        mobileHasWhatsApp?: T;
+        morePhones?:
+          | T
+          | {
+              number?: T;
+              hasWhatsApp?: T;
+              id?: T;
+            };
         phoneHours?: T;
         openingHours?: T;
         email?: T;

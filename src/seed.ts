@@ -103,7 +103,7 @@ async function seedContactDetails(payload: Payload): Promise<void> {
       contact: {
         address: CONTACT_ADDRESS.he,
         phone: CONTACT_PHONE,
-        mobilePhone: CONTACT_MOBILE_PHONE,
+        morePhones: [{ number: CONTACT_MOBILE_PHONE }],
         phoneHours: PHONE_HOURS.he,
         openingHours: OPENING_HOURS.he,
         email: CONTACT_EMAIL,

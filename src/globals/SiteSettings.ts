@@ -2,8 +2,11 @@ import type { GlobalConfig } from 'payload'
 
 import { INLINE_ROWS_CLASS_NAME } from '../collections/fields/inlineRows.ts'
 import { revalidateStorefront } from '../collections/hooks/revalidateStorefront.ts'
+import { validateContactPhone } from '../lib/admin/validateContactPhone.ts'
 import { CURRENCIES } from '../lib/shop/currency.ts'
 import { SOCIAL_PLATFORMS, validateSocialLinks, validateSocialLinkUrl } from '../lib/content/socialLinks.ts'
+
+const PHONE_ROW_LABEL_COMPONENT = '/components/admin/PhoneRowLabel#PhoneRowLabel'
 
 // Contact details, social links, the currency shown per locale.
 export const SiteSettings: GlobalConfig = {
@@ -37,17 +40,30 @@ export const SiteSettings: GlobalConfig = {
           label: 'טלפון',
         },
         {
-          name: 'mobilePhone',
-          type: 'text',
-          label: 'טלפון נייד',
-          admin: { description: 'מופיע בעמוד ׳צור קשר׳.' },
-        },
-        {
-          name: 'mobileHasWhatsApp',
-          type: 'checkbox',
-          label: 'אפשר לכתוב לנייד גם בווטסאפ',
-          defaultValue: false,
-          admin: { description: 'כשמסומן, בעמוד ׳צור קשר׳ מופיע כפתור שפותח שיחת ווטסאפ עם המספר הנייד.' },
+          name: 'morePhones',
+          type: 'array',
+          label: 'מספרים נוספים',
+          labels: { singular: 'מספר', plural: 'מספרים' },
+          admin: {
+            className: INLINE_ROWS_CLASS_NAME,
+            components: { RowLabel: PHONE_ROW_LABEL_COMPONENT },
+            description: 'מופיעים בעמוד ׳צור קשר׳, מתחת לטלפון הראשי. ליד מספר שמסומן ׳יש ווטסאפ׳ מופיע כפתור שפותח איתו שיחה.',
+          },
+          fields: [
+            {
+              name: 'number',
+              type: 'text',
+              label: 'מספר',
+              required: true,
+              validate: validateContactPhone,
+            },
+            {
+              name: 'hasWhatsApp',
+              type: 'checkbox',
+              label: 'יש ווטסאפ',
+              defaultValue: false,
+            },
+          ],
         },
         {
           name: 'phoneHours',

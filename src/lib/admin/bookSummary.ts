@@ -1,5 +1,5 @@
 import { bookCoverUrl } from './bookCovers.ts'
-import { BOOK_LANGUAGES } from '../books/bookLanguages.ts'
+import { BOOK_LANGUAGES, isInLanguage } from '../books/bookLanguages.ts'
 import { bookPrices } from '../shop/bookPrices.ts'
 import { formatPrice } from '../shop/price.ts'
 import { LOCALES } from '../locale/locale.ts'
@@ -28,6 +28,7 @@ export type BookSummary = {
   subtitle: string
   creatorCredit: string
   bookLanguage: string
+  shopPlacement: string
   category: string
   publisher: string
   prices: BookSummaryPrice[]
@@ -59,6 +60,18 @@ function readPrices(book: Record<string, unknown>, rates: ExchangeRates): BookSu
 }
 
 /**
+ * Where the Hebrew shop, the one the editor looks at, shows the book. The shop
+ * opens on books in its own language, so a French book just saved can look as
+ * if it never reached the site.
+ */
+function describeShopPlacement(inStock: boolean, bookLanguage: string): string {
+  if (!inStock) return 'מוסתר מהחנות, כי הוא לא מסומן ׳במלאי׳'
+  if (isInLanguage(bookLanguage, 'he')) return 'מופיע מיד כשנכנסים לחנות בעברית'
+  const alsoOpensOnFrench = isInLanguage(bookLanguage, 'fr') ? 'מופיע מיד בחנות בצרפתית. ' : ''
+  return `${alsoOpensOnFrench}בחנות בעברית רואים אותו אחרי שבוחרים ׳כל השפות׳ בסינון ׳שפת החיבור׳`
+}
+
+/**
  * Reads a book fetched with every language at once (`locale=all`) and its
  * pictures populated (`depth=1`), with the shop's exchange rates, into the summary at the top of its admin
  * page. Anything missing reads as empty rather than throwing, because a book
@@ -82,6 +95,8 @@ export function summariseBook(values: unknown, rates: ExchangeRates): BookSummar
     sitePath: urlSlug ? bookPath(locale, urlSlug) : null,
   }))
 
+  const inStock = book.inStock !== false
+
   const missing: string[] = []
   if (!coverUrl) missing.push('אין תמונת עטיפה')
   for (const language of languages) {
@@ -94,11 +109,12 @@ export function summariseBook(values: unknown, rates: ExchangeRates): BookSummar
     subtitle: firstLocalizedText(book.subtitle),
     creatorCredit: firstLocalizedText(book.creatorCredit),
     bookLanguage: BOOK_LANGUAGES.find((option) => option.value === book.bookLanguage)?.label ?? '',
+    shopPlacement: describeShopPlacement(inStock, readText(book.bookLanguage)),
     category,
     publisher: fromInstitute ? (publisherName ? `${INSTITUTE_NAME} ו${publisherName}` : INSTITUTE_NAME) : publisherName || 'הוצאה אחרת',
     prices,
     isOnSale: prices.some((price) => price.priceBeforeSale !== null),
-    inStock: book.inStock !== false,
+    inStock,
     markedNew: book.markedNew === true,
     featuredOnHomepage: book.featuredOnHomepage === true,
     needsReview: book.needsReview === true,

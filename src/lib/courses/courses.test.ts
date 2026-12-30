@@ -33,6 +33,11 @@ describe('toCourse', () => {
     expect(toCourse({ ...BASE_SERIES, title: null, displayTitle: 'Adir BaMarom' }).title).toBe('Adir BaMarom')
   })
 
+  it('has no lesson count when the editor left it empty', () => {
+    expect(toCourse({ ...BASE_SERIES, lessonCount: undefined }).lessonCount).toBeNull()
+    expect(toCourse({ ...BASE_SERIES, lessonCount: null }).lessonCount).toBeNull()
+  })
+
   it('tolerates a course with no book', () => {
     expect(toCourse({ ...BASE_SERIES, relatedBooks: null }).bookIds).toEqual([])
   })

@@ -1,3 +1,5 @@
+import { isInLanguage } from '@/lib/books/bookLanguages'
+
 import type { Book, Series } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
 
@@ -5,15 +7,14 @@ import type { Locale } from '@/lib/locale/locale'
 export type Course = {
   id: number
   title: string
-  lessonCount: number
+  /** Null when the editor left it empty: a series that keeps growing shows no number. */
+  lessonCount: number | null
   playlistId: string
   firstLessonVideoId: string
   bookIds: number[]
 }
 
 type BookLanguage = Book['bookLanguage']
-
-const FRENCH_EDITION_LANGUAGES: readonly BookLanguage[] = ['fr', 'he-fr', 'aramaic-fr']
 
 /**
  * A course is entered once, against every edition of its book. The title is
@@ -24,7 +25,7 @@ export function toCourse(series: Series): Course {
   return {
     id: series.id,
     title: series.title || series.displayTitle || '',
-    lessonCount: series.lessonCount,
+    lessonCount: series.lessonCount ?? null,
     playlistId: series.youtubePlaylistId,
     firstLessonVideoId: series.firstLessonYoutubeId,
     bookIds: (series.relatedBooks ?? []).map((book) => (typeof book === 'number' ? book : book.id)),
@@ -41,7 +42,7 @@ export function editionForLocale<Edition extends { bookLanguage: BookLanguage }>
   editions: readonly Edition[],
   locale: Locale,
 ): Edition | undefined {
-  const isFrench = (edition: Edition) => FRENCH_EDITION_LANGUAGES.includes(edition.bookLanguage)
+  const isFrench = (edition: Edition) => isInLanguage(edition.bookLanguage, 'fr')
   const preferred = locale === 'fr' ? editions.find(isFrench) : editions.find((edition) => !isFrench(edition))
   return preferred ?? editions[0]
 }

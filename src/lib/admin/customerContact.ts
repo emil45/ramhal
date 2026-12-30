@@ -1,4 +1,4 @@
-const ISRAEL = 'IL'
+export const ISRAEL = 'IL'
 const ISRAELI_COUNTRY_CODE = '972'
 // The shortest and longest international numbers, country code included (E.164).
 const INTERNATIONAL_NUMBER = /^\d{8,15}$/

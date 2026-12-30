@@ -80,11 +80,10 @@ export const Series: CollectionConfig = {
       name: 'lessonCount',
       type: 'number',
       label: 'מספר השיעורים',
-      required: true,
       min: 1,
       admin: {
         step: 1,
-        description: 'כמה סרטונים יש בפלייליסט. כשמעלים שיעורים חדשים — מעדכנים כאן.',
+        description: 'לא חובה. כמה סרטונים יש בפלייליסט. אם משאירים ריק, לא יוצג באתר מספר שיעורים.',
       },
     },
   ],

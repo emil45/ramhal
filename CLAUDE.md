@@ -126,7 +126,8 @@ the server started while an editor works.
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,
-  as free text per language. The WhatsApp button shows only once `mobileHasWhatsApp` is ticked. "Contact us" links go to
+  as free text per language. Each of `morePhones` has its own WhatsApp tick,
+  which puts a button beside that number. "Contact us" links go to
   `/contact`, never to a bare `mailto:`, which does nothing on a computer with no mail program.
 - **The logo's size and the menu's names** are the editor's, in ׳לוגו ותפריט׳ (`siteHeader`): one size for the whole
   site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
@@ -139,7 +140,8 @@ the server started while an editor works.
   The old picture columns on `announcements` and `events` stay, unused, so the version before this can be rolled back to.
 - **News words never fall back to Hebrew**: an announcement or event is on a language's homepage only when its title is
   written in that language (`src/lib/content/homeStream.ts`). With none, the page opens without the stage.
-- **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
+- **Language is a field** (`books.bookLanguage`), never a category. The shop opens on books in the site's
+  own language; a bilingual edition counts under each of its languages (`isInLanguage`). The category filter shows only once
   two real categories exist.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's
   own books and other publishers' (`shelfOf`, `src/lib/books/catalogueView.ts`); the shelf tabs show only

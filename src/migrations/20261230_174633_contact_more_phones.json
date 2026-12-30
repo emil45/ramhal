@@ -2026,7 +2026,7 @@
           "name": "lesson_count",
           "type": "numeric",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -2577,13 +2577,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "prefix": {
-          "name": "prefix",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'recordings'"
-        },
         "title": {
           "name": "title",
           "type": "varchar",
@@ -2607,6 +2600,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "prefix": {
+          "name": "prefix",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'recordings'"
         },
         "updated_at": {
           "name": "updated_at",
@@ -8617,113 +8617,13 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.site_header": {
-      "name": "site_header",
+    "public.site_settings_contact_more_phones": {
+      "name": "site_settings_contact_more_phones",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "logo_size": {
-          "name": "logo_size",
-          "type": "enum_site_header_logo_size",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'regular'"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.site_header_locales": {
-      "name": "site_header_locales",
-      "schema": "",
-      "columns": {
-        "menu_names_catalogue": {
-          "name": "menu_names_catalogue",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_courses": {
-          "name": "menu_names_courses",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_recordings": {
-          "name": "menu_names_recordings",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_questions": {
-          "name": "menu_names_questions",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_beit_ramhal": {
-          "name": "menu_names_beit_ramhal",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_ramhal": {
-          "name": "menu_names_ramhal",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_chriqui": {
-          "name": "menu_names_chriqui",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_donate": {
-          "name": "menu_names_donate",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "menu_names_contact": {
-          "name": "menu_names_contact",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
+        "_order": {
+          "name": "_order",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -8732,18 +8632,46 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "has_whats_app": {
+          "name": "has_whats_app",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         }
       },
       "indexes": {
-        "site_header_locales_locale_parent_id_unique": {
-          "name": "site_header_locales_locale_parent_id_unique",
+        "site_settings_contact_more_phones_order_idx": {
+          "name": "site_settings_contact_more_phones_order_idx",
           "columns": [
             {
-              "expression": "_locale",
+              "expression": "_order",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_contact_more_phones_parent_id_idx": {
+          "name": "site_settings_contact_more_phones_parent_id_idx",
+          "columns": [
             {
               "expression": "_parent_id",
               "isExpression": false,
@@ -8751,17 +8679,17 @@
               "nulls": "last"
             }
           ],
-          "isUnique": true,
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
         }
       },
       "foreignKeys": {
-        "site_header_locales_parent_id_fk": {
-          "name": "site_header_locales_parent_id_fk",
-          "tableFrom": "site_header_locales",
-          "tableTo": "site_header",
+        "site_settings_contact_more_phones_parent_id_fk": {
+          "name": "site_settings_contact_more_phones_parent_id_fk",
+          "tableFrom": "site_settings_contact_more_phones",
+          "tableTo": "site_settings",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -8978,19 +8906,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
-        },
-        "contact_mobile_phone": {
-          "name": "contact_mobile_phone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "contact_mobile_has_whats_app": {
-          "name": "contact_mobile_has_whats_app",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         },
         "contact_email": {
           "name": "contact_email",
@@ -9419,15 +9334,6 @@
         "editor"
       ]
     },
-    "public.enum_site_header_logo_size": {
-      "name": "enum_site_header_logo_size",
-      "schema": "public",
-      "values": [
-        "regular",
-        "large",
-        "largest"
-      ]
-    },
     "public.enum_site_settings_social_links_platform": {
       "name": "enum_site_settings_social_links_platform",
       "schema": "public",
@@ -9465,6 +9371,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4c0a6276-ddaa-45d9-ba93-a5a898702dd6",
+  "id": "9f7350a4-351c-4f13-9440-7bcf84abc877",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

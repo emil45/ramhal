@@ -82,6 +82,8 @@ export function BookSummary() {
           </dd>
           <dt>שפת החיבור</dt>
           <dd>{summary.bookLanguage || '—'}</dd>
+          <dt>בחנות</dt>
+          <dd>{summary.shopPlacement}</dd>
           {summary.category && (
             <>
               <dt>קטגוריה</dt>
