@@ -42,6 +42,13 @@ describe('filterCatalogue', () => {
     expect(filterCatalogue(entries, { bookLanguage: 'he' })).toHaveLength(2)
   })
 
+  it('finds a bilingual book under each of its languages', () => {
+    const bilingual = { bookLanguage: 'he-fr', categorySlug: null, title: 'La voix des justes' }
+    expect(filterCatalogue([...entries, bilingual], { bookLanguage: 'he' })).toContain(bilingual)
+    expect(filterCatalogue([...entries, bilingual], { bookLanguage: 'fr' })).toContain(bilingual)
+    expect(filterCatalogue([...entries, bilingual], { bookLanguage: 'he-fr' })).toEqual([bilingual])
+  })
+
   it('combines filters', () => {
     expect(filterCatalogue(entries, { bookLanguage: 'he', query: 'סידור' })).toHaveLength(1)
   })

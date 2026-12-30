@@ -137,7 +137,8 @@ the server started while an editor works.
   The old picture columns on `announcements` and `events` stay, unused, so the version before this can be rolled back to.
 - **News words never fall back to Hebrew**: an announcement or event is on a language's homepage only when its title is
   written in that language (`src/lib/content/homeStream.ts`). With none, the page opens without the stage.
-- **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
+- **Language is a field** (`books.bookLanguage`), never a category. The shop opens on books in the site's
+  own language; a bilingual edition counts under each of its languages (`isInLanguage`). The category filter shows only once
   two real categories exist.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's
   own books and other publishers' (`shelfOf`, `src/lib/books/catalogueView.ts`); the shelf tabs show only

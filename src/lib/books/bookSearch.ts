@@ -1,3 +1,5 @@
+import { isInLanguage } from '@/lib/books/bookLanguages'
+
 // Same quote/gershayim variance as scripts/scrape/reconcile.mjs's
 // normalizeTitle — "רמח״ל" (gershayim), "רמח"ל" (ASCII quote), and "רמחל"
 // (quote dropped) must all match, as must the curly quotes a phone keyboard
@@ -121,7 +123,7 @@ export type CatalogueFilter = {
 export function filterCatalogue<T extends CatalogueEntry>(entries: T[], filter: CatalogueFilter): T[] {
   const inFilters = entries.filter((entry) => {
     if (filter.categorySlug && entry.categorySlug !== filter.categorySlug) return false
-    if (filter.bookLanguage && entry.bookLanguage !== filter.bookLanguage) return false
+    if (filter.bookLanguage && !isInLanguage(entry.bookLanguage, filter.bookLanguage)) return false
     return true
   })
   const normalizedQuery = normalizeForSearch(filter.query ?? '')
