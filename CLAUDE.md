@@ -164,6 +164,8 @@ the server started while an editor works.
   card (`public/brand/share-<locale>.jpg`, 1200×630); a page with its own picture passes it to `shareCard`. The
   Worker's entry turns such a picture into a landscape JPEG (`src/lib/platform/sharePicture.ts`), which `next start`
   does not do.
+- **Search engines**: `/sitemap.xml` and `/robots.txt` come from `src/lib/locale/sitemap.ts`. Books and recorded
+  series join the sitemap by themselves; a new fixed page is added to `CONTENT_PAGES` there.
 - **Prices and totals are computed server-side**; an order snapshots the price paid. Payment status
   and fulfilment status are separate. Payments sit behind `src/lib/payment/paymentProvider.ts`
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider
