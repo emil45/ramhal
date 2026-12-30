@@ -126,7 +126,8 @@ the server started while an editor works.
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,
-  as free text per language. The WhatsApp button shows only once `mobileHasWhatsApp` is ticked. "Contact us" links go to
+  as free text per language. Each of `morePhones` has its own WhatsApp tick,
+  which puts a button beside that number. "Contact us" links go to
   `/contact`, never to a bare `mailto:`, which does nothing on a computer with no mail program.
 - **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
   as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
