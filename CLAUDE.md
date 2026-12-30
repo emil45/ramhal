@@ -120,7 +120,10 @@ width too.
   schedule and a dated event are different models, never one type with an optional date.
 - **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
   as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
-  stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork.
+  stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork. The editor sees
+  one picture box for both (`NewsPictureField`).
+- **News never falls back to Hebrew**: an announcement or event is on a language's homepage only when its title is
+  written in that language (`src/lib/content/homeStream.ts`). With none, the page opens without the stage.
 - **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
   two real categories exist.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's

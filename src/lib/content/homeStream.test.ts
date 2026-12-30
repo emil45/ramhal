@@ -56,6 +56,13 @@ describe('buildNewsStream', () => {
     expect(result.link).toBeNull()
   })
 
+  it('leaves out an item with no title in the language being read, rather than showing it in another', () => {
+    const hebrewOnly = { ...announcement(1, '2026-09-20T10:00:00.000Z'), title: null, displayTitle: 'שיעור חדש' }
+    const blank = { ...event(2, '2026-12-01T10:00:00.000Z'), title: ' ' }
+
+    expect(buildNewsStream([hebrewOnly], [blank, event(3, '2026-12-02T10:00:00.000Z')]).map(({ id }) => id)).toEqual(['3'])
+  })
+
   it('returns an empty stream for empty input', () => {
     expect(buildNewsStream([], [])).toEqual([])
   })
