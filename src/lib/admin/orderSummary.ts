@@ -3,6 +3,7 @@ import { FULFILMENT_STATUSES, PAYMENT_STATUSES } from '../shop/orderStatus.ts'
 import { formatPrice, roundMoney } from '../shop/price.ts'
 import { LOCALE_CONFIG, LOCALES } from '../locale/locale.ts'
 import { formatAdminDateTime } from './adminDateTime.ts'
+import { whatsAppHref } from './customerContact.ts'
 import { isRecord, readText } from './readDocument.ts'
 
 import type { Currency } from '../shop/currency.ts'
@@ -16,7 +17,7 @@ export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; addressLines: s
 export type OrderSummary = {
   orderNumber: number | null
   placedAt: string | null
-  recipient: { name: string; phone: string; email: string }
+  recipient: { name: string; phone: string; email: string; whatsAppHref: string | null }
   /** The language the customer shopped in, so whoever calls them knows what to expect. */
   language: string
   delivery: OrderDelivery
@@ -99,6 +100,8 @@ export function summariseOrder(values: unknown): OrderSummary {
   const fulfilmentStatus = paymentStatus === 'paid' ? (storedFulfilmentStatus ?? 'new') : storedFulfilmentStatus
   const isPickup = order.isPickup === true
   const language = readOption(LOCALES, order.locale)
+  const phone = readText(customer.phone)
+  const destinationCountry = readText(order.destinationCountry)
 
   const items = (Array.isArray(order.lines) ? order.lines : []).filter(isRecord).map((line) => {
     const quantity = readNumber(line.quantity)
@@ -116,7 +119,7 @@ export function summariseOrder(values: unknown): OrderSummary {
         kind: 'post',
         addressLines: [readText(address.line1), readText(address.line2), cityLine].filter(Boolean),
         city: readText(address.city),
-        country: countryName(readText(order.destinationCountry)),
+        country: countryName(destinationCountry),
       }
 
   const shippingCost = readNumber(order.shippingCost)
@@ -127,7 +130,12 @@ export function summariseOrder(values: unknown): OrderSummary {
   return {
     orderNumber: typeof orderNumber === 'number' ? orderNumber : null,
     placedAt: createdAt ? formatAdminDateTime(createdAt) : null,
-    recipient: { name: readText(customer.name), phone: readText(customer.phone), email: readText(customer.email) },
+    recipient: {
+      name: readText(customer.name),
+      phone,
+      email: readText(customer.email),
+      whatsAppHref: whatsAppHref(phone, destinationCountry),
+    },
     language: language ? LOCALE_CONFIG[language].label : '',
     delivery,
     items,

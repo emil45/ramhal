@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { NewsStatusBadge } from './NewsStatusBadge.tsx'
 import { summariseNews } from '../../lib/admin/newsSummary.ts'
+import { DEFAULT_LOCALE } from '../../lib/locale/locale.ts'
 
 import type { NewsSummary as Summary } from '../../lib/admin/newsSummary.ts'
 
@@ -63,20 +64,23 @@ export function NewsSummary() {
 
         {summary.details.length > 0 && <p className="news-summary__details">{summary.details.join(' · ')}</p>}
 
-        <ul className="news-summary__languages">
-          {summary.languages.map((language) => (
-            <li key={language.locale} aria-current={language.locale === editingLocale ? 'true' : undefined}>
-              <strong>{language.label}</strong>
-              <span>{language.title ? <bdi>{language.title}</bdi> : 'אין כותרת'}</span>
-              {language.title && !language.hasText && <span className="news-summary__absent">בלי תוכן</span>}
-              {language.locale === editingLocale ? (
-                <span className="news-summary__editing">עורכים כעת</span>
-              ) : (
-                <a href={`?locale=${language.locale}`}>עריכה ב{language.label}</a>
-              )}
-            </li>
-          ))}
-        </ul>
+        <details className="translations-overview" open={editingLocale !== DEFAULT_LOCALE}>
+          <summary>תרגומים לאנגלית ולצרפתית</summary>
+          <ul className="news-summary__languages">
+            {summary.languages.map((language) => (
+              <li key={language.locale} aria-current={language.locale === editingLocale ? 'true' : undefined}>
+                <strong>{language.label}</strong>
+                <span>{language.title ? <bdi>{language.title}</bdi> : 'אין כותרת'}</span>
+                {language.title && !language.hasText && <span className="news-summary__absent">בלי תוכן</span>}
+                {language.locale === editingLocale ? (
+                  <span className="news-summary__editing">עורכים כעת</span>
+                ) : (
+                  <a href={`?locale=${language.locale}`}>עריכה ב{language.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   )

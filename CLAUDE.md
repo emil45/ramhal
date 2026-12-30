@@ -97,6 +97,15 @@ same site: a payment or an admin sign-in returns to the address it began on (`sr
 `npm run migrate:create -- name` (routed through a Next dev route because Payload's CLI cannot load
 this config under Node: `ERR_REQUIRE_ASYNC_MODULE`), read the generated migration, `npm run db:migrate`.
 
+## Admin
+
+The admin's frame is ours, not Payload's: the menu, search and phone tab bar are in
+`src/components/admin/shell/`, and the styles in `src/app/(payload)/admin-{theme,shell,dashboard,lists,documents}.css`.
+A new collection or global appears in the menu by itself, under its `admin.group`; give it an icon in
+`DestinationIcon.tsx`. Everyday work is in Hebrew: English and French content is reached only through
+׳תרגום׳ on an item (`TranslationMenu`), so link to forms with `inHebrew()`. Check every change at phone
+width too.
+
 ## Content and storefront
 
 - **Saving in `/admin` is publishing**; no drafts, no visibility windows. Every content page is cached

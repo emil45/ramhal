@@ -58,10 +58,10 @@ export const Orders: CollectionConfig = {
     useAsTitle: 'contactName',
     pagination: { defaultLimit: 25 },
     // The order a row is read in when shipping: which order, where it stands, whose,
-    // what goes in the parcel and where to, how much, when. The phone number is
-    // for calling, so it is last. Payment and handling status stay available as
+    // what goes in the parcel and where to, how much, when, and the button that
+    // moves it on. Payment and handling status stay available as
     // separate columns and filters; `stage` is the two read as one.
-    defaultColumns: ['orderNumber', 'stage', 'contactName', 'contents', 'destination', 'formattedTotal', 'createdAt', 'contactPhone'],
+    defaultColumns: ['orderNumber', 'stage', 'contactName', 'contents', 'destination', 'formattedTotal', 'createdAt', 'nextStep'],
     // The placeholder lists top-level fields only, so name and phone are copied up
     // (contactName, contactPhone); the email is still searched, just not named.
     listSearchableFields: ['contactName', 'contactPhone', 'customer.email', 'id'],
@@ -94,7 +94,7 @@ export const Orders: CollectionConfig = {
       // counter that could race or drift.
       name: 'orderNumber',
       type: 'number',
-      label: 'מספר הזמנה',
+      label: 'מספר',
       virtual: true,
       // The summary at the top of the form shows it; kept as a field for the list column.
       admin: { readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
@@ -296,6 +296,13 @@ export const Orders: CollectionConfig = {
         components: { Cell: '/components/admin/OrderStageBadge#OrderStageBadge', Field: '/components/admin/HiddenField#HiddenField' },
       },
       hooks: { afterRead: [({ data }) => (data ? describeOrderStage(data) : null)] },
+    },
+    {
+      // Moves the order on from its row, so a pile of parcels needs no page openings.
+      name: 'nextStep',
+      type: 'ui',
+      label: 'השלב הבא',
+      admin: { components: { Cell: '/components/admin/OrderNextStepCell#OrderNextStepCell' } },
     },
     {
       // What goes in the parcel, for the list; the order page has the full table.

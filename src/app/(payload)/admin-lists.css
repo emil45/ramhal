@@ -1,0 +1,469 @@
+/*
+ * Every collection's list: a search box, one-click views, and the rows on a white
+ * sheet. A whole row opens its item. On a phone each row is a card of its own,
+ * and the picture library is a grid of pictures everywhere.
+ */
+
+/* The page's name is its title; a breadcrumb of one word above it only repeats it. */
+.template-default__wrap:has(> .collection-list, .dashboard) .app-header {
+  display: none;
+}
+
+.collection-list__wrap,
+.dashboard {
+  padding-block-start: 2rem;
+}
+
+/* The column picker and filter builder are a database tool. The one-click
+   views above each list (QuickFilters) do the editor's filtering. */
+.list-controls__toggle-columns,
+.list-controls__toggle-where,
+.list-controls__toggle-sort,
+.list-controls__toggle-group-by,
+.list-controls__where,
+.search-bar .search-bar__actions {
+  display: none;
+}
+
+/* The buttons that shared the search row are hidden above; their empty box is not. */
+.search-bar .search-filter {
+  grid-column: 1 / -1;
+}
+
+.search-bar {
+  gap: 0;
+  max-inline-size: 36rem;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 4px;
+  background: var(--admin-card);
+}
+
+.search-bar .search-filter,
+.search-bar input.search-filter__input {
+  background: none;
+  border: 0;
+}
+
+/* One-click views */
+.quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-block-end: 1rem;
+  border-block-end: 1px solid var(--admin-line);
+}
+
+.quick-filters__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  margin-block-end: -1px;
+  border-block-end: 3px solid transparent;
+  color: var(--theme-elevation-700);
+  text-decoration: none;
+}
+
+.quick-filters__link:hover {
+  color: var(--teal);
+}
+
+.quick-filters__link[aria-current='page'] {
+  border-color: var(--gold);
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+.quick-filters__count {
+  min-inline-size: 1.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  color: var(--teal-deep);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The rows */
+.collection-list .table table {
+  border-collapse: collapse;
+}
+
+.collection-list .table {
+  inset-inline-start: 0;
+  left: 0;
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-card);
+  overflow-x: auto;
+}
+
+.collection-list .table::after {
+  display: none;
+}
+
+.table th {
+  color: var(--theme-elevation-700);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* Payload gives every cell a 150px minimum, which at the larger type pushes a seven-column table
+   past a laptop screen and clips the last column. */
+.table th,
+.table td {
+  min-width: 0;
+  padding-inline: 0.6rem;
+}
+
+.table td {
+  padding-block: 0.7rem;
+  vertical-align: middle;
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: 1.1rem;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 1.1rem;
+}
+
+/* Zebra striping put grey badges on grey rows, where they disappear. */
+.table tbody tr:nth-child(odd) {
+  background: transparent;
+}
+
+.table tbody tr {
+  border-block-start: 1px solid var(--admin-line);
+}
+
+/* The link in the first column stretches over its row, so a click anywhere opens
+   the item; what has a job of its own stays above it. */
+.collection-list .table tbody tr {
+  position: relative;
+}
+
+/* Payload positions every cell, which would keep the link inside its own. */
+.collection-list .table td {
+  position: static;
+}
+
+.collection-list .table td > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.collection-list .table td > a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.collection-list .table tr:hover td > a {
+  color: var(--teal);
+}
+
+.collection-list .table .cell-_select > *,
+.collection-list .table :is(.order-steps, .stock-switch) {
+  position: relative;
+  z-index: 1;
+}
+
+.table tbody tr:hover {
+  background: color-mix(in oklch, var(--teal) 4%, #fff);
+}
+
+/* A phone number or a timestamp broken across two lines is harder to read than a wider column. */
+.left-to-right-cell,
+.date-time-cell,
+.cell-formattedTotal {
+  white-space: nowrap;
+}
+
+/* A list of titles would make every row three lines tall; the full text is in the hover title. */
+.truncated-cell {
+  display: block;
+  max-inline-size: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* With the button that moves an order on, the row of an order has the least room to spare. */
+@media (max-width: 1600px) {
+  .collection-list--orders .truncated-cell {
+    max-inline-size: 11rem;
+  }
+}
+
+.cell-nextStep .admin-button {
+  min-block-size: 2.25rem;
+}
+
+.news-thumbnail {
+  display: block;
+  inline-size: 4.5rem;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* In stock or not, changed from the row */
+.stock-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--admin-negative-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stock-switch[aria-checked='true'] {
+  color: var(--theme-elevation-700);
+  font-weight: 400;
+}
+
+.stock-switch:disabled {
+  opacity: 0.55;
+}
+
+.stock-switch__track {
+  display: flex;
+  inline-size: 2.6rem;
+  block-size: 1.5rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--theme-elevation-450);
+}
+
+.stock-switch__track::before {
+  content: '';
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.stock-switch[aria-checked='true'] .stock-switch__track {
+  justify-content: end;
+  background: var(--teal);
+}
+
+/* The picture library: a picture is found by looking at it, not by the name of its file. */
+.collection-list--media .table {
+  border: 0;
+  background: none;
+}
+
+.collection-list--media .table thead {
+  display: none;
+}
+
+.collection-list--media .table table {
+  display: block;
+}
+
+.collection-list--media .table tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.collection-list--media .table tbody tr {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-card);
+  overflow: hidden;
+}
+
+.collection-list--media .table td {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0 0.75rem 0.5rem;
+  color: var(--theme-elevation-700);
+  font-size: 0.9375rem;
+}
+
+.collection-list--media .table .cell-_select {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  padding: 0;
+}
+
+.collection-list--media .table .cell-filename {
+  padding: 0 0 0.4rem;
+  color: var(--theme-text);
+}
+
+.collection-list--media .table .cell-updatedAt {
+  display: none;
+}
+
+.collection-list--media .table .cell-filename > :is(a, button) {
+  display: block;
+  inline-size: 100%;
+}
+
+.collection-list--media .file {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.collection-list--media .file .file__thumbnail {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  aspect-ratio: 1;
+  min-block-size: 0;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.collection-list--media .file .file__thumbnail img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.collection-list--media .file .file__filename {
+  align-self: stretch;
+  max-inline-size: 100%;
+  margin: 0;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  /* File names are Latin: read from the left, they lose their end when cut, not their beginning. */
+  direction: ltr;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A table of seven columns on a phone shows two and hides the rest off screen, so each row becomes a card. */
+@media (max-width: 768px) {
+  .collection-list__wrap,
+  .dashboard {
+    padding-block-start: 1.25rem;
+  }
+
+  /* One line that scrolls sideways, rather than three rows of links above the first item. */
+  .quick-filters {
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    margin-inline: calc(-1 * var(--gutter-h));
+    padding-inline: var(--gutter-h);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .quick-filters__link {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .collection-list:not(.collection-list--media) .table {
+    border: 0;
+    background: none;
+
+    & thead,
+    & .cell-_select,
+    & td:empty {
+      display: none;
+    }
+
+    & table,
+    & tbody {
+      display: block;
+    }
+
+    & tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.9rem;
+      min-block-size: 4rem;
+      margin-block-end: 0.75rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--admin-line);
+      border-radius: 6px;
+      background: var(--admin-card);
+    }
+
+    & td {
+      max-inline-size: none;
+      padding: 0;
+    }
+
+    & :is(.cell-displayTitle, .cell-title, .cell-contents, .cell-destination, .cell-nextStep) {
+      flex: 0 0 100%;
+    }
+
+    /* The picture stands at the side of the card, whatever column it was. */
+    & tr:has(.cell-cover img, .cell-newsPicture img) {
+      padding-inline-start: 6.5rem;
+    }
+
+    & :is(.cell-cover, .cell-newsPicture) {
+      position: absolute;
+      inset-block-start: 0.9rem;
+      inset-inline-start: 1rem;
+    }
+
+    & .cell-cover img {
+      margin-inline: 1rem;
+    }
+
+    /* Hebrew is the expected title language and adds nothing here; another language carries a badge. */
+    & .cell-displayTitleLocale:not(:has(.admin-badge)) {
+      display: none;
+    }
+  }
+
+  .collection-list--orders .table {
+    & .cell-contactName {
+      order: -2;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    & .cell-stage {
+      order: -1;
+      margin-inline-start: auto;
+    }
+
+    & .cell-nextStep .order-steps {
+      display: grid;
+      margin-block-start: 0.4rem;
+    }
+
+    & .cell-nextStep .admin-button {
+      min-block-size: 2.9rem;
+    }
+
+    & .truncated-cell {
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+  }
+
+  .collection-list--media .table tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
