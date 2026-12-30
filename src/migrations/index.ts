@@ -30,6 +30,7 @@ import * as migration_20261224_171446_news_artwork_and_details from './20261224_
 import * as migration_20261230_144732_one_shekel_price from './20261230_144732_one_shekel_price';
 import * as migration_20261230_151535_contact_page_details from './20261230_151535_contact_page_details';
 import * as migration_20261230_152138_news_pictures_per_language from './20261230_152138_news_pictures_per_language';
+import * as migration_20261230_174744_site_header from './20261230_174744_site_header';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261230_152138_news_pictures_per_language.up,
     down: migration_20261230_152138_news_pictures_per_language.down,
-    name: '20261230_152138_news_pictures_per_language'
+    name: '20261230_152138_news_pictures_per_language',
+  },
+  {
+    up: migration_20261230_174744_site_header.up,
+    down: migration_20261230_174744_site_header.down,
+    name: '20261230_174744_site_header'
   },
 ];

@@ -37,6 +37,7 @@ import { CoursesPage } from './globals/CoursesPage.ts'
 import { ExchangeRates } from './globals/ExchangeRates.ts'
 import { Schedule } from './globals/Schedule.ts'
 import { ShippingRates } from './globals/ShippingRates.ts'
+import { SiteHeader } from './globals/SiteHeader.ts'
 import { SiteSettings } from './globals/SiteSettings.ts'
 import { getGoogleUserInfo, readGoogleSignInConfig } from './lib/auth/googleSignIn.ts'
 import { readAppEnvironment } from './lib/platform/appEnvironment.ts'
@@ -98,7 +99,7 @@ const collections: CollectionConfig[] = [
   .map(hideApiUrl)
   .map(showUnsavedChanges)
 
-const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
+const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
 const databaseUri = requireEnv('DATABASE_URI')
 
 assertDevelopmentDoesNotUseNeon({

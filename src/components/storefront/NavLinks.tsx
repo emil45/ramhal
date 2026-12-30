@@ -14,9 +14,11 @@ export function NavLinks({ links }: { links: NavLink[] }) {
   const pathname = usePathname()
 
   return (
-    <ul className="flex items-center justify-center gap-1.5 ltr:gap-1 ltr:max-[1365px]:gap-0.5">
+    // Inline rather than flex, so that names too long for one line are shared
+    // evenly between two.
+    <ul className="-mx-0.75 text-center text-balance ltr:-mx-0.5 ltr:max-[1365px]:-mx-px">
       {links.map((link) => (
-        <li key={link.href}>
+        <li key={link.href} className="mx-0.75 inline-block align-top ltr:mx-0.5 ltr:max-[1365px]:mx-px">
           <Link
             href={link.href}
             aria-current={isCurrentSection(pathname, link) ? 'page' : undefined}
