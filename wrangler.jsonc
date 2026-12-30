@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ramhal",
-  "main": ".open-next/worker.js",
+  // Wraps the built site (.open-next/worker.js) and keeps resized pictures in the cache.
+  "main": "worker.mjs",
   // The Ramhal account. Pinned so a login that reaches several accounts cannot deploy to another one.
   "account_id": "ba3a8e5c0974fb5b1e037ada8a151a87",
   "compatibility_date": "2026-12-01",
