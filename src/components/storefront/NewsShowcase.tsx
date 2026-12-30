@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { AfterPageLoad } from '@/components/storefront/AfterPageLoad'
 import { NewsDetails } from '@/components/storefront/NewsDetails'
 import { NewsPicture } from '@/components/storefront/NewsPicture'
 import { NewsShowcaseTabs } from '@/components/storefront/NewsShowcaseTabs'
@@ -55,7 +56,13 @@ export function NewsShowcase({ dict, intlTag, items, locale }: NewsShowcaseProps
         ) : null}
         {items.map((item, index) => (
           <TabsLayer key={tabValue(item)} value={tabValue(item)} className="news-panel">
-            <NewsPicture item={item} isFirst={index === 0} />
+            {index === 0 ? (
+              <NewsPicture item={item} isFirst />
+            ) : (
+              <AfterPageLoad>
+                <NewsPicture item={item} isFirst={false} />
+              </AfterPageLoad>
+            )}
             <NewsDetails item={item} dict={dict} locale={locale} intlTag={intlTag} />
           </TabsLayer>
         ))}
