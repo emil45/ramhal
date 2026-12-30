@@ -21,7 +21,10 @@ type StartingZone = {
 const FREE_SHIPPING_FROM_BOOKS = 10
 const DEFAULT_BOOK_WEIGHT_GRAMS = 600
 
-// Starting values, from Israel Post's 2026 price list; an editor changes them under ׳מחירי משלוח׳.
+// Starting values, which an editor changes under ׳מחירי משלוח׳. Israel keeps the ₪30 it charged before for up to
+// 2 kg. Abroad they are Israel Post's counter prices of August 2026, each rounded up to ₪5: an airmail small packet
+// up to 2 kg and an airmail parcel above it. Europe follows France's group up to 2 kg and the dearer British and
+// German one above; the rest of the world follows its dearest country at each weight.
 const STARTING_ZONES: StartingZone[] = [
   {
     name: 'ישראל',
@@ -33,21 +36,21 @@ const STARTING_ZONES: StartingZone[] = [
   {
     name: 'אירופה',
     countries: ['FR', 'BE', 'CH', 'DE', 'IT', 'ES', 'NL', 'AT', 'GB', 'PT', 'LU'],
-    weightPrices: [[500, 60], [1000, 85], [2000, 125], [5000, 230], [10000, 360], [20000, 620]],
+    weightPrices: [[500, 40], [750, 45], [1000, 50], [1500, 65], [2000, 85], [3000, 200], [5000, 255], [10000, 390], [20000, 660]],
     allowPickup: false,
     isDefault: false,
   },
   {
     name: 'ארצות הברית',
     countries: ['US'],
-    weightPrices: [[500, 60], [1000, 85], [2000, 125], [5000, 250], [10000, 400], [20000, 700]],
+    weightPrices: [[500, 50], [750, 65], [1000, 75], [1500, 100], [2000, 125], [3000, 255], [5000, 375], [10000, 665], [20000, 1245]],
     allowPickup: false,
     isDefault: false,
   },
   {
     name: 'שאר העולם',
     countries: ['CA', 'AU', 'ZA', 'BR', 'MX'],
-    weightPrices: [[500, 70], [1000, 105], [2000, 165], [5000, 370], [10000, 650], [20000, 1200]],
+    weightPrices: [[500, 55], [750, 65], [1000, 90], [1500, 110], [2000, 150], [3000, 265], [5000, 385], [10000, 675], [20000, 1255]],
     allowPickup: false,
     isDefault: true,
   },
