@@ -12,6 +12,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { isInLanguage } from '@/lib/books/bookLanguages'
 import { filterCatalogue } from '@/lib/books/bookSearch'
 import {
   defaultBookLanguage,
@@ -137,7 +138,7 @@ export function CatalogueClient({ books, locale }: { books: CatalogueBook[]; loc
   const languageOptions: BookLanguageFilter[] = ['', ...languagesPresent]
 
   const languageCount = (language: string) =>
-    entries.filter((entry) => !language || entry.bookLanguage === language).length
+    entries.filter((entry) => !language || isInLanguage(entry.bookLanguage, language)).length
 
   const goToPage = (nextPage: number) => {
     setPage(nextPage)

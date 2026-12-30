@@ -85,6 +85,16 @@ describe('the book summary at the top of a book', () => {
     expect(summariseBook({ ...HAGGADAH, fromInstitute: false }, RATES).publisher).toBe('הוצאה אחרת')
   })
 
+  it('says where the shop shows the book, since it opens on books in its own language', () => {
+    const placement = (changes: object) => summariseBook({ ...HAGGADAH, ...changes }, RATES).shopPlacement
+    expect(placement({})).toBe('מופיע מיד כשנכנסים לחנות בעברית')
+    expect(placement({ bookLanguage: 'he-fr' })).toBe('מופיע מיד כשנכנסים לחנות בעברית')
+    expect(placement({ bookLanguage: 'fr' })).toContain('מופיע מיד בחנות בצרפתית')
+    expect(placement({ bookLanguage: 'fr' })).toContain('׳כל השפות׳')
+    expect(placement({ bookLanguage: 'en' })).not.toContain('בצרפתית')
+    expect(placement({ inStock: false })).toContain('מוסתר מהחנות')
+  })
+
   it('reads colours, pictures and the sample PDF', () => {
     const summary = summariseBook(HAGGADAH, RATES)
     expect(summary.colours).toEqual([

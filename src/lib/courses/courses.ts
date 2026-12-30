@@ -1,3 +1,5 @@
+import { isInLanguage } from '@/lib/books/bookLanguages'
+
 import type { Book, Series } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
 
@@ -12,8 +14,6 @@ export type Course = {
 }
 
 type BookLanguage = Book['bookLanguage']
-
-const FRENCH_EDITION_LANGUAGES: readonly BookLanguage[] = ['fr', 'he-fr', 'aramaic-fr']
 
 /**
  * A course is entered once, against every edition of its book. The title is
@@ -41,7 +41,7 @@ export function editionForLocale<Edition extends { bookLanguage: BookLanguage }>
   editions: readonly Edition[],
   locale: Locale,
 ): Edition | undefined {
-  const isFrench = (edition: Edition) => FRENCH_EDITION_LANGUAGES.includes(edition.bookLanguage)
+  const isFrench = (edition: Edition) => isInLanguage(edition.bookLanguage, 'fr')
   const preferred = locale === 'fr' ? editions.find(isFrench) : editions.find((edition) => !isFrench(edition))
   return preferred ?? editions[0]
 }
