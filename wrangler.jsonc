@@ -6,6 +6,11 @@
   "account_id": "ba3a8e5c0974fb5b1e037ada8a151a87",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Both reach the same site; src/middleware.ts sends everything but www on to www.
+  "routes": [
+    { "pattern": "www.ramhal.com", "custom_domain": true },
+    { "pattern": "ramhal.com", "custom_domain": true }
+  ],
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
@@ -21,8 +26,8 @@
   ],
   // Everything secret is a Worker secret (`wrangler secret put`). See .env.example for each variable.
   "vars": {
-    "APP_ENV": "demo",
-    "SERVER_URL": "https://ramhal.ramhal.workers.dev",
+    "APP_ENV": "production",
+    "SERVER_URL": "https://www.ramhal.com",
     "PAYMENT_PROVIDER": "grow,paypal",
     "PAYPAL_ENV": "live",
     "GROW_VAT_TYPE": "exempt",
