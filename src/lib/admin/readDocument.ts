@@ -52,3 +52,12 @@ export function hasWrittenText(node: unknown): boolean {
   const children = isRecord(node.root) ? [node.root] : Array.isArray(node.children) ? node.children : []
   return children.some(hasWrittenText)
 }
+
+/** The documents of a REST list answer, by id. */
+export function readDocumentsById(answer: unknown): Map<number, Record<string, unknown>> {
+  const documents = new Map<number, Record<string, unknown>>()
+  for (const document of isRecord(answer) ? readRecords(answer.docs) : []) {
+    if (typeof document.id === 'number') documents.set(document.id, document)
+  }
+  return documents
+}
