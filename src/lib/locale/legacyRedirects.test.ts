@@ -50,7 +50,7 @@ describe('isLegacyHost', () => {
     null,
     '',
     'localhost:3000',
-    'ramhal-theta.vercel.app',
+    'ramhal.ramhal.workers.dev',
     'notramhal.com',
     'ramhal.com.example.org',
     'enramhal.com',
@@ -91,7 +91,7 @@ describe('the committed redirect table', () => {
 
   it('does not redirect the pages of the retired domains, the current host or a path it does not list', () => {
     const [[source]] = Object.entries(legacyRedirects)
-    expect(findLegacyRedirect(legacyRedirects, 'ramhal-theta.vercel.app', source)).toBeNull()
+    expect(findLegacyRedirect(legacyRedirects, 'ramhal.ramhal.workers.dev', source)).toBeNull()
     expect(findLegacyRedirect(legacyRedirects, 'www.frramhal.com', source)).toBeNull()
     expect(findLegacyRedirect(legacyRedirects, 'enramhal.com', source)).toBeNull()
     expect(findLegacyRedirect(legacyRedirects, 'www.ramhal.com', '/vayera.html')).toBeNull()

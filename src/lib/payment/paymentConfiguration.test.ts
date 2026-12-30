@@ -31,6 +31,14 @@ describe('parsePaymentProviderNames', () => {
     expect(() => parsePaymentProviderNames('paypal,stripe')).toThrow(/"stripe".*Known: mock, paypal, grow/)
   })
 
+  it('takes no online payment when told so explicitly', () => {
+    expect(parsePaymentProviderNames('none')).toEqual([])
+  })
+
+  it('rejects "none" next to a provider', () => {
+    expect(() => parsePaymentProviderNames('none,paypal')).toThrow(/"none"/)
+  })
+
   it('rejects an empty list', () => {
     expect(() => parsePaymentProviderNames(' , ')).toThrow(/names no payment provider/)
   })

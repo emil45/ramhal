@@ -2,7 +2,7 @@ import type { Currency } from '@/lib/shop/currency'
 
 // Hebrew at the root, no prefix; English and French prefixed. Adding a
 // fourth locale means adding one entry here and
-// src/proxy.ts, which rewrites an unprefixed request onto /he.
+// src/middleware.ts, which rewrites an unprefixed request onto /he.
 export const LOCALES = ['he', 'en', 'fr'] as const
 
 export type Locale = (typeof LOCALES)[number]

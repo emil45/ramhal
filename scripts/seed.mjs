@@ -3,7 +3,7 @@
 // builds the smallest Payload config that can run src/seed.ts: loading the full
 // application config outside Next currently hits the Payload/Next CLI bugs
 // recorded in CLAUDE.md, while seeding from the application's
-// onInit hook would repeat on every cold Vercel function instance.
+// onInit hook would repeat on every cold start.
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { buildConfig, getPayload } from 'payload'
 
@@ -17,7 +17,7 @@ import { seed } from '../src/seed.ts'
 try {
   process.loadEnvFile('.env')
 } catch {
-  // Vercel and CI provide variables through the process environment.
+  // CI provides variables through the process environment.
 }
 
 const connectionString = process.env.DATABASE_URI

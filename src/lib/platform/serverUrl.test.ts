@@ -7,24 +7,24 @@ afterEach(() => {
 })
 
 describe('parseServerUrl', () => {
-  it.each(['http://localhost:3000', 'https://ramhal-theta.vercel.app'])('accepts %s', (value) => {
+  it.each(['http://localhost:3000', 'https://ramhal.ramhal.workers.dev'])('accepts %s', (value) => {
     expect(parseServerUrl(value)).toBe(value)
   })
 
   it('refuses a value with no protocol', () => {
-    expect(() => parseServerUrl('ramhal-theta.vercel.app')).toThrow(/http:\/\/ or https:\/\//)
+    expect(() => parseServerUrl('ramhal.ramhal.workers.dev')).toThrow(/http:\/\/ or https:\/\//)
   })
 
   it('refuses a trailing slash, which the OAuth plugin cannot append to', () => {
-    expect(() => parseServerUrl('https://ramhal-theta.vercel.app/')).toThrow(/trailing slash/)
+    expect(() => parseServerUrl('https://ramhal.ramhal.workers.dev/')).toThrow(/trailing slash/)
   })
 })
 
 describe('readServerUrl', () => {
   it('reads SERVER_URL from the environment', () => {
-    vi.stubEnv('SERVER_URL', 'https://ramhal-theta.vercel.app')
+    vi.stubEnv('SERVER_URL', 'https://ramhal.ramhal.workers.dev')
 
-    expect(readServerUrl()).toBe('https://ramhal-theta.vercel.app')
+    expect(readServerUrl()).toBe('https://ramhal.ramhal.workers.dev')
   })
 
   it('fails loudly when SERVER_URL is unset', () => {

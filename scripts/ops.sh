@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs a command with everything in .env exported, which the platform CLIs (neon, vercel) need and
+# Runs a command with everything in .env exported, which the platform CLIs (neon) need and
 # a plain shell does not have. Nothing has to be exported in a shell profile.
 #   scripts/ops.sh neon projects list --org-id <id>
 set -eu

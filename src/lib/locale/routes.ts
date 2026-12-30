@@ -12,7 +12,7 @@ export const BOOK_SEGMENT: Record<Locale, string> = { he: 'ספר', en: 'book', 
 export const CATALOGUE_SEGMENT: Record<Locale, string> = { he: 'ספרים', en: 'books', fr: 'livres' }
 
 /** Hebrew carries no prefix; every other locale is prefixed — see
- * src/proxy.ts, which rewrites the unprefixed request onto /he. */
+ * src/middleware.ts, which rewrites the unprefixed request onto /he. */
 export function localePath(locale: Locale, path: string): string {
   const suffix = path === '/' ? '' : path
   return locale === 'he' ? suffix || '/' : `/${locale}${suffix}`

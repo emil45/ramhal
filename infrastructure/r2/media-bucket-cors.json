@@ -3,7 +3,7 @@
     {
       "id": "admin-direct-upload",
       "allowed": {
-        "origins": ["https://ramhal-theta.vercel.app"],
+        "origins": ["https://ramhal.ramhal.workers.dev", "https://www.ramhal.com"],
         "methods": ["PUT"],
         "headers": ["Content-Type"]
       },

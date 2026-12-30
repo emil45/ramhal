@@ -7,6 +7,7 @@ export function GoogleSignInLink() {
   return (
     <div className="google-sign-in">
       <h1 className="google-sign-in__title">כניסה לניהול האתר</h1>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- an API redirect, not a page */}
       <a className="google-sign-in__button" href={GOOGLE_AUTHORIZE_PATH}>
         <span className="google-sign-in__mark" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 48 48">

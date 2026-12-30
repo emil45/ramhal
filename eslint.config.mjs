@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".open-next/**",
+    ".wrangler/**",
   ]),
   {
     // Payload generates every migration with `{ payload, req }` parameters, used or not.

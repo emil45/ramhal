@@ -21,9 +21,8 @@ import { localePath } from '@/lib/locale/routes'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { getShippingZones } from '@/lib/shop/shippingData'
 
-// Set by Vercel's edge from the visitor's IP; absent locally and on a preview
-// without it, in which case the language's country is used.
-const VISITOR_COUNTRY_HEADER = 'x-vercel-ip-country'
+// Set by Cloudflare from the visitor's IP; absent under `next dev`, in which case the language's country is used.
+const VISITOR_COUNTRY_HEADER = 'cf-ipcountry'
 
 // Reads the session cookie, so it can never be statically generated.
 export const dynamic = 'force-dynamic'

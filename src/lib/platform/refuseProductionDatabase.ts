@@ -21,9 +21,9 @@ export function assertNotProductionDatabase(host: string, guidance: string): voi
   }
 }
 
-// Neon is only ever reached by Vercel's deployed app
-//: its free plan meters network transfer for the whole
-// project, and local work, builds and tests used to exhaust it.
+// Neon is only ever reached by the deployed site and by publishing it: its free
+// plan meters network transfer for the whole project, and local work, builds and
+// tests used to exhaust it.
 const NEON_HOST_SUFFIX = '.neon.tech'
 
 /** The one command-scoped escape hatch for a script that mutates production
