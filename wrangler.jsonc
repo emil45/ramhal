@@ -23,7 +23,8 @@
   "vars": {
     "APP_ENV": "demo",
     "SERVER_URL": "https://ramhal.ramhal.workers.dev",
-    "PAYMENT_PROVIDER": "none",
+    "PAYMENT_PROVIDER": "grow",
+    "GROW_VAT_TYPE": "regular",
     "PAYPAL_DONATION_URL_HE": "https://www.paypal.com/donate/?hosted_button_id=M27WYEMUWTN74",
     "PAYPAL_DONATION_URL_EN": "https://www.paypal.com/donate/?hosted_button_id=KCYFJ3CLAS39E",
     "PAYPAL_DONATION_URL_FR": "https://www.paypal.com/donate/?hosted_button_id=Q5XFCUXYEV5QU"
