@@ -60,8 +60,8 @@ export function Header({ dict, locale }: { dict: Dictionary; locale: Locale }) {
           <Image
             src="/logo.png"
             alt=""
-            width={362}
-            height={512}
+            width={128}
+            height={181}
             className="h-14 w-auto min-[380px]:h-16 sm:h-[4.5rem] xl:h-24"
             priority
           />
