@@ -22,11 +22,12 @@ import { collectBookImages } from '@/lib/books/bookImages'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
 import { shelfOf } from '@/lib/books/catalogueView'
-import { BOOK_SEGMENT, cataloguePath, contactPath, recordedSeriesPath } from '@/lib/locale/routes'
+import { BOOK_SEGMENT, bookPath, cataloguePath, contactPath, recordedSeriesPath } from '@/lib/locale/routes'
 import { excerpt } from '@/lib/content/excerpt'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
 import { bookSharePicture } from '@/lib/platform/sharePicture'
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWor
     title: book.displayTitle,
     description: excerpt(book.description) ?? book.subtitle ?? getDictionary(locale).home.tagline,
     openGraph: shareCard(locale, bookSharePicture(cover)),
+    alternates: pageAddresses(locale, (target) => bookPath(target, book.urlSlug)),
   }
 }
 

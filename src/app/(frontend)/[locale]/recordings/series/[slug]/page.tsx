@@ -11,7 +11,8 @@ import { editionForLocale } from '@/lib/courses/courses'
 import { describeSeries } from '@/lib/courses/recordings'
 import { getRecordedSeriesBySlug, getRecordedSeriesSlugs } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALES } from '@/lib/locale/locale'
-import { bookPath, recordingsPath } from '@/lib/locale/routes'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { bookPath, recordedSeriesPath, recordingsPath } from '@/lib/locale/routes'
 
 export async function generateStaticParams() {
   const slugs = await getRecordedSeriesSlugs()
@@ -24,7 +25,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/recordin
   const found = await getRecordedSeriesBySlug(decodeURIComponent(slug))
   if (!found) return {}
   const dict = getDictionary(locale)
-  return { title: `${found.series.title} · ${dict.recordings.title}` }
+  return {
+    title: `${found.series.title} · ${dict.recordings.title}`,
+    alternates: pageAddresses(locale, (target) => recordedSeriesPath(target, found.series.slug)),
+  }
 }
 
 export default async function RecordedSeriesPage({ params }: PageProps<'/[locale]/recordings/series/[slug]'>) {

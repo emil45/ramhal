@@ -6,12 +6,18 @@ import { RecordedSeriesBrowser } from '@/components/storefront/RecordedSeriesBro
 import { shelveRecordedSeries } from '@/lib/courses/recordings'
 import { getRecordedSeries } from '@/lib/courses/recordingsData'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { recordingsPath } from '@/lib/locale/routes'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/recordings'>): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const dict = getDictionary(locale)
-  return { title: dict.recordings.title, description: dict.recordings.lead }
+  return {
+    title: dict.recordings.title,
+    description: dict.recordings.lead,
+    alternates: pageAddresses(locale, recordingsPath),
+  }
 }
 
 export default async function RecordingsPage({ params }: PageProps<'/[locale]/recordings'>) {

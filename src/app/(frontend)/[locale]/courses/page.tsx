@@ -16,7 +16,8 @@ import { editionForLocale } from '@/lib/courses/courses'
 import { getCourses, getCoursesPageText } from '@/lib/courses/coursesData'
 import { playlistUrl, playlistVideoUrl, videoThumbnailUrl } from '@/lib/courses/youtubeLinks'
 import { isLocale } from '@/lib/locale/locale'
-import { bookPath } from '@/lib/locale/routes'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { bookPath, coursesPath } from '@/lib/locale/routes'
 
 const CONTENT = {
   he: { youtubeChannel: 'לערוץ ביוטיוב', seriesTitle: 'סדרות השיעורים', book: 'הספר בחנות' },
@@ -28,7 +29,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses'
   const { locale } = await params
   if (!isLocale(locale)) return {}
   const pageText = await getCoursesPageText(locale)
-  return { title: pageText.title, description: pageText.metaDescription }
+  return {
+    title: pageText.title,
+    description: pageText.metaDescription,
+    alternates: pageAddresses(locale, coursesPath),
+  }
 }
 
 export default async function CoursesPage({ params }: PageProps<'/[locale]/courses'>) {

@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { shareCard } from '@/app/(frontend)/shareCard'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
 import { photographSharePicture } from '@/lib/platform/sharePicture'
 import { groupPageSections } from '@/lib/content/pageSections'
 import { getPageBySlug } from '@/lib/content/pagesData'
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/beit-ram
     title: page.title ?? undefined,
     description: page.metaDescription ?? undefined,
     openGraph: shareCard(locale, photographSharePicture(photograph)),
+    alternates: pageAddresses(locale, (target) => localePath(target, '/beit-ramhal')),
   }
 }
 

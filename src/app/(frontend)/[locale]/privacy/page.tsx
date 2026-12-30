@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { localePath } from '@/lib/locale/routes'
 
 const CONTENT = {
   he: {
@@ -44,7 +46,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/privacy'
   const { locale } = await params
   if (!isLocale(locale)) return {}
 
-  return { title: CONTENT[locale].title, description: CONTENT[locale].metadataDescription }
+  return {
+    title: CONTENT[locale].title,
+    description: CONTENT[locale].metadataDescription,
+    alternates: pageAddresses(locale, (target) => localePath(target, '/privacy')),
+  }
 }
 
 export default async function PrivacyPage({ params }: PageProps<'/[locale]/privacy'>) {

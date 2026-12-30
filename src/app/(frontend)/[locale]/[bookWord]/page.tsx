@@ -5,7 +5,8 @@ import { CatalogueClient } from '@/components/storefront/CatalogueClient'
 import { sortCatalogue } from '@/lib/books/availability'
 import { getCatalogueBooks } from '@/lib/books/booksData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
-import { CATALOGUE_SEGMENT } from '@/lib/locale/routes'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { CATALOGUE_SEGMENT, cataloguePath } from '@/lib/locale/routes'
 
 import type { Metadata } from 'next'
 
@@ -18,7 +19,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWor
   if (!isLocale(locale) || decodeURIComponent(bookWord) !== CATALOGUE_SEGMENT[locale]) return {}
 
   const dict = getDictionary(locale)
-  return { title: dict.catalogue.title, description: dict.catalogue.intro }
+  return {
+    title: dict.catalogue.title,
+    description: dict.catalogue.intro,
+    alternates: pageAddresses(locale, cataloguePath),
+  }
 }
 
 export default async function CataloguePage({ params }: PageProps<'/[locale]/[bookWord]'>) {
