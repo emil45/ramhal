@@ -2,7 +2,8 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
 import { sql } from '@payloadcms/db-postgres'
 
 // The one mobile number becomes the first row of a list, so the institute can add more, each with its own
-// WhatsApp mark. The two old columns can go: no published version of the site ever read them.
+// WhatsApp mark. The two old columns stay, unused by this version: the one before it reads them for the
+// footer of every page, both while this one is being published and after a rollback.
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TABLE "site_settings_contact_more_phones" (
@@ -19,23 +20,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 
   INSERT INTO "site_settings_contact_more_phones" ("_order", "_parent_id", "id", "number", "has_whats_app")
   SELECT 1, "id", left(md5(random()::text), 24), "contact_mobile_phone", "contact_mobile_has_whats_app"
-  FROM "site_settings" WHERE "contact_mobile_phone" <> '';
-
-  ALTER TABLE "site_settings" DROP COLUMN "contact_mobile_phone";
-  ALTER TABLE "site_settings" DROP COLUMN "contact_mobile_has_whats_app";`)
+  FROM "site_settings" WHERE "contact_mobile_phone" <> '';`)
 }
 
-/** Keeps the first number only: the old columns hold one. */
+/** Forgets the numbers added since; the old columns still hold the one from before. */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
-  await db.execute(sql`
-
-  ALTER TABLE "site_settings" ADD COLUMN "contact_mobile_phone" varchar;
-  ALTER TABLE "site_settings" ADD COLUMN "contact_mobile_has_whats_app" boolean DEFAULT false;
-
-  UPDATE "site_settings"
-  SET "contact_mobile_phone" = "phones"."number", "contact_mobile_has_whats_app" = "phones"."has_whats_app"
-  FROM "site_settings_contact_more_phones" AS "phones"
-  WHERE "phones"."_parent_id" = "site_settings"."id" AND "phones"."_order" = 1;
-
-  DROP TABLE "site_settings_contact_more_phones" CASCADE;`)
+  await db.execute(sql`DROP TABLE "site_settings_contact_more_phones" CASCADE;`)
 }
