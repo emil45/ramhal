@@ -26,7 +26,7 @@ import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { findShippingZone } from '@/lib/shop/shipping'
-import { getShippingZones } from '@/lib/shop/shippingData'
+import { getShippingRules } from '@/lib/shop/shippingData'
 import { selectSale } from '@/lib/shop/salePrice'
 
 const RELATED_BOOK_COUNT = 4
@@ -50,16 +50,16 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   const dict = getDictionary(locale)
   const [book, contact] = await Promise.all([getCatalogueBookBySlug(locale, slug), getContactDetails(locale)])
   if (!book) notFound()
-  const [courses, recordedSeries, relatedCandidates, shippingZones] = await Promise.all([
+  const [courses, recordedSeries, relatedCandidates, shippingRules] = await Promise.all([
     getCoursesForBook(locale, book.id),
     getRecordedSeriesForBook(book.id),
     getRelatedBooks(locale, book),
-    getShippingZones(),
+    getShippingRules(),
   ])
 
   const { currency, estimatedShippingCountry } = LOCALE_CONFIG[locale]
   const relatedBooks = selectFeaturedBooks(relatedCandidates, currency, RELATED_BOOK_COUNT)
-  const shippingZone = findShippingZone(shippingZones, estimatedShippingCountry)
+  const shippingZone = findShippingZone(shippingRules.zones, estimatedShippingCountry)
   const sale = selectSale(book, currency)
   const publisher = book.publisherName ?? (shelfOf(book) === 'institute' ? dict.book.publisherValue : null)
   const purchasable = isPurchasable(book, currency)

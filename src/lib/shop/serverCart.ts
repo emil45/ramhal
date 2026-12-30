@@ -6,18 +6,21 @@ import { cookies } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { findBookColor } from '@/lib/books/bookColors'
+import { bookPrices } from '@/lib/shop/bookPrices'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 
+import type { BookPrice } from '@/lib/shop/bookPrices'
 import type { BookColor } from '@/lib/books/bookColors'
 import type { Book, Cart } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
 
 // httpOnly, server-only session cookie — not localStorage, so checkout and
-// the count-based shipping tiers can both read the cart from the server.
+// the shipping calculation can both read the cart from the server.
 const CART_COOKIE = 'ramhal_cart_session'
 const CART_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 180 // 180 days
 
 export type CartLine = {
-  book: Book
+  book: Book & { prices: BookPrice[] }
   /** Null for a book sold in one colour, and for a colour the book no longer offers. */
   color: BookColor | null
   quantity: number
@@ -75,12 +78,14 @@ export async function getCartLines(locale: Locale): Promise<CartLine[]> {
   const sessionId = await readSessionId()
   if (!sessionId) return []
 
-  const cart = await findCartBySessionId(sessionId, locale)
+  const [cart, rates] = await Promise.all([findCartBySessionId(sessionId, locale), getExchangeRates()])
   if (!cart) return []
 
-  return (cart.items ?? [])
-    .filter((item): item is typeof item & { book: Book } => typeof item.book === 'object' && item.book !== null)
-    .map((item) => ({ book: item.book, color: findBookColor(item.book.colors, item.colorId), quantity: item.quantity }))
+  return (cart.items ?? []).flatMap(({ book, colorId, quantity }) =>
+    typeof book === 'object' && book !== null
+      ? [{ book: { ...book, prices: bookPrices(book, rates) }, color: findBookColor(book.colors, colorId), quantity }]
+      : [],
+  )
 }
 
 export type CartItem = {

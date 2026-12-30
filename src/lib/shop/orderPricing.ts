@@ -1,16 +1,19 @@
-import { cartUnits } from '@/lib/shop/cart'
+import { cartParcel } from '@/lib/shop/cart'
 import { isOutOfStock, isPurchasable } from '@/lib/books/availability'
 import { roundMoney, selectPrice } from '@/lib/shop/price'
-import { calculateShipping, zoneServesCurrency } from '@/lib/shop/shipping'
+import { rateUsedFor } from '@/lib/shop/exchangeRates'
+import { calculateShipping, servedCountries } from '@/lib/shop/shipping'
 
 import type { Currency } from '@/lib/shop/currency'
-import type { ShippingQuote, ShippingZone } from '@/lib/shop/shipping'
+import type { ExchangeRates } from '@/lib/shop/exchangeRates'
+import type { ShippingQuote, ShippingRules } from '@/lib/shop/shipping'
 
 export type PricingBook = {
   id: number
   title: string
   prices: { amount: number; currency: string }[]
   shippingUnits: number
+  weightGrams?: number | null
   inStock?: boolean | null
 }
 
@@ -36,6 +39,9 @@ export type PricedOrder = {
   subtotal: number
   shippingCost: number
   total: number
+  /** Shekels per unit of `currency` when the order was placed; null for an order in shekels. */
+  exchangeRate: number | null
+  shippingWeightGrams: number
   shippingZone: string
   destinationCountry: string
   isPickup: boolean
@@ -52,19 +58,6 @@ export type CheckoutProblem =
   | { kind: 'pickup-not-available' }
 
 export type PricingResult = { ok: true; order: PricedOrder } | { ok: false; problem: CheckoutProblem }
-
-/**
- * Countries a customer paying in this currency can ship to: every country of
- * every zone that quotes shipping in it. The currency follows the site
- * language and the destination is the customer's own choice, so a French
- * reader in Israel pays in euros for Israeli shipping. Only countries the
- * zones list explicitly are offered: the son controls who the shop ships to by
- * editing the zones, and a zone's `isDefault` fallback is for the cart's
- * estimate, not an open invitation to every country.
- */
-export function countriesServedInCurrency(zones: ShippingZone[], currency: Currency): string[] {
-  return zones.filter((zone) => zoneServesCurrency(zone, currency)).flatMap((zone) => zone.countries)
-}
 
 /** Self-pickup is free; the checkout page and the server both price shipping
  * through this, so the total the customer sees is the total the server
@@ -85,9 +78,11 @@ export function priceOrder(input: {
   destinationCountry: string
   isPickup: boolean
   lines: PricingLine[]
-  zones: ShippingZone[]
+  rates: ExchangeRates
+  shippingRules: ShippingRules
 }): PricingResult {
-  const { currency, destinationCountry, isPickup, lines, zones } = input
+  const { currency, destinationCountry, isPickup, lines, rates, shippingRules } = input
+  const { zones, defaultBookWeightGrams } = shippingRules
 
   if (lines.length === 0) return { ok: false, problem: { kind: 'empty-cart' } }
 
@@ -98,11 +93,12 @@ export function priceOrder(input: {
     }
   }
 
-  if (!countriesServedInCurrency(zones, currency).includes(destinationCountry)) {
+  if (!servedCountries(zones).includes(destinationCountry)) {
     return { ok: false, problem: { kind: 'destination-not-served' } }
   }
 
-  const quote = calculateShipping(zones, { countryCode: destinationCountry, units: cartUnits(lines), currency })
+  const parcel = cartParcel(lines, defaultBookWeightGrams)
+  const quote = calculateShipping(zones, { countryCode: destinationCountry, parcel, currency }, rates)
   if (isPickup && !quote.allowPickup) return { ok: false, problem: { kind: 'pickup-not-available' } }
 
   const snapshots = lines.map(({ book, quantity }): OrderLineSnapshot => {
@@ -131,6 +127,8 @@ export function priceOrder(input: {
       subtotal,
       shippingCost,
       total: roundMoney(subtotal + shippingCost),
+      exchangeRate: rateUsedFor(currency, rates),
+      shippingWeightGrams: parcel.weightGrams,
       shippingZone: quote.zoneName,
       destinationCountry,
       isPickup,

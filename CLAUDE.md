@@ -128,7 +128,12 @@ width too.
   once both hold a book. The name of another publisher goes in `publisherName`.
 - **Out of stock hides a book.** `books.inStock` off removes it from every list on the site; its own page still
   opens for old links, says so, and cannot be ordered (`IN_STOCK`, `src/lib/books/booksData.ts`).
-- **A sale is display only.** `prices[].compareAtAmount` is shown crossed out beside `amount`, which is
+- **One price per book, in shekels** (`books.price`), for the book alone. Dollars and euros are worked out
+  from it at the saved rates (׳שערי מטבע׳, `exchangeRates`) and rounded up to a whole unit (`bookPrices`,
+  `src/lib/shop/bookPrices.ts`). Never store a price per currency. A book with no price is shown, not sold.
+  An order keeps its own amounts and the rate it was placed at. The old `books_prices` and
+  `shipping_settings*` tables stay in the database, unused, so the version before this can be rolled back to.
+- **A sale is display only.** `priceBeforeSale` is shown crossed out beside `price`, which is
   always what the cart and the order charge (`selectSale`, `src/lib/shop/salePrice.ts`). `markedNew`
   shows a "new" label until an editor unticks it, puts the book first in the shop's default order and
   leads the homepage’s ׳מן הקטלוג׳ shelf (`sortCatalogue`, `selectHomeBooks`).
@@ -146,8 +151,10 @@ width too.
   and fulfilment status are separate. Payments sit behind `src/lib/payment/paymentProvider.ts`
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider
   (`choosePaymentProvider.ts`): Grow, through Make (`docs/grow-make-scenarios.md`), for shekel orders to Israel from an
-  Israeli mobile; PayPal for the rest. Shipping is zoned
-  (Israel / Europe / rest of world), tiered by item count, free above ten books and on pickup.
+  Israeli mobile; PayPal for the rest. Shipping is a line
+  of its own, never part of a book's price: shekels by destination zone and parcel weight (׳מחירי משלוח׳,
+  `shippingRates`), converted like book prices, free from ten books up and on pickup. A book nobody has
+  weighed counts at the default weight. The cart asks for the country, so it shows the real amount.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.
 - **Legacy URLs**: only `ramhal.com` (apex and `www`) redirects; `enramhal.com` and `frramhal.com` are
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a

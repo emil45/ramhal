@@ -1,17 +1,31 @@
 import { roundMoney, selectPrice } from '@/lib/shop/price'
 
 import type { Currency } from '@/lib/shop/currency'
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { Parcel, ShippingZone } from '@/lib/shop/shipping'
+
+type PostedBook = { shippingUnits: number; weightGrams?: number | null }
+
+type PostedLine = { book: PostedBook; quantity: number }
 
 type CartLine = {
-  book: { prices: { amount: number; currency: string }[]; shippingUnits: number }
+  book: { prices: { amount: number; currency: string }[] }
   quantity: number
 }
 
-/** Total shipping units in the cart — what src/lib/shop/shipping.ts's tiers and
- * free-shipping threshold count against, not number of line items. */
-export function cartUnits(lines: CartLine[]): number {
-  return lines.reduce((sum, line) => sum + line.book.shippingUnits * line.quantity, 0)
+/** What a book weighs for shipping. One nobody has weighed counts as the
+ * standard weight for each book in it, so an unweighed seven-volume set is not
+ * posted at the price of a single book. */
+function bookWeightGrams(book: PostedBook, defaultBookWeightGrams: number): number {
+  return book.weightGrams ?? book.shippingUnits * defaultBookWeightGrams
+}
+
+/** The cart as something to post: how many books it counts as, for free
+ * shipping, and what it weighs, for the price. */
+export function cartParcel(lines: PostedLine[], defaultBookWeightGrams: number): Parcel {
+  return {
+    units: lines.reduce((sum, { book, quantity }) => sum + book.shippingUnits * quantity, 0),
+    weightGrams: lines.reduce((sum, { book, quantity }) => sum + bookWeightGrams(book, defaultBookWeightGrams) * quantity, 0),
+  }
 }
 
 /**

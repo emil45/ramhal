@@ -44,7 +44,7 @@ async function orderExists(orderId: number): Promise<boolean> {
 
 beforeAll(async () => {
   const payload = await getPayload({ config })
-  books.push(await createTestBook(run, { prices: [{ currency: 'ILS', amount: BOOK_PRICE }] }))
+  books.push(await createTestBook(run, { price: BOOK_PRICE }))
   admin = await payload.create({ collection: 'users', data: { email: `admin-${run.id}@example.invalid`, role: 'admin' } })
   editor = await payload.create({ collection: 'users', data: { email: `editor-${run.id}@example.invalid`, role: 'editor' } })
   users.push(admin, editor)

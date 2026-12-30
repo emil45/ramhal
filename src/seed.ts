@@ -15,9 +15,6 @@ const CATEGORIES: { slug: string; title: LocalizedText }[] = [
   },
 ]
 
-const EUROPE_COUNTRIES = ['FR', 'BE', 'CH', 'DE', 'IT', 'ES', 'NL', 'AT', 'GB', 'PT', 'LU']
-const REST_OF_WORLD_COUNTRIES = ['US', 'CA', 'AU', 'ZA', 'BR', 'MX']
-
 /**
  * Creates the category by slug if it does not already exist. Does nothing
  * otherwise — a category the son has since retitled must survive every
@@ -40,50 +37,6 @@ async function upsertCategory(payload: Payload, entry: (typeof CATEGORIES)[numbe
   })
   await payload.update({ collection: 'categories', id: created.id, locale: 'en', data: { title: entry.title.en }, context: SKIP_STOREFRONT_REVALIDATION })
   await payload.update({ collection: 'categories', id: created.id, locale: 'fr', data: { title: entry.title.fr }, context: SKIP_STOREFRONT_REVALIDATION })
-}
-
-/**
- * Writes the default zones only when none exist yet. A zone the son has
- * since edited (or deleted) must survive every later boot untouched. The
- * amounts outside each zone's home currency are placeholders for local and
- * demo databases; the real rates are the son's to set in the admin.
- */
-async function seedShippingSettings(payload: Payload): Promise<void> {
-  const existing = await payload.findGlobal({ slug: 'shippingSettings' })
-  if (existing.zones && existing.zones.length > 0) return
-
-  await payload.updateGlobal({
-    slug: 'shippingSettings',
-    data: {
-      zones: [
-        {
-          name: 'ישראל',
-          countries: ['IL'],
-          tiers: [{ minUnits: 0, amounts: [{ currency: 'ILS', amount: 30 }, { currency: 'EUR', amount: 8 }, { currency: 'USD', amount: 9 }] }],
-          freeAboveUnits: 10,
-          allowPickup: true,
-          isDefault: false,
-        },
-        {
-          name: 'אירופה',
-          countries: EUROPE_COUNTRIES,
-          tiers: [{ minUnits: 0, amounts: [{ currency: 'ILS', amount: 190 }, { currency: 'EUR', amount: 50 }, { currency: 'USD', amount: 55 }] }],
-          freeAboveUnits: 10,
-          allowPickup: false,
-          isDefault: false,
-        },
-        {
-          name: 'שאר העולם',
-          countries: REST_OF_WORLD_COUNTRIES,
-          tiers: [{ minUnits: 0, amounts: [{ currency: 'ILS', amount: 310 }, { currency: 'EUR', amount: 80 }, { currency: 'USD', amount: 86 }] }],
-          freeAboveUnits: 10,
-          allowPickup: false,
-          isDefault: true,
-        },
-      ],
-    },
-    context: SKIP_STOREFRONT_REVALIDATION,
-  })
 }
 
 /**
@@ -174,7 +127,6 @@ export async function seed(payload: Payload): Promise<void> {
   for (const category of CATEGORIES) {
     await upsertCategory(payload, category)
   }
-  await seedShippingSettings(payload)
   await seedSchedule(payload)
   await seedContactDetails(payload)
   await seedSocialLinks(payload)

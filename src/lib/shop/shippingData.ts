@@ -3,18 +3,21 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { ShippingRules } from '@/lib/shop/shipping'
 
-export async function getShippingZones(): Promise<ShippingZone[]> {
+export async function getShippingRules(): Promise<ShippingRules> {
   const payload = await getPayload({ config })
-  const settings = await payload.findGlobal({ slug: 'shippingSettings' })
+  const { defaultBookWeightGrams, zones } = await payload.findGlobal({ slug: 'shippingRates' })
 
-  return settings.zones.map((zone) => ({
-    name: zone.name,
-    countries: zone.countries,
-    tiers: zone.tiers,
-    freeAboveUnits: zone.freeAboveUnits ?? null,
-    allowPickup: zone.allowPickup ?? false,
-    isDefault: zone.isDefault ?? false,
-  }))
+  return {
+    defaultBookWeightGrams,
+    zones: zones.map((zone) => ({
+      name: zone.name,
+      countries: zone.countries,
+      weightPrices: zone.weightPrices.map(({ upToGrams, price }) => ({ upToGrams, price })),
+      freeAboveUnits: zone.freeAboveUnits ?? null,
+      allowPickup: zone.allowPickup ?? false,
+      isDefault: zone.isDefault ?? false,
+    })),
+  }
 }

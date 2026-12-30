@@ -1,23 +1,34 @@
+import { convertFromShekels } from '@/lib/shop/exchangeRates'
+
 import type { Currency } from '@/lib/shop/currency'
+import type { ExchangeRates } from '@/lib/shop/exchangeRates'
 
-export type ShippingAmount = {
-  currency: Currency
-  amount: number
-}
-
-export type ShippingTier = {
-  minUnits: number
-  /** One amount per currency the zone ships in; see `zoneServesCurrency`. */
-  amounts: ShippingAmount[]
+/** What a parcel up to this weight costs to send, in shekels. */
+export type WeightPrice = {
+  upToGrams: number
+  price: number
 }
 
 export type ShippingZone = {
   name: string
   countries: string[]
-  tiers: ShippingTier[]
+  weightPrices: WeightPrice[]
   freeAboveUnits: number | null
   allowPickup: boolean
   isDefault: boolean
+}
+
+/** Everything an editor sets about shipping. */
+export type ShippingRules = {
+  zones: ShippingZone[]
+  /** What a book nobody has weighed yet counts as, packing included. */
+  defaultBookWeightGrams: number
+}
+
+/** What the cart holds, as far as posting it is concerned. */
+export type Parcel = {
+  units: number
+  weightGrams: number
 }
 
 export type ShippingQuote = {
@@ -25,21 +36,6 @@ export type ShippingQuote = {
   currency: Currency
   amount: number
   allowPickup: boolean
-}
-
-function amountInCurrency(tier: ShippingTier, currency: Currency): number | null {
-  const match = tier.amounts.find((candidate) => candidate.currency === currency)
-  return match ? match.amount : null
-}
-
-/**
- * Whether the zone can quote shipping in this currency. Every tier must carry
- * an amount for it: a tier without one would leave some carts unpriced. The
- * currency is the customer's (it follows the site language), the zone is the
- * destination's, so the two are independent.
- */
-export function zoneServesCurrency(zone: Pick<ShippingZone, 'tiers'>, currency: Currency): boolean {
-  return zone.tiers.every((tier) => amountInCurrency(tier, currency) !== null)
 }
 
 /**
@@ -55,38 +51,48 @@ export function findShippingZone(zones: ShippingZone[], countryCode: string): Sh
 }
 
 /**
- * Resolves the shipping cost for a cart, in the currency the customer pays in.
- * The matching zone is the one whose `countries` includes the destination; an
- * unrecognised country falls back to the zone flagged `isDefault`. Within a
- * zone, the matching tier is the highest `minUnits` that does not exceed the
- * cart's unit count, unless the cart clears `freeAboveUnits`, in which case
- * shipping is free.
+ * Countries a customer can ship to. Only those the zones list explicitly: the
+ * son controls who the shop ships to by editing the zones, and a zone's
+ * `isDefault` fallback is for estimates, not an open invitation to every country.
+ */
+export function servedCountries(zones: ShippingZone[]): string[] {
+  return zones.flatMap((zone) => zone.countries)
+}
+
+/**
+ * The shekel price of a weight: the lightest step that covers it. Anything
+ * heavier than the heaviest step is sent as several parcels, all but the last
+ * of them full.
+ */
+function priceForWeight(zone: Pick<ShippingZone, 'name' | 'weightPrices'>, weightGrams: number): number {
+  const steps = [...zone.weightPrices].sort((a, b) => a.upToGrams - b.upToGrams)
+  const heaviest = steps.at(-1)
+  if (!heaviest) throw new Error(`Zone "${zone.name}" has no shipping prices.`)
+
+  const fullParcels = Math.max(0, Math.ceil(weightGrams / heaviest.upToGrams) - 1)
+  const remainingGrams = weightGrams - fullParcels * heaviest.upToGrams
+  const lastParcel = steps.find((step) => step.upToGrams >= remainingGrams) ?? heaviest
+  return fullParcels * heaviest.price + lastParcel.price
+}
+
+/**
+ * What posting a parcel to a country costs the customer, in the currency they
+ * pay in. Priced in shekels by weight, then converted exactly as book prices
+ * are; free from the zone's `freeAboveUnits` books up.
  */
 export function calculateShipping(
   zones: ShippingZone[],
-  destination: { countryCode: string; units: number; currency: Currency },
+  destination: { countryCode: string; parcel: Parcel; currency: Currency },
+  rates: ExchangeRates,
 ): ShippingQuote {
-  const zone = findShippingZone(zones, destination.countryCode)
+  const { countryCode, parcel, currency } = destination
+  const zone = findShippingZone(zones, countryCode)
+  const isFree = zone.freeAboveUnits !== null && parcel.units >= zone.freeAboveUnits
 
-  const { currency } = destination
-
-  if (zone.freeAboveUnits !== null && destination.units >= zone.freeAboveUnits) {
-    return { zoneName: zone.name, currency, amount: 0, allowPickup: zone.allowPickup }
+  return {
+    zoneName: zone.name,
+    currency,
+    amount: isFree ? 0 : convertFromShekels(priceForWeight(zone, parcel.weightGrams), currency, rates),
+    allowPickup: zone.allowPickup,
   }
-
-  const tier = [...zone.tiers]
-    .sort((a, b) => a.minUnits - b.minUnits)
-    .filter((candidate) => candidate.minUnits <= destination.units)
-    .at(-1)
-
-  if (!tier) {
-    throw new Error(`Zone "${zone.name}" has no tier covering ${destination.units} unit(s).`)
-  }
-
-  const amount = amountInCurrency(tier, currency)
-  if (amount === null) {
-    throw new Error(`Zone "${zone.name}" has no ${currency} shipping amount for ${destination.units} unit(s).`)
-  }
-
-  return { zoneName: zone.name, currency, amount, allowPickup: zone.allowPickup }
 }

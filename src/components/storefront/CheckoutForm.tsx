@@ -24,7 +24,8 @@ import type { CheckoutFormField } from '@/lib/shop/checkoutForm'
 import type { ComponentProps } from 'react'
 import type { Locale } from '@/lib/locale/locale'
 import type { PlaceOrderProblem } from '@/lib/shop/placeOrder'
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { ExchangeRates } from '@/lib/shop/exchangeRates'
+import type { Parcel, ShippingZone } from '@/lib/shop/shipping'
 
 type CheckoutFormProps = {
   countries: { code: string; name: string }[]
@@ -32,12 +33,13 @@ type CheckoutFormProps = {
   defaultCountry: string | undefined
   lines: { bookId: number; colorId: string | null; title: string; quantity: number; unitPrice: number }[]
   locale: Locale
+  parcel: Parcel
+  rates: ExchangeRates
   subtotal: number
-  units: number
   zones: ShippingZone[]
 }
 
-export function CheckoutForm({ countries, currency, defaultCountry, lines, locale, subtotal, units, zones }: CheckoutFormProps) {
+export function CheckoutForm({ countries, currency, defaultCountry, lines, locale, parcel, rates, subtotal, zones }: CheckoutFormProps) {
   // See CatalogueClient's comment: dict holds functions, which can't cross
   // the server→client prop boundary, so it's computed here instead of
   // passed down.
@@ -48,7 +50,7 @@ export function CheckoutForm({ countries, currency, defaultCountry, lines, local
   const [countryCode, setCountryCode] = useState(defaultCountry ?? '')
   const [isPickup, setIsPickup] = useState(false)
 
-  const quote = calculateShipping(zones, { countryCode, units, currency })
+  const quote = calculateShipping(zones, { countryCode, parcel, currency }, rates)
   const pickupAllowed = quote.allowPickup
   const pickupChosen = isPickup && pickupAllowed
   const shippingCost = orderShippingCost(quote, pickupChosen)

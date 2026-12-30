@@ -273,6 +273,20 @@ export const Orders: CollectionConfig = {
           min: 0,
           ...setByServerOnly(MAJOR_UNITS_NOTE),
         },
+        {
+          // The order's own amounts never move with the rate; this records what
+          // they were worked out from. Empty for shekels and for older orders.
+          name: 'exchangeRate',
+          type: 'number',
+          label: 'שער המטבע בעת ההזמנה',
+          ...setByServerOnly('כמה שקלים שוותה יחידה אחת של המטבע. ריק בהזמנה בשקלים.'),
+        },
+        {
+          name: 'shippingWeightGrams',
+          type: 'number',
+          label: 'משקל לחישוב המשלוח (גרם)',
+          ...setByServerOnly(),
+        },
         { name: 'shippingZone', type: 'text', label: 'אזור משלוח', required: true, ...setByServerOnly() },
         { name: 'destinationCountry', type: 'text', label: 'מדינת יעד', required: true, ...setByServerOnly() },
         {

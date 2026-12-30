@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import { cartSubtotal, cartUnits, unitsUntilFreeShipping } from '@/lib/shop/cart'
+import { cartParcel, cartSubtotal, unitsUntilFreeShipping } from '@/lib/shop/cart'
 
-const book = (amount: number, currency: string, shippingUnits = 1) => ({
-  prices: [{ amount, currency }],
-  shippingUnits,
-})
+const book = (amount: number, currency: string) => ({ prices: [{ amount, currency }] })
 
-describe('cartUnits', () => {
-  it('sums shippingUnits across quantities, not line count', () => {
+describe('cartParcel', () => {
+  const DEFAULT_WEIGHT = 600
+
+  it('counts books and weight across quantities, not lines', () => {
     const lines = [
-      { book: book(5500, 'ILS', 2), quantity: 3 }, // 6 units
-      { book: book(3000, 'ILS', 1), quantity: 1 }, // 1 unit
+      { book: { shippingUnits: 1, weightGrams: 450 }, quantity: 3 },
+      { book: { shippingUnits: 1, weightGrams: 1200 }, quantity: 1 },
     ]
-    expect(cartUnits(lines)).toBe(7)
+    expect(cartParcel(lines, DEFAULT_WEIGHT)).toEqual({ units: 4, weightGrams: 450 * 3 + 1200 })
+  })
+
+  it('counts a book nobody has weighed at the standard weight', () => {
+    expect(cartParcel([{ book: { shippingUnits: 1, weightGrams: null }, quantity: 2 }], DEFAULT_WEIGHT)).toEqual({ units: 2, weightGrams: 1200 })
+  })
+
+  it('counts an unweighed set as the number of books it stands for', () => {
+    expect(cartParcel([{ book: { shippingUnits: 7 }, quantity: 1 }], DEFAULT_WEIGHT)).toEqual({ units: 7, weightGrams: 4200 })
   })
 })
 

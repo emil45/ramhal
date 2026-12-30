@@ -20,7 +20,7 @@ type LocaleConfig = {
   /**
    * A representative country for the shipping estimate shown before
    * checkout, when the real destination is still unknown — one per locale's
-   * dominant shipping zone (src/lib/shop/shipping.ts, src/seed.ts's zones).
+   * dominant shipping zone (src/lib/shop/shipping.ts).
    */
   estimatedShippingCountry: string
   /** BCP 47 tag for Intl formatting (numbers, currency, dates). */

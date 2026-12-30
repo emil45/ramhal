@@ -2,6 +2,7 @@ import { ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { CartDestination } from '@/components/storefront/CartDestination'
 import { CartLineControls } from '@/components/storefront/CartLineControls'
 import { CoverImage } from '@/components/storefront/CoverImage'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
@@ -11,11 +12,13 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empt
 import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { collectBookImages } from '@/lib/books/bookImages'
-import { cartSubtotal, cartUnits, unitsUntilFreeShipping } from '@/lib/shop/cart'
-import { calculateShipping } from '@/lib/shop/shipping'
-import { getShippingZones } from '@/lib/shop/shippingData'
+import { cartParcel, cartSubtotal, unitsUntilFreeShipping } from '@/lib/shop/cart'
+import { getDestinationChoice } from '@/lib/shop/destinationData'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
+import { calculateShipping, findShippingZone } from '@/lib/shop/shipping'
+import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
-import { formatPrice, selectPrice } from '@/lib/shop/price'
+import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
 import { bookPath, cataloguePath, localePath } from '@/lib/locale/routes'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { cn } from '@/lib/utils'
@@ -24,14 +27,14 @@ import { cn } from '@/lib/utils'
 // shop half of the site is always dynamic.
 export const dynamic = 'force-dynamic'
 
-export default async function CartPage({ params }: PageProps<'/[locale]/cart'>) {
+export default async function CartPage({ params, searchParams }: PageProps<'/[locale]/cart'>) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
   const dict = getDictionary(locale)
-  const { currency, estimatedShippingCountry } = LOCALE_CONFIG[locale]
+  const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, zones] = await Promise.all([getCartLines(locale), getShippingZones()])
+  const [lines, rates, { defaultBookWeightGrams, zones }] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
 
   if (lines.length === 0) {
     return (
@@ -52,11 +55,13 @@ export default async function CartPage({ params }: PageProps<'/[locale]/cart'>) 
     )
   }
 
-  const units = cartUnits(lines)
+  const { countries, countryCode } = await getDestinationChoice(locale, zones, (await searchParams).country)
+  if (!countryCode) throw new Error('The shipping rates list no country to ship to.')
+
+  const parcel = cartParcel(lines, defaultBookWeightGrams)
   const subtotal = cartSubtotal(lines, currency)
-  const shipping = calculateShipping(zones, { countryCode: estimatedShippingCountry, units, currency })
-  const zone = zones.find((z) => z.name === shipping.zoneName) ?? null
-  const remainingForFreeShipping = zone ? unitsUntilFreeShipping(zone, units) : null
+  const shipping = calculateShipping(zones, { countryCode, parcel, currency }, rates)
+  const remainingForFreeShipping = unitsUntilFreeShipping(findShippingZone(zones, countryCode), parcel.units)
   const money = (amount: number) => formatPrice(amount, currency, locale)
 
   return (
@@ -122,11 +127,11 @@ export default async function CartPage({ params }: PageProps<'/[locale]/cart'>) 
               <span className="text-muted-foreground">{dict.cart.subtotal}</span>
               <span className="font-medium tabular-nums">{money(subtotal)}</span>
             </div>
+            <CartDestination countries={countries} countryCode={countryCode} label={dict.cart.shipTo} />
             <div className="flex justify-between">
-              <span className="text-muted-foreground">{dict.cart.shippingEstimate}</span>
-              <span className="font-medium tabular-nums">{money(shipping.amount)}</span>
+              <span className="text-muted-foreground">{dict.checkout.shipping}</span>
+              <span className="font-medium tabular-nums">{shipping.amount === 0 ? dict.checkout.shippingFree : money(shipping.amount)}</span>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">{dict.cart.shippingEstimateNote}</p>
 
             {remainingForFreeShipping !== null && (
               <p className="rounded-sm bg-study-paper px-3 py-2 font-medium text-teal-deep">
@@ -137,11 +142,11 @@ export default async function CartPage({ params }: PageProps<'/[locale]/cart'>) 
             <Separator />
             <div className="flex items-baseline justify-between text-base font-semibold">
               <span>{dict.cart.total}</span>
-              <span className="text-xl tabular-nums text-teal-deep">{money(subtotal + shipping.amount)}</span>
+              <span className="text-xl tabular-nums text-teal-deep">{money(roundMoney(subtotal + shipping.amount))}</span>
             </div>
           </CardContent>
           <CardFooter>
-            <Link href={localePath(locale, '/checkout')} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            <Link href={`${localePath(locale, '/checkout')}?country=${countryCode}`} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
               {dict.cart.proceedToCheckout}
             </Link>
           </CardFooter>

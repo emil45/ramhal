@@ -5,9 +5,8 @@ import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
 import { bookPreviewPath } from '../lib/admin/adminPreview.ts'
 import { BOOK_LANGUAGES } from '../lib/books/bookLanguages.ts'
-import { CURRENCIES } from '../lib/shop/currency.ts'
-import { validateCompareAtAmount } from '../lib/admin/validateCompareAtAmount.ts'
 import { validateMoneyAmount } from '../lib/admin/validateMoneyAmount.ts'
+import { validatePriceBeforeSale } from '../lib/admin/validatePriceBeforeSale.ts'
 import { validateSwatch } from '../lib/admin/validateSwatch.ts'
 
 import type { CollectionConfig } from 'payload'
@@ -22,6 +21,9 @@ const REVIEW_REASONS = [
   { label: 'שפה לא ודאית', value: 'language-uncertain' },
   { label: 'מחיר אפס', value: 'zero-price' },
 ]
+
+// Never zero: a book without a price is one nobody can buy, not a free one.
+const LOWEST_BOOK_PRICE = 1
 
 // Each book is a work, not a SKU — see CLAUDE.md.
 export const Books: CollectionConfig = {
@@ -40,7 +42,7 @@ export const Books: CollectionConfig = {
     // displayTitle must be first: Payload links only the first defaultColumns
     // entry to the edit view (buildColumnState isLinkedColumn), so this is
     // what makes a row title clickable.
-    defaultColumns: ['displayTitle', 'cover', 'bookLanguage', 'prices', 'inStock'],
+    defaultColumns: ['displayTitle', 'cover', 'bookLanguage', 'price', 'inStock'],
     pagination: { defaultLimit: 25 },
     components: {
       beforeListTable: ['/components/admin/BookQuickFilters#BookQuickFilters'],
@@ -216,55 +218,42 @@ export const Books: CollectionConfig = {
           description: 'מה הספר עולה, האם אפשר להזמין אותו, ואיך הוא מוצג בחנות.',
           fields: [
             {
-              name: 'prices',
-              type: 'array',
-              label: 'מחירים',
-              labels: { singular: 'מחיר', plural: 'מחירים' },
-              required: true,
-              minRows: 1,
-              admin: {
-                description: 'מחיר אחד לכל מטבע. ספר בלי מחיר במטבע מסוים מוצג, אבל אי אפשר לקנות אותו במטבע הזה.',
-                components: {
-                  Cell: '/components/admin/PriceList#PriceList',
-                  RowLabel: '/components/admin/PriceRowLabel#PriceRowLabel',
-                },
-              },
+              type: 'row',
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'currency',
-                      type: 'select',
-                      label: 'מטבע',
-                      required: true,
-                      options: CURRENCIES.map((currency) => ({ label: currency, value: currency })),
-                    },
-                    {
-                      name: 'amount',
-                      type: 'number',
-                      label: 'סכום',
-                      required: true,
-                      min: 0,
-                      validate: validateMoneyAmount,
-                      admin: {
-                        description: 'עד שתי ספרות עשרוניות, למשל 55 או 55.50.',
-                      },
-                    },
-                    {
-                      // Display only: the cart and the order always charge `amount`.
-                      name: 'compareAtAmount',
-                      type: 'number',
-                      label: 'מחיר לפני מבצע',
-                      min: 0,
-                      validate: validateCompareAtAmount,
-                      admin: {
-                        description: 'לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את הסכום בפועל, עם תווית ׳מבצע׳.',
-                      },
-                    },
-                  ],
+                  // Shekels, the only price anyone enters. Dollars and euros are
+                  // worked out from it (src/lib/shop/bookPrices.ts), and shipping
+                  // is always charged separately. Optional: a book without a price
+                  // is shown in the shop but cannot be bought.
+                  name: 'price',
+                  type: 'number',
+                  label: 'מחיר בשקלים',
+                  min: LOWEST_BOOK_PRICE,
+                  validate: validateMoneyAmount,
+                  admin: {
+                    description: 'מחיר הספר עצמו, בלי משלוח. ספר בלי מחיר מוצג באתר, אבל אי אפשר לקנות אותו.',
+                    components: { Cell: '/components/admin/ShekelPriceCell#ShekelPriceCell' },
+                  },
+                },
+                {
+                  // Display only: the cart and the order always charge `price`.
+                  name: 'priceBeforeSale',
+                  type: 'number',
+                  label: 'מחיר לפני מבצע',
+                  min: LOWEST_BOOK_PRICE,
+                  validate: validatePriceBeforeSale,
+                  admin: {
+                    description: 'לא חובה. כשממולא, האתר מציג את המחיר הזה מחוק ולידו את המחיר בפועל, עם תווית ׳מבצע׳.',
+                  },
                 },
               ],
+            },
+            {
+              // What the price above comes to in every currency, before saving.
+              name: 'pricePreview',
+              type: 'ui',
+              label: 'המחיר באתר',
+              admin: { components: { Field: '/components/admin/PricePreview#PricePreview' } },
             },
             {
               name: 'inStock',
@@ -295,14 +284,25 @@ export const Books: CollectionConfig = {
               },
             },
             {
+              // Empty until someone weighs the book; shipping then counts it at the
+              // weight set in the shipping rates (bookWeightGrams, src/lib/shop/cart.ts).
+              name: 'weightGrams',
+              type: 'number',
+              label: 'משקל (גרם)',
+              min: 1,
+              admin: {
+                description: 'משקל הספר כולל אריזה, לחישוב המשלוח. אם ריק, מחושב לפי המשקל הקבוע ב׳מחירי משלוח׳.',
+              },
+            },
+            {
               name: 'shippingUnits',
               type: 'number',
-              label: 'יחידות משלוח',
+              label: 'נחשב כמספר ספרים',
               required: true,
               defaultValue: 1,
               min: 1,
               admin: {
-                description: 'כמה יחידות משלוח סופר הספר הזה בחישוב עלות המשלוח (בדרך כלל 1).',
+                description: 'לכמה ספרים נחשב הפריט הזה, גם במשלוח חינם וגם במשקל כשלא נשקל. בדרך כלל 1; לסט של שבעה כרכים 7.',
               },
             },
           ],

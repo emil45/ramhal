@@ -1,130 +1,91 @@
 import { describe, expect, it } from 'vitest'
 
-import { calculateShipping, findShippingZone, zoneServesCurrency, type ShippingTier, type ShippingZone } from '@/lib/shop/shipping'
+import { calculateShipping, findShippingZone, servedCountries } from '@/lib/shop/shipping'
 
-const amounts = (ils: number, eur: number, usd: number): ShippingTier['amounts'] => [
-  { currency: 'ILS', amount: ils },
-  { currency: 'EUR', amount: eur },
-  { currency: 'USD', amount: usd },
-]
+import type { ShippingZone } from '@/lib/shop/shipping'
 
-// Israel ₪30 / €8 / $9 with free self-pickup, Europe €50 / ₪190 / $55,
-// the rest of the world $86 / ₪310 / €80, free shipping above 10 units
-// everywhere. Every zone quotes in every currency.
+const rates = { USD: 3.2, EUR: 3.5 }
+
 const zones: ShippingZone[] = [
   {
     name: 'ישראל',
     countries: ['IL'],
-    tiers: [{ minUnits: 0, amounts: amounts(30, 8, 9) }],
+    weightPrices: [{ upToGrams: 20_000, price: 30 }],
     freeAboveUnits: 10,
     allowPickup: true,
     isDefault: false,
   },
   {
     name: 'אירופה',
-    countries: ['FR', 'DE', 'GB'],
-    tiers: [{ minUnits: 0, amounts: amounts(190, 50, 55) }],
-    freeAboveUnits: 10,
+    countries: ['FR', 'BE'],
+    // Out of order on purpose: an editor may add a lighter step last.
+    weightPrices: [
+      { upToGrams: 2000, price: 126 },
+      { upToGrams: 1000, price: 84 },
+    ],
+    freeAboveUnits: null,
     allowPickup: false,
     isDefault: false,
   },
   {
     name: 'שאר העולם',
-    countries: ['US', 'CA'],
-    tiers: [{ minUnits: 0, amounts: amounts(310, 80, 86) }],
+    countries: ['US'],
+    weightPrices: [{ upToGrams: 2000, price: 160 }],
     freeAboveUnits: 10,
     allowPickup: false,
     isDefault: true,
   },
 ]
 
+const parcelOf = (weightGrams: number, units = 1) => ({ units, weightGrams })
+
 describe('calculateShipping', () => {
-  it('charges the tier amount below the free threshold', () => {
-    const quote = calculateShipping(zones, { countryCode: 'IL', units: 1, currency: 'ILS' })
-    expect(quote).toEqual({ zoneName: 'ישראל', currency: 'ILS', amount: 30, allowPickup: true })
+  it('charges the lightest step that covers the parcel, at the boundary', () => {
+    const toFrance = (weightGrams: number) =>
+      calculateShipping(zones, { countryCode: 'FR', parcel: parcelOf(weightGrams), currency: 'ILS' }, rates).amount
+
+    expect(toFrance(600)).toBe(84)
+    expect(toFrance(1000)).toBe(84)
+    expect(toFrance(1001)).toBe(126)
   })
 
-  it('quotes the destination zone in the customer currency, whatever the destination', () => {
-    const frenchReaderInIsrael = calculateShipping(zones, { countryCode: 'IL', units: 1, currency: 'EUR' })
-    const englishReaderInFrance = calculateShipping(zones, { countryCode: 'FR', units: 1, currency: 'USD' })
-    const hebrewReaderInTheUnitedStates = calculateShipping(zones, { countryCode: 'US', units: 1, currency: 'ILS' })
+  it('sends what is heavier than the heaviest step as several parcels', () => {
+    const toFrance = (weightGrams: number) =>
+      calculateShipping(zones, { countryCode: 'FR', parcel: parcelOf(weightGrams), currency: 'ILS' }, rates).amount
 
-    expect(frenchReaderInIsrael).toMatchObject({ zoneName: 'ישראל', currency: 'EUR', amount: 8 })
-    expect(englishReaderInFrance).toMatchObject({ zoneName: 'אירופה', currency: 'USD', amount: 55 })
-    expect(hebrewReaderInTheUnitedStates).toMatchObject({ zoneName: 'שאר העולם', currency: 'ILS', amount: 310 })
+    expect(toFrance(2500)).toBe(126 + 84)
+    expect(toFrance(4000)).toBe(126 * 2)
+    expect(toFrance(4001)).toBe(126 * 2 + 84)
   })
 
-  it('picks the highest tier whose minUnits does not exceed the cart, at the boundary', () => {
-    const tieredZones: ShippingZone[] = [
-      {
-        name: 'ישראל',
-        countries: ['IL'],
-        tiers: [
-          { minUnits: 0, amounts: amounts(30, 8, 9) },
-          { minUnits: 5, amounts: amounts(20, 5, 6) },
-        ],
-        freeAboveUnits: 10,
-        allowPickup: true,
-        isDefault: true,
-      },
-    ]
+  it('quotes the destination in the customer currency, whatever the destination', () => {
+    const frenchReaderInIsrael = calculateShipping(zones, { countryCode: 'IL', parcel: parcelOf(600), currency: 'EUR' }, rates)
+    const hebrewReaderInTheUnitedStates = calculateShipping(zones, { countryCode: 'US', parcel: parcelOf(600), currency: 'ILS' }, rates)
+    const englishReaderInTheUnitedStates = calculateShipping(zones, { countryCode: 'US', parcel: parcelOf(600), currency: 'USD' }, rates)
 
-    expect(calculateShipping(tieredZones, { countryCode: 'IL', units: 4, currency: 'EUR' }).amount).toBe(8)
-    expect(calculateShipping(tieredZones, { countryCode: 'IL', units: 5, currency: 'EUR' }).amount).toBe(5)
+    expect(frenchReaderInIsrael).toEqual({ zoneName: 'ישראל', currency: 'EUR', amount: 9, allowPickup: true })
+    expect(hebrewReaderInTheUnitedStates).toMatchObject({ zoneName: 'שאר העולם', amount: 160 })
+    expect(englishReaderInTheUnitedStates).toMatchObject({ zoneName: 'שאר העולם', amount: 50 })
   })
 
-  it('is free at and above freeAboveUnits', () => {
-    const atThreshold = calculateShipping(zones, { countryCode: 'FR', units: 10, currency: 'EUR' })
-    const aboveThreshold = calculateShipping(zones, { countryCode: 'FR', units: 11, currency: 'EUR' })
+  it('is free from freeAboveUnits books up, and never where the zone sets no threshold', () => {
+    const quote = (countryCode: string, units: number) =>
+      calculateShipping(zones, { countryCode, parcel: parcelOf(600, units), currency: 'ILS' }, rates).amount
 
-    expect(atThreshold.amount).toBe(0)
-    expect(aboveThreshold.amount).toBe(0)
+    expect(quote('IL', 9)).toBe(30)
+    expect(quote('IL', 10)).toBe(0)
+    expect(quote('FR', 50)).toBe(84)
   })
 
-  it('falls back to the zone flagged isDefault for an unrecognised country', () => {
-    const quote = calculateShipping(zones, { countryCode: 'ZZ', units: 1, currency: 'USD' })
-    expect(quote).toEqual({ zoneName: 'שאר העולם', currency: 'USD', amount: 86, allowPickup: false })
-  })
-
-  it('refuses to guess an amount for a currency the zone does not quote', () => {
-    const shekelOnly: ShippingZone[] = [
-      {
-        name: 'ישראל',
-        countries: ['IL'],
-        tiers: [{ minUnits: 0, amounts: [{ currency: 'ILS', amount: 30 }] }],
-        freeAboveUnits: null,
-        allowPickup: true,
-        isDefault: true,
-      },
-    ]
-
-    expect(() => calculateShipping(shekelOnly, { countryCode: 'IL', units: 1, currency: 'EUR' })).toThrow(/EUR/)
+  it('refuses a zone with no prices rather than shipping for nothing', () => {
+    const unpriced = [{ ...zones[0], weightPrices: [] }]
+    expect(() => calculateShipping(unpriced, { countryCode: 'IL', parcel: parcelOf(600), currency: 'ILS' }, rates)).toThrow(/ישראל/)
   })
 })
 
-describe('zoneServesCurrency', () => {
-  it('is true when every tier carries an amount in the currency', () => {
-    expect(
-      zoneServesCurrency(
-        {
-          tiers: [
-            { minUnits: 0, amounts: amounts(1, 1, 1) },
-            { minUnits: 5, amounts: amounts(1, 1, 1) },
-          ],
-        },
-        'EUR',
-      ),
-    ).toBe(true)
-  })
-
-  it('is false when any tier lacks the currency, since some carts would be unpriced', () => {
-    const tiers = [
-      { minUnits: 0, amounts: amounts(1, 1, 1) },
-      { minUnits: 5, amounts: [{ currency: 'ILS' as const, amount: 1 }] },
-    ]
-
-    expect(zoneServesCurrency({ tiers }, 'ILS')).toBe(true)
-    expect(zoneServesCurrency({ tiers }, 'EUR')).toBe(false)
+describe('servedCountries', () => {
+  it('lists the countries of every zone', () => {
+    expect(servedCountries(zones)).toEqual(['IL', 'FR', 'BE', 'US'])
   })
 })
 

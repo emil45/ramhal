@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { shippingTierRowLabel, shippingZoneRowLabel } from '@/lib/admin/shippingRowLabel'
+import { shippingZoneRowLabel, weightPriceRowLabel } from '@/lib/admin/shippingRowLabel'
 import { formatPrice } from '@/lib/shop/price'
 
 describe('what a closed shipping zone says', () => {
   it('names the zone and what is special about it', () => {
-    expect(shippingZoneRowLabel({ name: 'ישראל', freeAboveUnits: 10, allowPickup: true, isDefault: false })).toBe('ישראל · חינם מ־10 יחידות · איסוף עצמי')
+    expect(shippingZoneRowLabel({ name: 'ישראל', freeAboveUnits: 10, allowPickup: true, isDefault: false })).toBe('ישראל · חינם מ־10 ספרים · איסוף עצמי')
     expect(shippingZoneRowLabel({ name: 'שאר העולם', freeAboveUnits: null, isDefault: true })).toBe('שאר העולם · ברירת מחדל')
   })
 
@@ -14,21 +14,16 @@ describe('what a closed shipping zone says', () => {
   })
 })
 
-describe('what a closed price step says', () => {
-  const amounts = [
-    { currency: 'ILS', amount: 30 },
-    { currency: 'EUR', amount: null },
-  ]
-
-  it('gives the first unit it applies to and the prices already filled in', () => {
-    expect(shippingTierRowLabel({ minUnits: 3, amounts })).toBe(`מ־3 יחידות · ${formatPrice(30, 'ILS', 'he')}`)
+describe('what a closed weight price says', () => {
+  it('gives the weight and the price', () => {
+    expect(weightPriceRowLabel({ upToGrams: 500, price: 60 })).toBe(`עד 500 גרם · ${formatPrice(60, 'ILS', 'he')}`)
   })
 
-  it('says a step that starts at zero in words', () => {
-    expect(shippingTierRowLabel({ minUnits: 0, amounts: [] })).toBe('מהיחידה הראשונה')
+  it('gives the weight alone until there is a price', () => {
+    expect(weightPriceRowLabel({ upToGrams: 500 })).toBe('עד 500 גרם')
   })
 
-  it('reads as a new step until it has a starting unit', () => {
-    expect(shippingTierRowLabel({ amounts })).toBe('מדרגה חדשה')
+  it('reads as a new price until it has a weight', () => {
+    expect(weightPriceRowLabel({ price: 60 })).toBe('מחיר חדש')
   })
 })

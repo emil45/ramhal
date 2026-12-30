@@ -9,7 +9,7 @@ import { cleanUpTestRun, checkoutFormFor, createTestBook, findOrdersOf, startTes
 import type { Book } from '@/payload-types'
 
 // Real database, real Local API — see src/test/checkoutFixtures.ts. Israel
-// shipping is seeded at ₪30 for fewer than 10 units.
+// shipping is ₪30 for a parcel this light, as the shipping_rates migration sets it.
 const ISRAEL_SHIPPING = 30
 const BOOK_PRICE = 55
 
@@ -18,7 +18,7 @@ const books: Book[] = []
 let book: Book
 
 beforeAll(async () => {
-  book = await createTestBook(run, { prices: [{ currency: 'ILS', amount: BOOK_PRICE }] })
+  book = await createTestBook(run, { price: BOOK_PRICE })
   books.push(book)
 })
 
@@ -75,7 +75,7 @@ describe('placeOrder', () => {
     await payload.update({
       collection: 'books',
       id: soldBook.id,
-      data: { prices: [{ currency: 'ILS', amount: 99 }] },
+      data: { price: 99 },
       context: SKIP_STOREFRONT_REVALIDATION,
     })
     await payload.delete({ collection: 'books', id: soldBook.id, context: SKIP_STOREFRONT_REVALIDATION })
@@ -101,17 +101,51 @@ describe('placeOrder', () => {
     expect(result).toEqual({ ok: false, problem: { kind: 'book-out-of-stock', bookTitle: soldOut.title } })
   })
 
-  it('fails naming the book when it has no price in the shopper\'s currency', async () => {
-    const eurOnly = await createTestBook(run, { title: `ספר באירו בלבד ${run.id}`, prices: [{ currency: 'EUR', amount: 18 }] })
-    books.push(eurOnly)
+  it('fails naming the book when it has no price', async () => {
+    const unpriced = await createTestBook(run, { title: `ספר בלי מחיר ${run.id}`, price: null })
+    books.push(unpriced)
 
     const result = await placeOrder({
-      cart: [{ bookId: eurOnly.id, colorId: null, quantity: 1 }],
-      form: checkoutFormFor(run, 18 + ISRAEL_SHIPPING),
+      cart: [{ bookId: unpriced.id, colorId: null, quantity: 1 }],
+      form: checkoutFormFor(run, ISRAEL_SHIPPING),
       locale: 'he', siteUrl: 'https://www.ramhal.com',
     })
 
-    expect(result).toEqual({ ok: false, problem: { kind: 'book-not-purchasable', bookTitle: eurOnly.title } })
+    expect(result).toEqual({ ok: false, problem: { kind: 'book-not-purchasable', bookTitle: unpriced.title } })
+  })
+
+  it('refuses the total shown before the exchange rate changed, and keeps placed orders as they were', async () => {
+    const payload = await getPayload({ config })
+    const { usd, eur } = await payload.findGlobal({ slug: 'exchangeRates' })
+    const setDollarRate = (rate: number) =>
+      payload.updateGlobal({ slug: 'exchangeRates', data: { usd: rate, eur }, context: SKIP_STOREFRONT_REVALIDATION })
+    const email = `rate-${run.email}`
+    const placeInDollars = (expectedTotal: number) =>
+      placeOrder({
+        cart: cartOf(1),
+        form: checkoutFormFor(run, expectedTotal, { email, isPickup: true }),
+        locale: 'en',
+        siteUrl: 'https://www.ramhal.com',
+      })
+
+    try {
+      await setDollarRate(2.75) // ₪55 is exactly $20
+      expect(await placeInDollars(20)).toMatchObject({ ok: true })
+
+      await setDollarRate(2.5) // ₪55 is now $22
+      expect(await placeInDollars(20)).toEqual({ ok: false, problem: { kind: 'total-changed' } })
+    } finally {
+      await setDollarRate(usd)
+    }
+
+    const placed = await payload.find({ collection: 'orders', where: { 'customer.email': { equals: email } }, depth: 0 })
+    expect(placed.docs).toMatchObject([{ currency: 'USD', subtotal: 20, shippingCost: 0, total: 20, exchangeRate: 2.75 }])
+    const [order] = placed.docs
+    const [session] = (await payload.find({ collection: 'mockPaymentSessions', where: { providerRef: { equals: order.providerRef ?? '' } } })).docs
+    expect(session).toMatchObject({ currency: 'USD', total: 20 })
+
+    await payload.delete({ collection: 'mockPaymentSessions', where: { providerRef: { equals: order.providerRef ?? '' } } })
+    await payload.delete({ collection: 'orders', id: order.id })
   })
 
   it('sells a book under the title and colour the customer chose', async () => {

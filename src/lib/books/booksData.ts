@@ -5,10 +5,14 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale/locale'
+import { bookPrices } from '@/lib/shop/bookPrices'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 
 import type { Where } from 'payload'
 import type { Book, Category } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
+import type { BookPrice } from '@/lib/shop/bookPrices'
+import type { ExchangeRates } from '@/lib/shop/exchangeRates'
 
 /**
  * What a catalogue card, the homepage strip and the courses page read — and
@@ -21,7 +25,8 @@ const CARD_FIELDS_SELECT = {
   id: true,
   urlSlug: true,
   bookLanguage: true,
-  prices: true,
+  price: true,
+  priceBeforeSale: true,
   publishedAt: true,
   cover: true,
   category: true,
@@ -33,15 +38,16 @@ const CARD_FIELDS_SELECT = {
 
 type CardBookFields = Pick<
   Book,
-  'id' | 'urlSlug' | 'bookLanguage' | 'prices' | 'publishedAt' | 'cover' | 'category' | 'fromInstitute' | 'markedNew' | 'featuredOnHomepage'
+  'id' | 'urlSlug' | 'bookLanguage' | 'price' | 'priceBeforeSale' | 'publishedAt' | 'cover' | 'category' | 'fromInstitute' | 'markedNew' | 'featuredOnHomepage'
 >
 
-type DisplayFields = { category: Category | null; displayTitle: string }
+/** `prices` is the book's one shekel price worked out in every currency. */
+type DisplayFields = { category: Category | null; displayTitle: string; prices: BookPrice[] }
 
 /** A book that comes in colours cannot be added from a card: the colour is chosen on its own page. */
 type CardOnlyFields = { hasColors: boolean }
 
-export type CatalogueBook = Omit<CardBookFields, 'category'> & DisplayFields & CardOnlyFields
+export type CatalogueBook = Omit<CardBookFields, 'category' | 'price' | 'priceBeforeSale'> & DisplayFields & CardOnlyFields
 
 /** The whole book, for its own page. */
 export type CatalogueBookDetail = Omit<Book, 'category'> & DisplayFields
@@ -98,21 +104,28 @@ async function titlesByLocale(where?: Where): Promise<Map<number, TitlesByLocale
 }
 
 function displayFields(
-  book: { id: number; category?: number | Category | null },
+  book: Pick<Book, 'id' | 'category' | 'price' | 'priceBeforeSale'>,
   titles: Map<number, TitlesByLocale>,
   locale: Locale,
+  rates: ExchangeRates,
 ): DisplayFields {
   return {
     category: typeof book.category === 'object' ? book.category : null,
     displayTitle: bestAcrossLocales(titles.get(book.id) ?? {}, locale),
+    prices: bookPrices(book, rates),
   }
 }
 
 type CardBookDocument = Omit<CardBookFields, 'category'> & Pick<Book, 'category' | 'colors'>
 
 /** A card-sized document as cards read it: display title resolved, colours reduced to whether there are any. */
-function toCatalogueBook({ colors, ...book }: CardBookDocument, titles: Map<number, TitlesByLocale>, locale: Locale): CatalogueBook {
-  return { ...book, ...displayFields(book, titles, locale), hasColors: (colors ?? []).length > 0 }
+function toCatalogueBook(
+  { colors, price, priceBeforeSale, ...book }: CardBookDocument,
+  titles: Map<number, TitlesByLocale>,
+  locale: Locale,
+  rates: ExchangeRates,
+): CatalogueBook {
+  return { ...book, ...displayFields({ ...book, price, priceBeforeSale }, titles, locale, rates), hasColors: (colors ?? []).length > 0 }
 }
 
 /**
@@ -122,7 +135,7 @@ function toCatalogueBook({ colors, ...book }: CardBookDocument, titles: Map<numb
 export const getCatalogueBooks = cache(async (locale: Locale): Promise<CatalogueBook[]> => {
   const payload = await payloadClient()
 
-  const [content, titles] = await Promise.all([
+  const [content, titles, rates] = await Promise.all([
     payload.find({
       collection: 'books',
       locale,
@@ -133,9 +146,10 @@ export const getCatalogueBooks = cache(async (locale: Locale): Promise<Catalogue
       where: IN_STOCK,
     }),
     titlesByLocale(IN_STOCK),
+    getExchangeRates(),
   ])
 
-  return content.docs.map((book) => toCatalogueBook(book, titles, locale))
+  return content.docs.map((book) => toCatalogueBook(book, titles, locale, rates))
 })
 
 const RELATED_CANDIDATE_COUNT = 12
@@ -157,7 +171,7 @@ export const getRelatedBooks = cache(
       ],
     }
 
-    const [content, titles] = await Promise.all([
+    const [content, titles, rates] = await Promise.all([
       payload.find({
         collection: 'books',
         locale,
@@ -168,9 +182,10 @@ export const getRelatedBooks = cache(
         where,
       }),
       titlesByLocale(where),
+      getExchangeRates(),
     ])
 
-    return content.docs.map((related) => toCatalogueBook(related, titles, locale))
+    return content.docs.map((related) => toCatalogueBook(related, titles, locale, rates))
   },
 )
 
@@ -204,9 +219,10 @@ export const getCatalogueBookBySlug = cache(async (locale: Locale, slug: string)
   const payload = await payloadClient()
   const where: Where = { urlSlug: { equals: slug } }
 
-  const [content, titles] = await Promise.all([
+  const [content, titles, rates] = await Promise.all([
     payload.find({ collection: 'books', locale, fallbackLocale: false, depth: 1, limit: 2, where }),
     titlesByLocale(where),
+    getExchangeRates(),
   ])
 
   if (content.docs.length > 1) {
@@ -218,5 +234,5 @@ export const getCatalogueBookBySlug = cache(async (locale: Locale, slug: string)
   }
 
   const [book] = content.docs
-  return book ? { ...book, ...displayFields(book, titles, locale) } : null
+  return book ? { ...book, ...displayFields(book, titles, locale, rates) } : null
 })

@@ -6,6 +6,8 @@ import { getPayload } from 'payload'
 import { isPurchasable } from '@/lib/books/availability'
 import { chooseColor, isSameCartLine } from '@/lib/books/bookColors'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
+import { bookPrices } from '@/lib/shop/bookPrices'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 import { getCartItemCount as readCartItemCount, getOrCreateCart } from '@/lib/shop/serverCart'
 
 type ActionResult = { error?: 'invalid-color' | 'invalid-locale' | 'invalid-quantity' | 'not-found' | 'not-purchasable'; ok: boolean }
@@ -47,7 +49,7 @@ export async function addToCart(bookId: number, locale: string, quantity: number
   const payload = await getPayload({ config })
   const book = await payload.findByID({ collection: 'books', id: bookId }).catch(() => null)
   if (!book) return { ok: false, error: 'not-found' }
-  if (!isPurchasable(book, LOCALE_CONFIG[locale].currency)) return { ok: false, error: 'not-purchasable' }
+  if (!isPurchasable({ ...book, prices: bookPrices(book, await getExchangeRates()) }, LOCALE_CONFIG[locale].currency)) return { ok: false, error: 'not-purchasable' }
   if (!chooseColor(book.colors, colorId).ok) return { ok: false, error: 'invalid-color' }
 
   const cart = await getOrCreateCart()
