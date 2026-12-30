@@ -123,7 +123,8 @@ this config under Node: `ERR_REQUIRE_ASYNC_MODULE`), read the generated migratio
 - **Images**: anything an editor might change lives in the Payload Media collection (R2 bucket
   `ramhal-media` when the six `S3_*` variables are set, `media/` locally; `S3_PUBLIC_URL` alone is
   read-only mode). `public/` holds brand furniture only (logo, emblem). Upload to Media, never commit
-  an image. Video stays on YouTube.
+  an image. Video stays on YouTube. Resized pictures are kept in Cloudflare's cache by the Worker's entry,
+  `worker.mjs` (`src/lib/platform/resizedImageCache.ts`); the adapter itself never stores them.
 - **Prices and totals are computed server-side**; an order snapshots the price paid. Payment status
   and fulfilment status are separate. Payments sit behind `src/lib/payment/paymentProvider.ts`
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider
