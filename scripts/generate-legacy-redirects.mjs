@@ -17,7 +17,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { getPayload } from 'payload'
 
 import { LEGACY_HOST, normalizeLegacyPath } from '../src/lib/locale/legacyRedirects.ts'
-import { bookPath, cataloguePath, coursesPath, donatePath, localePath } from '../src/lib/locale/routes.ts'
+import { bookPath, cataloguePath, contactPath, coursesPath, donatePath, localePath } from '../src/lib/locale/routes.ts'
 import config from '../src/payload.config.ts'
 import { PAGE_EQUIVALENCES } from './legacy-redirects/pageEquivalences.mjs'
 
@@ -41,6 +41,7 @@ const PAGE_TARGETS = {
   ramhal: (locale) => localePath(locale, '/ramhal'),
   beitRamhal: (locale) => localePath(locale, '/beit-ramhal'),
   rabbiChriqui: (locale) => localePath(locale, '/rabbi-chriqui'),
+  contact: contactPath,
   donate: donatePath,
   courses: coursesPath,
 }

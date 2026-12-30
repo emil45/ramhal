@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bookPath, cataloguePath, coursesPath, donatePath, localizedPagePath, localePath, questionsPath } from '@/lib/locale/routes'
+import { bookPath, cataloguePath, contactPath, coursesPath, donatePath, localizedPagePath, localePath, questionsPath } from '@/lib/locale/routes'
 
 describe('localePath', () => {
   it('gives Hebrew no prefix', () => {
@@ -35,6 +35,18 @@ describe('coursesPath', () => {
     expect(coursesPath('he')).toBe('/courses')
     expect(coursesPath('en')).toBe('/en/courses')
     expect(coursesPath('fr')).toBe('/fr/courses')
+  })
+})
+
+describe('contactPath', () => {
+  it('places the shared contact segment under the locale root', () => {
+    expect(contactPath('he')).toBe('/contact')
+    expect(contactPath('en')).toBe('/en/contact')
+    expect(contactPath('fr')).toBe('/fr/contact')
+  })
+
+  it('stays on the contact page when the language is switched', () => {
+    expect(localizedPagePath('he', 'fr', ['contact'])).toBe('/fr/contact')
   })
 })
 

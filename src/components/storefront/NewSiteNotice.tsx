@@ -1,6 +1,7 @@
 'use client'
 
 import { X } from 'lucide-react'
+import Link from 'next/link'
 import { useSelectedLayoutSegments } from 'next/navigation'
 import { useLayoutEffect } from 'react'
 
@@ -26,12 +27,11 @@ function wasClosedBefore(): boolean {
 type NewSiteNoticeProps = {
   closeLabel: string
   contactAction: string
-  email: string
-  emailSubject: string
+  contactHref: string
   message: string
 }
 
-export function NewSiteNotice({ closeLabel, contactAction, email, emailSubject, message }: NewSiteNoticeProps) {
+export function NewSiteNotice({ closeLabel, contactAction, contactHref, message }: NewSiteNoticeProps) {
   // Switching language draws a new <html> without running the layout's script again.
   useLayoutEffect(() => {
     if (wasClosedBefore()) hideNotice()
@@ -51,12 +51,12 @@ export function NewSiteNotice({ closeLabel, contactAction, email, emailSubject, 
       <div className="page-container flex items-center gap-2">
         <p className="flex-1 py-2.5 text-center text-sm text-balance">
           {message}{' '}
-          <a
-            href={`mailto:${email}?subject=${encodeURIComponent(emailSubject)}`}
+          <Link
+            href={contactHref}
             className="font-semibold underline decoration-gold underline-offset-4 hover:text-teal"
           >
             {contactAction}
-          </a>
+          </Link>
         </p>
         <Button variant="ghost" size="icon-sm" aria-label={closeLabel} onClick={close} className="-me-2 hover:bg-paper">
           <X aria-hidden />

@@ -8,7 +8,7 @@ import { BOOK_SEGMENT, CATALOGUE_SEGMENT } from '@/lib/locale/routes'
 function isCurrentRoute(target: string): boolean {
   if (/^\/(en|fr)(\/|$)/.test(target)) return false
   if (target === '/') return true
-  const fixedPages = ['/ramhal', '/rabbi-chriqui', '/beit-ramhal', '/donate', '/courses', `/${CATALOGUE_SEGMENT.he}`]
+  const fixedPages = ['/ramhal', '/rabbi-chriqui', '/beit-ramhal', '/donate', '/contact', '/courses', `/${CATALOGUE_SEGMENT.he}`]
   if (fixedPages.includes(target)) return true
   const [, segment, slug, ...more] = target.split('/')
   return segment === BOOK_SEGMENT.he && Boolean(slug) && more.length === 0
@@ -97,7 +97,12 @@ describe('the committed redirect table', () => {
     expect(findLegacyRedirect(legacyRedirects, 'www.ramhal.com', '/vayera.html')).toBeNull()
   })
 
-  it.each(['/mp3', '/מכון-רמח-ל', '/צור-קשר', '/CD-DVD.html'])('leaves the dropped page %s to 404', (path) => {
+  it('sends the old contact page, which search engines still list, to the contact page', () => {
+    const address = '/%D7%A6%D7%95%D7%A8-%D7%A7%D7%A9%D7%A8.html'
+    expect(findLegacyRedirect(legacyRedirects, 'www.ramhal.com', address)).toBe('/contact')
+  })
+
+  it.each(['/mp3', '/מכון-רמח-ל', '/CD-DVD.html'])('leaves the dropped page %s to 404', (path) => {
     expect(findLegacyRedirect(legacyRedirects, 'www.ramhal.com', path)).toBeNull()
   })
 })

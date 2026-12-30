@@ -8818,6 +8818,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "contact_mobile_phone": {
+          "name": "contact_mobile_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_mobile_has_whats_app": {
+          "name": "contact_mobile_has_whats_app",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "contact_email": {
           "name": "contact_email",
           "type": "varchar",
@@ -8881,6 +8894,18 @@
       "columns": {
         "contact_address": {
           "name": "contact_address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_phone_hours": {
+          "name": "contact_phone_hours",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_opening_hours": {
+          "name": "contact_opening_hours",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -9270,6 +9295,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3d133a97-ef56-422b-87b0-0e9043eabde0",
+  "id": "6da46b89-3ff0-49b6-9373-80820ee5c4f8",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
