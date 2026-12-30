@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { isPurchasable } from '@/lib/books/availability'
 import { LOCALE_CONFIG } from '@/lib/locale/locale'
 import { bookPath } from '@/lib/locale/routes'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { selectSale } from '@/lib/shop/salePrice'
 import { cn } from '@/lib/utils'
 
@@ -59,7 +60,9 @@ export function ProductCard({
             button to the bottom lines them up across the row. */}
         <div className="product-meta mt-auto">
           <PriceTag book={book} dict={dict} locale={locale} className="text-lg" />
-          {!isPurchasable(book, currency) ? null : book.hasColors ? (
+          {!isPurchasable(book, currency) ? null : !isOnlineOrderingOpen(locale) ? (
+            <p className="text-sm text-muted-foreground">{dict.orderingClosed.title}</p>
+          ) : book.hasColors ? (
             <Link
               href={href}
               className={cn(

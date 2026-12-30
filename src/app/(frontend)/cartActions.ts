@@ -8,9 +8,10 @@ import { chooseColor, isSameCartLine } from '@/lib/books/bookColors'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { bookPrices } from '@/lib/shop/bookPrices'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartItemCount as readCartItemCount, getOrCreateCart } from '@/lib/shop/serverCart'
 
-type ActionResult = { error?: 'invalid-color' | 'invalid-locale' | 'invalid-quantity' | 'not-found' | 'not-purchasable'; ok: boolean }
+type ActionResult = { error?: 'invalid-color' | 'invalid-locale' | 'invalid-quantity' | 'not-found' | 'not-purchasable' | 'ordering-closed'; ok: boolean }
 
 type CartLineKey = { bookId: number; colorId: string | null }
 
@@ -44,6 +45,7 @@ function isLine(item: { book: number; colorId: string | null }, key: CartLineKey
  */
 export async function addToCart(bookId: number, locale: string, quantity: number = 1, colorId: string | null = null): Promise<ActionResult> {
   if (!isLocale(locale)) return { ok: false, error: 'invalid-locale' }
+  if (!isOnlineOrderingOpen(locale)) return { ok: false, error: 'ordering-closed' }
   if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, error: 'invalid-quantity' }
 
   const payload = await getPayload({ config })

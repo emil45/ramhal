@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { CheckoutForm } from '@/components/storefront/CheckoutForm'
 import { MockPaymentNotice } from '@/components/storefront/MockPaymentNotice'
+import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNotice'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
@@ -17,6 +18,8 @@ import { isMockPaymentProviderConfigured } from '@/lib/payment/getPaymentProvide
 import { readPaymentProviderNames } from '@/lib/payment/paymentConfiguration'
 import { selectPrice } from '@/lib/shop/price'
 import { localePath } from '@/lib/locale/routes'
+import { getContactDetails } from '@/lib/content/siteSettingsData'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { getShippingRules } from '@/lib/shop/shippingData'
 
@@ -28,6 +31,17 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
   if (!isLocale(locale)) notFound()
 
   const dict = getDictionary(locale)
+
+  if (!isOnlineOrderingOpen(locale)) {
+    const contact = await getContactDetails(locale)
+    return (
+      <div className="page-container transaction-page">
+        <SectionHeading as="h1">{dict.checkout.title}</SectionHeading>
+        <OrderingClosedNotice dict={dict} email={contact.email} />
+      </div>
+    )
+  }
+
   const { currency } = LOCALE_CONFIG[locale]
 
   const [lines, rates, { defaultBookWeightGrams, zones }] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])

@@ -29,6 +29,15 @@ afterAll(async () => {
 const cartOf = (quantity: number) => [{ bookId: book.id, colorId: null, quantity }]
 
 describe('placeOrder', () => {
+  it.each(['en', 'fr'] as const)('refuses an order from the %s site while online ordering is closed there', async (locale) => {
+    const form = checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING)
+
+    const result = await placeOrder({ cart: cartOf(1), form, locale, siteUrl: 'https://www.ramhal.com' })
+
+    expect(result).toEqual({ ok: false, problem: { kind: 'ordering-closed' } })
+    expect(await findOrdersOf(run)).toEqual([])
+  })
+
   it('rejects a client total that does not match the database, and creates no order', async () => {
     const tamperedTotal = 0.01 // the client claims the two books cost one agora
 
@@ -112,40 +121,6 @@ describe('placeOrder', () => {
     })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'book-not-purchasable', bookTitle: unpriced.title } })
-  })
-
-  it('refuses the total shown before the exchange rate changed, and keeps placed orders as they were', async () => {
-    const payload = await getPayload({ config })
-    const { usd, eur } = await payload.findGlobal({ slug: 'exchangeRates' })
-    const setDollarRate = (rate: number) =>
-      payload.updateGlobal({ slug: 'exchangeRates', data: { usd: rate, eur }, context: SKIP_STOREFRONT_REVALIDATION })
-    const email = `rate-${run.email}`
-    const placeInDollars = (expectedTotal: number) =>
-      placeOrder({
-        cart: cartOf(1),
-        form: checkoutFormFor(run, expectedTotal, { email, isPickup: true }),
-        locale: 'en',
-        siteUrl: 'https://www.ramhal.com',
-      })
-
-    try {
-      await setDollarRate(2.75) // ₪55 is exactly $20
-      expect(await placeInDollars(20)).toMatchObject({ ok: true })
-
-      await setDollarRate(2.5) // ₪55 is now $22
-      expect(await placeInDollars(20)).toEqual({ ok: false, problem: { kind: 'total-changed' } })
-    } finally {
-      await setDollarRate(usd)
-    }
-
-    const placed = await payload.find({ collection: 'orders', where: { 'customer.email': { equals: email } }, depth: 0 })
-    expect(placed.docs).toMatchObject([{ currency: 'USD', subtotal: 20, shippingCost: 0, total: 20, exchangeRate: 2.75 }])
-    const [order] = placed.docs
-    const [session] = (await payload.find({ collection: 'mockPaymentSessions', where: { providerRef: { equals: order.providerRef ?? '' } } })).docs
-    expect(session).toMatchObject({ currency: 'USD', total: 20 })
-
-    await payload.delete({ collection: 'mockPaymentSessions', where: { providerRef: { equals: order.providerRef ?? '' } } })
-    await payload.delete({ collection: 'orders', id: order.id })
   })
 
   it('sells a book under the title and colour the customer chose', async () => {

@@ -114,6 +114,10 @@ const DICTIONARIES = {
       start: 'לצפייה בשיעור הראשון',
       playlist: 'כל השיעורים',
     },
+    orderingClosed: {
+      title: 'ההזמנה באתר תיפתח בקרוב',
+      body: 'להזמנת ספר צרו קשר עם המכון.',
+    },
     cart: {
       title: 'עגלת הקניות',
       empty: 'העגלה ריקה.',
@@ -164,6 +168,7 @@ const DICTIONARIES = {
       errors: { required: 'שדה חובה', invalid: 'הערך אינו תקין' },
       problems: {
         emptyCart: 'העגלה ריקה.',
+        orderingClosed: 'ההזמנה באתר תיפתח בקרוב. להזמנת ספר צרו קשר עם המכון.',
         bookNotPurchasable: (title: string) => `הספר "${title}" אינו זמין עוד לרכישה. הסירו אותו מהעגלה כדי להמשיך.`,
         bookOutOfStock: (title: string) => `הספר "${title}" אזל מהמלאי. הסירו אותו מהעגלה כדי להמשיך.`,
         bookColorUnavailable: (title: string) => `הצבע שנבחר ל"${title}" כבר אינו זמין. הסירו אותו מהעגלה ובחרו צבע אחר.`,
@@ -361,6 +366,10 @@ const DICTIONARIES = {
       start: 'Watch lesson one',
       playlist: 'All lessons',
     },
+    orderingClosed: {
+      title: 'Online ordering opens soon',
+      body: 'Contact us to order.',
+    },
     cart: {
       title: 'Cart',
       empty: 'Your cart is empty.',
@@ -411,6 +420,7 @@ const DICTIONARIES = {
       errors: { required: 'Required', invalid: 'This value is not valid' },
       problems: {
         emptyCart: 'Your cart is empty.',
+        orderingClosed: 'Online ordering opens soon. Contact us to order.',
         bookNotPurchasable: (title: string) => `"${title}" is no longer available for purchase. Remove it from your cart to continue.`,
         bookOutOfStock: (title: string) => `"${title}" is out of stock. Remove it from your cart to continue.`,
         bookColorUnavailable: (title: string) => `The colour chosen for "${title}" is no longer available. Remove it from your cart and choose another.`,
@@ -608,6 +618,10 @@ const DICTIONARIES = {
       start: 'Regarder le premier cours',
       playlist: 'Tous les cours',
     },
+    orderingClosed: {
+      title: 'La commande en ligne ouvre bientôt',
+      body: 'Contactez-nous pour commander.',
+    },
     cart: {
       title: 'Panier',
       empty: 'Votre panier est vide.',
@@ -658,6 +672,7 @@ const DICTIONARIES = {
       errors: { required: 'Obligatoire', invalid: "Cette valeur n'est pas valide" },
       problems: {
         emptyCart: 'Votre panier est vide.',
+        orderingClosed: 'La commande en ligne ouvre bientôt. Contactez-nous pour commander.',
         bookNotPurchasable: (title: string) => `« ${title} » n’est plus disponible à l’achat. Retirez-le de votre panier pour continuer.`,
         bookOutOfStock: (title: string) => `« ${title} » est épuisé. Retirez-le de votre panier pour continuer.`,
         bookColorUnavailable: (title: string) => `La couleur choisie pour « ${title} » n’est plus disponible. Retirez-le de votre panier et choisissez-en une autre.`,

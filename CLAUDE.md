@@ -120,7 +120,10 @@ width too.
   schedule and a dated event are different models, never one type with an optional date.
 - **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
   as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
-  stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork.
+  stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork. The editor sees
+  one picture box for both (`NewsPictureField`).
+- **News never falls back to Hebrew**: an announcement or event is on a language's homepage only when its title is
+  written in that language (`src/lib/content/homeStream.ts`). With none, the page opens without the stage.
 - **Language is a field** (`books.bookLanguage`), never a category. The category filter shows only once
   two real categories exist.
 - **Publisher is a field** (`books.fromInstitute`, default on). The shop has two shelves, the institute's
@@ -155,6 +158,8 @@ width too.
   of its own, never part of a book's price: shekels by destination zone and parcel weight (׳מחירי משלוח׳,
   `shippingRates`), converted like book prices, free from ten books up and on pickup. A book nobody has
   weighed counts at the default weight. The cart asks for the country, so it shows the real amount.
+- **Online ordering is open per language** (`src/lib/shop/onlineOrdering.ts`): closed in English and French until
+  shipping abroad is priced. The pages show a contact line instead, and `addToCart` and `placeOrder` refuse too.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.
 - **Legacy URLs**: only `ramhal.com` (apex and `www`) redirects; `enramhal.com` and `frramhal.com` are
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { CartDestination } from '@/components/storefront/CartDestination'
 import { CartLineControls } from '@/components/storefront/CartLineControls'
 import { CoverImage } from '@/components/storefront/CoverImage'
+import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNotice'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,6 +21,8 @@ import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
 import { bookPath, cataloguePath, localePath } from '@/lib/locale/routes'
+import { getContactDetails } from '@/lib/content/siteSettingsData'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { cn } from '@/lib/utils'
 
@@ -32,6 +35,17 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
   if (!isLocale(locale)) notFound()
 
   const dict = getDictionary(locale)
+
+  if (!isOnlineOrderingOpen(locale)) {
+    const contact = await getContactDetails(locale)
+    return (
+      <div className="page-container transaction-page">
+        <SectionHeading as="h1">{dict.cart.title}</SectionHeading>
+        <OrderingClosedNotice dict={dict} email={contact.email} />
+      </div>
+    )
+  }
+
   const { currency } = LOCALE_CONFIG[locale]
 
   const [lines, rates, { defaultBookWeightGrams, zones }] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])

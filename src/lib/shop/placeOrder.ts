@@ -8,6 +8,7 @@ import { chooseColor, titleWithColor } from '@/lib/books/bookColors'
 import { choosePaymentProviderName } from '@/lib/payment/choosePaymentProvider'
 import { getPaymentProvider } from '@/lib/payment/getPaymentProvider'
 import { readPaymentProviderNames } from '@/lib/payment/paymentConfiguration'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { priceOrder } from '@/lib/shop/orderPricing'
 import { DEFAULT_LOCALE, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { localePath } from '@/lib/locale/routes'
@@ -21,7 +22,7 @@ import type { CheckoutProblem, PricingLine } from '@/lib/shop/orderPricing'
 import type { Locale } from '@/lib/locale/locale'
 import type { PaymentChoiceProblem } from '@/lib/payment/choosePaymentProvider'
 
-export type PlaceOrderProblem = CheckoutProblem | PaymentChoiceProblem | { kind: 'total-changed' }
+export type PlaceOrderProblem = CheckoutProblem | PaymentChoiceProblem | { kind: 'ordering-closed' } | { kind: 'total-changed' }
 
 export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; problem: PlaceOrderProblem }
 
@@ -41,6 +42,9 @@ export async function placeOrder(input: {
   siteUrl: string
 }): Promise<PlaceOrderResult> {
   const { cart, form, locale, siteUrl } = input
+  // The pages hide the form, but one opened before ordering closed can still be sent.
+  if (!isOnlineOrderingOpen(locale)) return { ok: false, problem: { kind: 'ordering-closed' } }
+
   const payload = await getPayload({ config })
 
   const [books, rates, shippingRules] = await Promise.all([

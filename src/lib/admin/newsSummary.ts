@@ -1,43 +1,38 @@
 import { LOCALES } from '../locale/locale.ts'
-import { formatAdminDate } from './adminDateTime.ts'
 import { newsStatus } from './newsStatus.ts'
-import { firstLocalizedText, hasWrittenText, isRecord, LANGUAGE_NAMES, mediaUrl, readLocalized, readText } from './readDocument.ts'
+import { isRecord, readLocalized, readText } from './readDocument.ts'
 
 import type { Locale } from '../locale/locale.ts'
 import type { NewsKind, NewsStatus } from './newsStatus.ts'
 
-/** How the item reads in one of the site's languages. */
-export type NewsSummaryLanguage = { locale: Locale; label: string; title: string; hasText: boolean }
-
-/** An announcement or event as its editor needs to see it: is it on the homepage, and how does it look there. */
+/** An announcement or event as its editor needs to see it: is it on the homepage, and in which languages. */
 export type NewsSummary = {
-  title: string
   status: NewsStatus
-  pictureUrl: string | null
-  /** When and where, as one short line each; only what was filled in. */
-  details: string[]
-  languages: NewsSummaryLanguage[]
+  /** The site shows an item only in the languages its title was written in (buildNewsStream). */
+  writtenIn: Locale[]
+  notWrittenIn: Locale[]
 }
 
-/** Reads an announcement or event fetched with every language at once (`locale=all`) and its pictures populated (`depth=1`). */
+const IN_LANGUAGE: Record<Locale, string> = { he: 'בעברית', en: 'באנגלית', fr: 'בצרפתית' }
+const HEBREW_LIST = new Intl.ListFormat('he', { type: 'conjunction' })
+
+/** "בעברית" / "באנגלית ובצרפתית" */
+export function inLanguages(locales: Locale[]): string {
+  return HEBREW_LIST.format(locales.map((locale) => IN_LANGUAGE[locale]))
+}
+
+/** The languages a title was written in, from a title read with every language at once (`locale=all`). */
+export function languagesWritten(title: unknown): Locale[] {
+  return LOCALES.filter((locale) => readText(readLocalized(title, locale)) !== '')
+}
+
+/** Reads an announcement or event fetched with every language at once (`locale=all`). */
 export function summariseNews(kind: NewsKind, values: unknown, now: Date): NewsSummary {
   const news = isRecord(values) ? values : {}
-  const startsAt = readText(news.startsAt)
-  // An event takes place on its date; an announcement says when in words.
-  const day = kind === 'event' ? (startsAt ? formatAdminDate(startsAt) : '') : firstLocalizedText(news.days)
-  const text = kind === 'event' ? news.description : news.body
-
+  const writtenIn = languagesWritten(news.title)
   return {
-    title: firstLocalizedText(news.title),
     status: newsStatus(kind, news, now),
-    // The homepage prefers the photograph too, and falls back to the poster.
-    pictureUrl: mediaUrl(news.artwork, 'card') ?? mediaUrl(news.image, 'card'),
-    details: [[day, readText(news.time)].filter(Boolean).join(', '), firstLocalizedText(news.location), readText(news.phone)].filter(Boolean),
-    languages: LOCALES.map((locale) => ({
-      locale,
-      label: LANGUAGE_NAMES[locale],
-      title: readText(readLocalized(news.title, locale)),
-      hasText: hasWrittenText(readLocalized(text, locale)),
-    })),
+    writtenIn,
+    notWrittenIn: LOCALES.filter((locale) => !writtenIn.includes(locale)),
   }
 }

@@ -44,8 +44,10 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BookQuickFilters as BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab } from '../../../components/admin/BookQuickFilters'
 import { NewsSummary as NewsSummary_9aedb237ef33ede69e5310652b27aa5b } from '../../../components/admin/NewsSummary'
-import { NewsPictureCell as NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd } from '../../../components/admin/NewsPictureCell'
 import { NewsStatusCell as NewsStatusCell_584e317567fb7688661c3534db46878a } from '../../../components/admin/NewsStatusCell'
+import { NewsPreview as NewsPreview_12094ec5bb140803d7baf664678867ce } from '../../../components/admin/NewsPreview'
+import { NewsPictureCell as NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd } from '../../../components/admin/NewsPictureCell'
+import { NewsPictureField as NewsPictureField_76e35a8f851ca56457e8ba124022774e } from '../../../components/admin/NewsPictureField'
 import { DateCell as DateCell_093a014748f480a2661135ac2d830549 } from '../../../components/admin/DateCell'
 import { AltTextCell as AltTextCell_28ba22f1830e9779422f4e121b2408ad } from '../../../components/admin/AltTextCell'
 import { MediaQuickFilters as MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461 } from '../../../components/admin/MediaQuickFilters'
@@ -109,8 +111,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/BookQuickFilters#BookQuickFilters": BookQuickFilters_1db31e62030ebd427cc3b59c0f5172ab,
   "/components/admin/NewsSummary#NewsSummary": NewsSummary_9aedb237ef33ede69e5310652b27aa5b,
-  "/components/admin/NewsPictureCell#NewsPictureCell": NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd,
   "/components/admin/NewsStatusCell#NewsStatusCell": NewsStatusCell_584e317567fb7688661c3534db46878a,
+  "/components/admin/NewsPreview#NewsPreview": NewsPreview_12094ec5bb140803d7baf664678867ce,
+  "/components/admin/NewsPictureCell#NewsPictureCell": NewsPictureCell_cace11d6a509ee6a30c1757d2d8debdd,
+  "/components/admin/NewsPictureField#NewsPictureField": NewsPictureField_76e35a8f851ca56457e8ba124022774e,
   "/components/admin/DateCell#DateCell": DateCell_093a014748f480a2661135ac2d830549,
   "/components/admin/AltTextCell#AltTextCell": AltTextCell_28ba22f1830e9779422f4e121b2408ad,
   "/components/admin/MediaQuickFilters#MediaQuickFilters": MediaQuickFilters_5a122666d84e25597a4ecd0cb39ab461,
