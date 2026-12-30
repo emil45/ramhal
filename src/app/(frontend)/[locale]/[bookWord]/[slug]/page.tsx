@@ -12,6 +12,7 @@ import { BookPreviewButton } from '@/components/storefront/BookPreviewButton'
 import { PriceTag } from '@/components/storefront/PriceTag'
 import { ProductCard } from '@/components/storefront/ProductCard'
 import { RichText } from '@/components/storefront/RichText'
+import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNotice'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { Card, CardContent } from '@/components/ui/card'
 import { getDictionary } from '@/app/(frontend)/dictionary'
@@ -27,6 +28,7 @@ import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { findShippingZone } from '@/lib/shop/shipping'
 import { getShippingZones } from '@/lib/shop/shippingData'
+import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { selectSale } from '@/lib/shop/salePrice'
 
 const RELATED_BOOK_COUNT = 4
@@ -126,25 +128,31 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
               <div className="book-purchase flex flex-col gap-5">
                 <PriceTag book={book} dict={dict} locale={locale} className="text-3xl" />
                 {colors.length > 0 ? <BookColorPicker colors={colors} label={dict.book.colorLabel} /> : null}
-                <AddToCartButton bookId={book.id} locale={locale} />
-                <ul className="flex flex-col gap-2.5 text-sm text-foreground">
-                  <li className="flex items-center gap-3">
-                    <Truck aria-hidden className="size-5 shrink-0 text-teal" />
-                    {dict.book.homeDelivery}
-                  </li>
-                  {shippingZone.freeAboveUnits !== null ? (
-                    <li className="flex items-center gap-3">
-                      <PackageCheck aria-hidden className="size-5 shrink-0 text-teal" />
-                      {dict.book.freeShippingFrom(shippingZone.freeAboveUnits)}
-                    </li>
-                  ) : null}
-                  {shippingZone.allowPickup ? (
-                    <li className="flex items-center gap-3">
-                      <Store aria-hidden className="size-5 shrink-0 text-teal" />
-                      {dict.book.freePickup}
-                    </li>
-                  ) : null}
-                </ul>
+                {isOnlineOrderingOpen(locale) ? (
+                  <>
+                    <AddToCartButton bookId={book.id} locale={locale} />
+                    <ul className="flex flex-col gap-2.5 text-sm text-foreground">
+                      <li className="flex items-center gap-3">
+                        <Truck aria-hidden className="size-5 shrink-0 text-teal" />
+                        {dict.book.homeDelivery}
+                      </li>
+                      {shippingZone.freeAboveUnits !== null ? (
+                        <li className="flex items-center gap-3">
+                          <PackageCheck aria-hidden className="size-5 shrink-0 text-teal" />
+                          {dict.book.freeShippingFrom(shippingZone.freeAboveUnits)}
+                        </li>
+                      ) : null}
+                      {shippingZone.allowPickup ? (
+                        <li className="flex items-center gap-3">
+                          <Store aria-hidden className="size-5 shrink-0 text-teal" />
+                          {dict.book.freePickup}
+                        </li>
+                      ) : null}
+                    </ul>
+                  </>
+                ) : (
+                  <OrderingClosedNotice dict={dict} email={contact.email} />
+                )}
               </div>
             ) : (
               // PriceTag already says a book isn't purchasable in a badge

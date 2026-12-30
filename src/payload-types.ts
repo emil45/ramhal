@@ -517,26 +517,10 @@ export interface Announcement {
   displayTitle?: string | null;
   displayTitleLocale?: string | null;
   title?: string | null;
-  /**
-   * למשל: בכל יום חמישי
-   */
-  days?: string | null;
-  /**
-   * למשל 20:00
-   */
-  time?: string | null;
-  location?: string | null;
-  phone?: string | null;
-  /**
-   * צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.
-   */
   artwork?: (number | null) | Media;
-  /**
-   * מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.
-   */
   image?: (number | null) | Media;
   /**
-   * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
+   * אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350). בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
   body?: {
@@ -555,7 +539,17 @@ export interface Announcement {
     [k: string]: unknown;
   } | null;
   /**
-   * קובע את הסדר: ההודעה החדשה ביותר מופיעה ראשונה.
+   * למשל: בכל יום חמישי
+   */
+  days?: string | null;
+  /**
+   * למשל 20:00
+   */
+  time?: string | null;
+  location?: string | null;
+  phone?: string | null;
+  /**
+   * ממולא מעצמו בתאריך של היום. ההודעה החדשה ביותר מופיעה ראשונה, והתאריך נכתב באתר כשלא מילאו ״מתי״.
    */
   startsAt: string;
   link?: {
@@ -582,17 +576,10 @@ export interface Event {
    */
   time?: string | null;
   location?: string | null;
-  phone?: string | null;
-  /**
-   * צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.
-   */
   artwork?: (number | null) | Media;
-  /**
-   * מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.
-   */
   image?: (number | null) | Media;
   /**
-   * לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.
+   * אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350). בלעדיה הטלפון מציג את המודעה הרגילה.
    */
   mobileImage?: (number | null) | Media;
   description?: {
@@ -610,6 +597,7 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
+  phone?: string | null;
   link?: {
     label?: string | null;
     url?: string | null;
@@ -660,7 +648,6 @@ export interface RecordingSeries {
 export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
-  prefix?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -668,6 +655,7 @@ export interface Recording {
    */
   durationSeconds?: number | null;
   legacyPath?: string | null;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1315,14 +1303,14 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   displayTitle?: T;
   displayTitleLocale?: T;
   title?: T;
-  days?: T;
-  time?: T;
-  location?: T;
-  phone?: T;
   artwork?: T;
   image?: T;
   mobileImage?: T;
   body?: T;
+  days?: T;
+  time?: T;
+  location?: T;
+  phone?: T;
   startsAt?: T;
   link?:
     | T
@@ -1344,11 +1332,11 @@ export interface EventsSelect<T extends boolean = true> {
   startsAt?: T;
   time?: T;
   location?: T;
-  phone?: T;
   artwork?: T;
   image?: T;
   mobileImage?: T;
   description?: T;
+  phone?: T;
   link?:
     | T
     | {
@@ -1395,11 +1383,11 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
  */
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
-  prefix?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
   legacyPath?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

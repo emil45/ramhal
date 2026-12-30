@@ -142,7 +142,7 @@ export default buildConfig({
       titleSuffix: '- מכון רמח״ל',
     },
   },
-  editor: lexicalEditor(),
+  editor: lexicalEditor({ admin: { placeholder: 'כותבים כאן…' } }),
   collections,
   globals,
   secret: requireEnv('PAYLOAD_SECRET'),
@@ -275,6 +275,9 @@ export default buildConfig({
         general: {
           createNew: 'הוספה',
           createNewLabel: 'הוספת {{label}}',
+          creatingNewLabel: 'הוספת {{label}}',
+          successfullyCreated: 'הפריט נוסף ונשמר.',
+          untitled: 'בלי כותרת',
           noLabel: '—',
           noResultsDescription: 'עדיין אין כאן פריטים, או שאף פריט לא מתאים לחיפוש ולסינון.',
           updatedSuccessfully: 'נשמר בהצלחה.',

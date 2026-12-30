@@ -1,6 +1,6 @@
 'use client'
 
-import { useMediaThumbnail } from './useMediaThumbnail.ts'
+import { useMediaPicture } from './useMediaPicture.ts'
 
 import type { DefaultCellComponentProps } from 'payload'
 
@@ -8,7 +8,7 @@ import type { DefaultCellComponentProps } from 'payload'
  * most books have a typeset cover, so this is what makes the
  * list recognisable at a glance. */
 export function CoverThumbnail({ cellData }: DefaultCellComponentProps) {
-  const url = useMediaThumbnail(cellData)
+  const url = useMediaPicture(cellData, 'thumbnail')
 
   if (!url) return null
   // eslint-disable-next-line @next/next/no-img-element

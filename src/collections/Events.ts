@@ -1,13 +1,13 @@
 import { DAY_ONLY_DATE_ADMIN } from './fields/adminDate.ts'
 import { localizedDisplayTitleFields } from './fields/localizedDisplayTitleFields.ts'
+import { newsLinkFields } from './fields/newsLinkFields.ts'
 import { newsOverviewFields } from './fields/newsOverviewFields.ts'
+import { newsPictureFields } from './fields/newsPictureFields.ts'
 import { computeDisplayTitleBeforeChange } from './hooks/displayTitle.ts'
 import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
 
 import type { CollectionConfig } from 'payload'
-
-import { validateNewsLinkUrl } from '@/lib/content/newsLink'
 
 // One-off events — a hilula, a seminar. Recurring shiurim are NOT events; they
 // live in the schedule global. The two look alike on the page and are
@@ -22,7 +22,7 @@ export const Events: CollectionConfig = {
     group: 'דף הבית',
     description: 'אירועים חד-פעמיים, כמו הילולה או סמינר. אירוע נשאר באתר עד שמוחקים אותו.',
     useAsTitle: 'displayTitle',
-    defaultColumns: ['displayTitle', 'newsPicture', 'newsStatus', 'startsAt', 'location', 'displayTitleLocale'],
+    defaultColumns: ['displayTitle', 'newsPicture', 'newsStatus', 'startsAt', 'location'],
   },
   defaultSort: '-startsAt',
   hooks: {
@@ -31,7 +31,7 @@ export const Events: CollectionConfig = {
     beforeChange: [computeDisplayTitleBeforeChange('events')],
   },
   fields: [
-    ...localizedDisplayTitleFields(),
+    ...localizedDisplayTitleFields({ showsLanguageColumn: false }),
     ...newsOverviewFields(),
     {
       name: 'title',
@@ -51,61 +51,11 @@ export const Events: CollectionConfig = {
           required: true,
           admin: DAY_ONLY_DATE_ADMIN,
         },
-        {
-          name: 'time',
-          type: 'text',
-          label: 'שעה',
-          admin: { description: 'למשל 20:00' },
-        },
+        { name: 'time', type: 'text', label: 'שעה', admin: { description: 'למשל 20:00' } },
       ],
     },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'location',
-          type: 'text',
-          label: 'מיקום',
-          localized: true,
-        },
-        {
-          name: 'phone',
-          type: 'text',
-          label: 'טלפון לפרטים',
-        },
-      ],
-    },
-    {
-      name: 'artwork',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'תמונת רקע',
-      admin: {
-        description:
-          'צילום בלי כיתוב, לרוחב ביחס 3:2 (למשל 1536×1024), כשהנושא במרכז. ממלא את ראש דף הבית, והפרטים נכתבים לידו. פריט בלי תמונת רקע ובלי מודעה לא מוצג בדף הבית.',
-      },
-    },
-    {
-      name: 'image',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'מודעה',
-      admin: {
-        description:
-          'מודעה מעוצבת שהכיתוב כבר בתוכה, לרוחב ביחס 16:9 (למשל 1600×900). מוצגת בשלמותה, ורק כשאין תמונת רקע.',
-      },
-    },
-    {
-      name: 'mobileImage',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'מודעה לטלפון',
-      admin: {
-        condition: (data) => Boolean(data.image),
-        description:
-          'לא חובה. אותה מודעה לאורך, ביחס 4:5 (למשל 1080×1350), שמוצגת בטלפון. בלעדיה הטלפון מציג את המודעה הרגילה.',
-      },
-    },
+    { name: 'location', type: 'text', label: 'מיקום', localized: true },
+    ...newsPictureFields(),
     {
       name: 'description',
       type: 'richText',
@@ -113,28 +63,10 @@ export const Events: CollectionConfig = {
       localized: true,
     },
     {
-      name: 'link',
-      type: 'group',
-      label: 'קישור (לא חובה)',
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'label',
-              type: 'text',
-              label: 'טקסט הקישור',
-              localized: true,
-            },
-            {
-              name: 'url',
-              type: 'text',
-              label: 'כתובת',
-              validate: validateNewsLinkUrl,
-            },
-          ],
-        },
-      ],
+      type: 'collapsible',
+      label: 'טלפון וקישור (לא חובה)',
+      admin: { initCollapsed: true },
+      fields: [{ name: 'phone', type: 'text', label: 'טלפון לפרטים' }, ...newsLinkFields()],
     },
   ],
 }

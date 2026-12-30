@@ -14,8 +14,11 @@ import type { Field } from 'payload'
  * `computeDisplayTitleBeforeChange` (wired into the collection's own
  * `hooks.beforeChange`) — never edited by hand, and never fed back into
  * `title` itself.
+ *
+ * Announcements and events turn the badge column off: their homepage column
+ * names every language an item is shown in.
  */
-export function localizedDisplayTitleFields(): Field[] {
+export function localizedDisplayTitleFields({ showsLanguageColumn } = { showsLanguageColumn: true }): Field[] {
   return [
     {
       name: 'displayTitle',
@@ -32,6 +35,7 @@ export function localizedDisplayTitleFields(): Field[] {
         // (the language badge), just never as a form input.
         readOnly: true,
         disableListFilter: true,
+        disableListColumn: !showsLanguageColumn,
         components: {
           Cell: '/components/admin/LanguageBadge#LanguageBadge',
           Field: '/components/admin/HiddenField#HiddenField',
