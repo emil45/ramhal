@@ -1,6 +1,6 @@
 import { isActiveListFilter } from '../../lib/admin/listFilterState.ts'
 
-type ListFilter = { label: string; href: string }
+type ListFilter = { label: string; href: string; count?: number }
 type SearchParameters = Record<string, string | string[] | undefined>
 
 /** Shared rendering for a row of one-click, pre-filtered list links — see
@@ -18,6 +18,7 @@ export function QuickFilters({ filters, searchParams = {} }: { filters: ListFilt
           aria-current={isActiveListFilter(filter.href, searchParams) ? 'page' : undefined}
         >
           {filter.label}
+          {filter.count !== undefined && filter.count > 0 && <span className="quick-filters__count">{filter.count}</span>}
         </a>
       ))}
     </nav>

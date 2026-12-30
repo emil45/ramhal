@@ -273,7 +273,7 @@ export const Books: CollectionConfig = {
               defaultValue: true,
               admin: {
                 description: 'בטלו את הסימון כשהספר אזל; הוא נשאר בקטלוג אבל אי אפשר להזמין אותו.',
-                components: { Cell: '/components/admin/StockBadge#StockBadge' },
+                components: { Cell: '/components/admin/StockSwitchCell#StockSwitchCell' },
               },
             },
             {
@@ -387,7 +387,7 @@ export const Books: CollectionConfig = {
         },
         {
           label: 'תיאור ודוגמא',
-          description: 'התיאור נכתב לכל שפה בנפרד. בוחרים שפה בטבלה שלמעלה או בכפתור השפה בראש העמוד.',
+          description: 'התיאור נכתב לכל שפה בנפרד. לאנגלית ולצרפתית עוברים בטבלה שלמעלה או ב״תרגום״ שבראש העמוד.',
           fields: [
             {
               name: 'description',

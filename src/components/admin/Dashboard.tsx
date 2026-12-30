@@ -1,135 +1,92 @@
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 
-import { NewsStatusBadge } from './NewsStatusBadge.tsx'
-import { OrderStageBadge } from './OrderStageBadge.tsx'
-import { formatAdminCompactDateTime } from '../../lib/admin/adminDateTime.ts'
-import { getDashboardSummary } from '../../lib/admin/dashboardData.ts'
-import { ORDERS_LIST_PATH } from '../../lib/admin/ordersToSend.ts'
+import { DashboardNews } from './DashboardNews.tsx'
+import { DashboardOrders } from './DashboardOrders.tsx'
+import { formatAdminDay, greeting } from '../../lib/admin/adminDateTime.ts'
+import { inHebrew } from '../../lib/admin/adminNavigation.ts'
+import { getDashboardSummary, SALES_PERIOD_DAYS } from '../../lib/admin/dashboardData.ts'
+import { formatHebrewDate } from '../../lib/locale/hebrewDate.ts'
 
 import type { AdminViewServerProps } from 'payload'
-import type { DashboardCount, DashboardNewsItem } from '../../lib/admin/dashboardData.ts'
-import type { Order } from '@/payload-types'
 
-function OrderRow({ order }: { order: Order }) {
-  return (
-    <li>
-      <Link className="dashboard__row dashboard__order" href={`${ORDERS_LIST_PATH}/${order.id}`}>
-        <span className="dashboard__order-number">{order.id}</span>
-        <strong className="dashboard__order-name">{order.contactName}</strong>
-        <OrderStageBadge rowData={order} />
-        <span className="dashboard__order-contents">{order.contents}</span>
-        <span className="dashboard__order-destination">{order.destination}</span>
-        <bdi dir="ltr" className="dashboard__order-date">
-          {formatAdminCompactDateTime(order.createdAt)}
-        </bdi>
-      </Link>
-    </li>
-  )
-}
-
-function NewsRow({ item }: { item: DashboardNewsItem }) {
-  return (
-    <li>
-      <Link className="dashboard__row dashboard__news" href={item.href}>
-        <span className="dashboard__news-picture">
-          {/* eslint-disable-next-line @next/next/no-img-element -- already resized by Payload */}
-          {item.pictureUrl && <img src={item.pictureUrl} alt="" />}
-        </span>
-        <span className="dashboard__news-text">
-          <strong>{item.title}</strong>
-          <span className="dashboard__quiet">
-            {item.kindLabel} · {item.date}
-          </span>
-        </span>
-        <NewsStatusBadge status={item.status} />
-      </Link>
-    </li>
-  )
-}
-
-function CountLink({ label, count, href }: DashboardCount) {
-  return (
-    <Link className="dashboard__count" href={href}>
-      <strong>{count}</strong> {label}
-    </Link>
-  )
-}
+const QUICK_ADDITIONS = [
+  { label: 'הודעה', href: '/admin/collections/announcements/create' },
+  { label: 'אירוע', href: '/admin/collections/events/create' },
+  { label: 'ספר', href: '/admin/collections/books/create' },
+]
 
 /**
- * Replaces Payload's default collection-overview grid entirely (rather than
- * using the newer, still-experimental `admin.dashboard` widget API) — this
- * needs a specific, opinionated Hebrew layout, not a grid of independent
- * widgets. NOT wrapped in `DefaultTemplate` here: Payload's own routing
- * (`@payloadcms/next/dist/views/Root/index.js`) already wraps every
- * `templateType: 'default'` view — dashboard included — in one before
- * rendering this component inside it. Wrapping again produced a doubled
- * nav and header, found by actually loading the page, not by reading the
- * types. Styles are in admin-theme.css.
+ * The editor's day on one page: the parcels to send, handled right here, and
+ * beside them what the homepage shows and what else is waiting. It replaces
+ * Payload's grid of collections. Not wrapped in `DefaultTemplate`: Payload
+ * already wraps every `templateType: 'default'` view in one, and a second
+ * would double the menu and the header.
  */
-export async function Dashboard(props: AdminViewServerProps) {
-  const summary = await getDashboardSummary(props.payload)
+export async function Dashboard({ payload }: AdminViewServerProps) {
+  const now = new Date()
+  const summary = await getDashboardSummary(payload, now)
 
   return (
     <div className="dashboard">
       <header className="dashboard__header">
-        <h1>מה דורש אותי היום</h1>
+        <div>
+          <h1>{greeting(now)}</h1>
+          <p>
+            {formatAdminDay(now)} · {formatHebrewDate(now, 'he')}
+          </p>
+        </div>
         <div className="dashboard__actions">
-          <Link href="/admin/collections/announcements/create">+ הודעה</Link>
-          <Link href="/admin/collections/events/create">+ אירוע</Link>
-          <Link href="/admin/collections/books/create">+ ספר</Link>
-          <Link href="/admin/globals/schedule">עדכון לוח הזמנים</Link>
+          {QUICK_ADDITIONS.map(({ label, href }) => (
+            <Link key={href} className="admin-button" href={inHebrew(href)} prefetch={false}>
+              <Plus aria-hidden className="admin-icon" />
+              {label}
+            </Link>
+          ))}
         </div>
       </header>
 
-      <section className="dashboard__section">
-        <div className="dashboard__section-header">
-          <h2>הזמנות לשליחה ({summary.ordersToSendCount})</h2>
-          {summary.pendingOrders.count > 0 && <CountLink {...summary.pendingOrders} />}
-        </div>
-        {summary.ordersToSend.length === 0 ? (
-          <p className="dashboard__empty">אין הזמנות שמחכות. כל מה ששולם כבר נשלח.</p>
-        ) : (
-          <ul className="dashboard__list">
-            {summary.ordersToSend.map((order) => (
-              <OrderRow key={order.id} order={order} />
-            ))}
-          </ul>
-        )}
-        {summary.ordersToSendCount > summary.ordersToSend.length && (
-          <Link className="dashboard__more" href={summary.ordersToSendHref}>
-            לכל {summary.ordersToSendCount} ההזמנות לשליחה
-          </Link>
-        )}
-      </section>
+      <div className="dashboard__columns">
+        <DashboardOrders orders={summary.ordersToSend} totalCount={summary.ordersToSendCount} now={now} />
 
-      <section className="dashboard__section">
-        <div className="dashboard__section-header">
-          <h2>הודעות ואירועים</h2>
-          <a className="dashboard__count" href="/" target="_blank" rel="noreferrer">
-            צפייה בדף הבית
-          </a>
-        </div>
-        {summary.news.length === 0 ? (
-          <p className="dashboard__empty">אין כרגע הודעות או אירועים.</p>
-        ) : (
-          <ul className="dashboard__list">
-            {summary.news.map((item) => (
-              <NewsRow key={item.key} item={item} />
-            ))}
-          </ul>
-        )}
-      </section>
+        <div className="dashboard__side">
+          <section className="admin-card">
+            <h2>נמכר ב־{SALES_PERIOD_DAYS} הימים האחרונים</h2>
+            {summary.recentSales.orderCount === 0 ? (
+              <p className="dashboard__quiet">עדיין אין הזמנות ששולמו.</p>
+            ) : (
+              <>
+                <p className="dashboard__sales">
+                  {summary.recentSales.totals.map((total) => (
+                    <strong key={total}>{total}</strong>
+                  ))}
+                </p>
+                <p className="dashboard__quiet">
+                  {summary.recentSales.orderCount === 1 ? 'הזמנה אחת ששולמה' : `${summary.recentSales.orderCount} הזמנות ששולמו`}
+                </p>
+              </>
+            )}
+          </section>
 
-      {summary.booksToComplete.length > 0 && (
-        <section className="dashboard__section">
-          <div className="dashboard__section-header">
-            <h2>ספרים שכדאי להשלים</h2>
-            {summary.booksToComplete.map((count) => (
-              <CountLink key={count.href} {...count} />
-            ))}
-          </div>
-        </section>
-      )}
+          <DashboardNews news={summary.news} />
+
+          {summary.tasks.length > 0 && (
+            <section className="admin-card">
+              <h2>כדאי לבדוק</h2>
+              <ul className="dashboard__tasks">
+                {summary.tasks.map(({ label, count, href }) => (
+                  <li key={href}>
+                    <Link href={href} prefetch={false}>
+                      {label}
+                      <strong>{count}</strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

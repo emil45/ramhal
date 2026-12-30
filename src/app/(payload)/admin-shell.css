@@ -1,0 +1,609 @@
+/*
+ * The frame around every admin page: the menu, the phone's tab bar, the search
+ * box, the language tabs and the bar that saves. The components are in
+ * src/components/admin/shell/. One width decides everything: from 1100px there
+ * is room for the menu beside the content; below it the menu opens over the
+ * page, and the everyday pages sit in a bar under the thumb.
+ */
+
+:root {
+  --admin-ground: oklch(0.972 0.011 85);
+  --admin-card: #fff;
+  --admin-line: oklch(0.905 0.016 85);
+  --admin-nav-ground: var(--teal-deep);
+  --admin-nav-raised: #0b616b;
+  /* 8.4:1 on the menu's ground. */
+  --admin-nav-text: #f4eee1;
+  /* 6.1:1 on the menu's ground. */
+  --admin-nav-quiet: #c9d5d0;
+  --admin-nav-width: 15.5rem;
+  --admin-tabs-height: 4rem;
+}
+
+.admin-icon {
+  flex-shrink: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.75;
+}
+
+/* A plain action, for links and buttons alike. */
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 2.5rem;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 4px;
+  background: var(--admin-card);
+  color: var(--teal-deep);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-button:hover {
+  border-color: var(--teal);
+  background: color-mix(in oklch, var(--teal) 7%, #fff);
+}
+
+.admin-button--primary {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.admin-button--primary:hover {
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+}
+
+.admin-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.admin-button .admin-icon {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.admin-button:focus-visible,
+.admin-nav :is(a, button, summary):focus-visible,
+.phone-tabs__tab:focus-visible,
+.translation-menu :is(a, summary):focus-visible,
+.translation-notice a:focus-visible,
+.stock-switch:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Payload's frame. Its own menu button, header icon and language drop-down are replaced. */
+.template-default,
+.template-default--nav-open,
+.template-default--nav-hydrated,
+.template-default--nav-hydrated.template-default--nav-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.template-default,
+.template-default .template-default__wrap {
+  background: var(--admin-ground);
+}
+
+.template-default__nav-toggler-wrapper,
+.app-header__mobile-nav-toggler,
+.app-header__localizer.localizer,
+.app-header__localizer-spacing,
+.app-header__account,
+.step-nav__home,
+.step-nav__home + span {
+  display: none;
+}
+
+.app-header__actions-wrapper {
+  margin: 0;
+}
+
+.app-header__actions {
+  max-width: none;
+  margin: 0;
+}
+
+/* The menu */
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 0.85rem;
+  background: var(--admin-nav-ground);
+  color: var(--admin-nav-text);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-nav-raised) transparent;
+}
+
+.admin-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 0.65rem;
+}
+
+.admin-nav__brand img {
+  inline-size: 2.25rem;
+  block-size: 2.75rem;
+  object-fit: contain;
+}
+
+.admin-nav__brand span {
+  display: flex;
+  flex-direction: column;
+  color: var(--admin-nav-quiet);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.admin-nav__brand strong {
+  color: var(--admin-nav-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.admin-nav__search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.6rem;
+  margin: 0;
+  padding: 0 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--admin-nav-text) 25%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--admin-nav-quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-nav__search:hover {
+  background: var(--admin-nav-raised);
+  color: var(--admin-nav-text);
+}
+
+.admin-nav__search kbd {
+  margin-inline-start: auto;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.admin-nav__links {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.admin-nav__group {
+  margin-block-start: 0.6rem;
+}
+
+.admin-nav__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.2rem 0.65rem;
+  color: var(--admin-nav-quiet);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+}
+
+summary.admin-nav__heading {
+  min-block-size: 2.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+summary.admin-nav__heading::-webkit-details-marker {
+  display: none;
+}
+
+summary.admin-nav__heading:hover {
+  color: var(--admin-nav-text);
+}
+
+.admin-nav__group[open] > summary .admin-icon {
+  rotate: 180deg;
+}
+
+.admin-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-block-size: 2.2rem;
+  padding-inline: 0.65rem;
+  border-radius: 4px;
+  color: var(--admin-nav-text);
+  text-decoration: none;
+}
+
+.admin-nav__link:hover {
+  background: var(--admin-nav-raised);
+}
+
+/* The page on screen: paper laid over the menu, with the printer's gold rule at its edge. */
+.admin-nav__link[aria-current='page'] {
+  background: var(--admin-ground);
+  box-shadow: inset 3px 0 0 var(--gold);
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+[dir='rtl'] .admin-nav__link[aria-current='page'] {
+  box-shadow: inset -3px 0 0 var(--gold);
+}
+
+.admin-nav__count {
+  min-inline-size: 1.6rem;
+  margin-inline-start: auto;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #1d1608;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.admin-nav__footer {
+  margin-block-start: auto;
+  padding-block-start: 0.6rem;
+}
+
+.admin-nav__close {
+  display: none;
+}
+
+/* The phone's tab bar */
+.phone-tabs {
+  position: fixed;
+  z-index: 30;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  block-size: calc(var(--admin-tabs-height) + env(safe-area-inset-bottom));
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--admin-line);
+  background: var(--admin-card);
+}
+
+.phone-tabs__tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-elevation-700);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.phone-tabs__tab[aria-current='page'] {
+  box-shadow: inset 0 3px 0 var(--gold);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.phone-tabs__count {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: calc(50% + 0.45rem);
+  min-inline-size: 1.2rem;
+  padding: 0.12rem 0.3rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #1d1608;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (min-width: 1100px) {
+  .template-default,
+  .template-default--nav-open,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: var(--admin-nav-width) minmax(0, 1fr);
+  }
+
+  .admin-nav {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100vh;
+  }
+
+  .phone-tabs {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .admin-nav {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      visibility 120ms;
+  }
+
+  .admin-nav[data-open] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .admin-nav__link,
+  .admin-nav__search {
+    min-block-size: 3rem;
+    font-size: 1.125rem;
+  }
+
+  .admin-nav__search kbd {
+    display: none;
+  }
+
+  .admin-nav__close {
+    position: absolute;
+    inset-block-start: 1.25rem;
+    inset-inline-end: 0.85rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .template-default__wrap {
+    padding-block-end: calc(var(--admin-tabs-height) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .admin-nav {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    inline-size: 20rem;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 40%);
+  }
+}
+
+/* The search box */
+.admin-search {
+  inline-size: min(40rem, calc(100vw - 2rem));
+  max-inline-size: none;
+  margin: 10vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--admin-card);
+  color: var(--theme-text);
+}
+
+.admin-search::backdrop {
+  background: rgb(0 30 34 / 55%);
+}
+
+.admin-search__form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.1rem;
+  border-block-end: 1px solid var(--admin-line);
+}
+
+.admin-search__form > .admin-icon {
+  color: var(--teal);
+}
+
+.admin-search__form input[type='search'] {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 3.75rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1875rem;
+}
+
+.admin-search__close {
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-search__results {
+  max-block-size: 60vh;
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.admin-search__results h3 {
+  margin: 0;
+  padding: 0.5rem 0.6rem 0.25rem;
+  color: var(--theme-elevation-700);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.admin-search__results a {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-block-size: 2.9rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-search__results a .admin-icon {
+  color: var(--teal);
+}
+
+.admin-search__results a strong {
+  font-weight: 600;
+}
+
+.admin-search__results a span:empty {
+  display: none;
+}
+
+.admin-search__results a span {
+  grid-column: 2;
+  color: var(--theme-elevation-700);
+  font-size: 0.9375rem;
+}
+
+.admin-search__results :is(a:hover, a:focus-visible) {
+  background: color-mix(in oklch, var(--teal) 9%, #fff);
+  outline: 0;
+}
+
+.admin-search__results p {
+  margin: 0;
+  padding: 1rem 0.6rem;
+  color: var(--theme-elevation-700);
+}
+
+@media (max-width: 599px) {
+  .admin-search {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: none;
+    margin: 0;
+  }
+
+  .admin-search__results {
+    max-block-size: calc(100dvh - 3.75rem);
+  }
+}
+
+/* The way to the translations: one quiet word, and a clear notice while one is being written */
+.translation-menu {
+  position: relative;
+}
+
+.translation-menu summary {
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  color: var(--theme-elevation-700);
+  cursor: pointer;
+}
+
+.translation-menu summary:hover,
+.translation-menu a:hover {
+  color: var(--teal-deep);
+}
+
+.translation-menu ul {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 1;
+  min-inline-size: 9rem;
+  margin: 0.25rem 0 0;
+  padding: 0.35rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-card);
+  list-style: none;
+}
+
+.translation-menu a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.translation-notice {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.translation-notice__language {
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  background: var(--admin-attention-background);
+  color: var(--admin-attention-text);
+  font-weight: 600;
+}
+
+.translation-notice a {
+  color: var(--teal);
+}
+
+/* Payload names the language beside every field. In Hebrew, the everyday case, that says nothing. */
+body:not(:has(.translation-notice)) .field-label .localized {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* The item's name is right below, and the notice needs the row. */
+  .app-header:has(.translation-notice) .app-header__step-nav-wrapper {
+    display: none;
+  }
+}
+
+/* The message after a save, and the button in it that undoes */
+.payload-toast-container {
+  font-family: var(--font-body);
+}
+
+.payload-toast-container [data-sonner-toast] [data-button] {
+  flex-shrink: 0;
+  block-size: auto;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 1099px) {
+  .payload-toast-container[data-sonner-toaster][data-y-position='bottom'] {
+    inset-block-end: calc(var(--admin-tabs-height) + 0.75rem + env(safe-area-inset-bottom));
+  }
+}

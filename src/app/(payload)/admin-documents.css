@@ -1,0 +1,659 @@
+/*
+ * Every edit page: the item's name, a bar that saves, and one white sheet. The
+ * sheet opens with a summary of what is saved now (orders, books, news), and the
+ * fields to change follow on the same sheet.
+ */
+
+.doc-header {
+  padding-block-end: 0.75rem;
+}
+
+.doc-header::after,
+.doc-controls__divider {
+  display: none;
+}
+
+/* The bar stays in reach while the form scrolls under it. Solid, so nothing shows through it. */
+.doc-controls {
+  background: var(--admin-ground);
+}
+
+.doc-controls::before,
+.doc-controls::after {
+  display: none;
+}
+
+/* When it was created is not something the editor asks. */
+.doc-controls__meta li:last-child:not(:first-child) {
+  display: none;
+}
+
+.doc-controls__value {
+  font-weight: 400;
+}
+
+.save-notice {
+  color: var(--theme-elevation-700);
+  white-space: nowrap;
+}
+
+.save-notice--unsaved {
+  color: var(--admin-attention-text);
+  font-weight: 600;
+}
+
+.document-fields__fields {
+  --gutter-h: 1.5rem;
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: 1.5rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-card);
+}
+
+.document-fields__edit {
+  padding-block-start: 0.5rem;
+}
+
+.auth-fields {
+  margin-block-end: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-card);
+}
+
+:is(.order-summary, .book-summary, .news-summary) {
+  margin-block-end: 1.5rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--admin-line);
+}
+
+/* Parts of a long form */
+.tabs-field__tabs-wrap {
+  border-color: var(--admin-line);
+}
+
+.tabs-field__tab-button {
+  color: var(--theme-elevation-700);
+  opacity: 1;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+.tabs-field__tab-button::after {
+  background: var(--gold);
+}
+
+@media (max-width: 1024px) {
+  .doc-controls.gutter {
+    inset-block-start: 0;
+    top: 0;
+    padding-inline: var(--gutter-h);
+  }
+
+  .doc-controls__wrapper {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .doc-controls__content {
+    display: none;
+  }
+
+  .doc-controls__controls-wrapper {
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: none;
+  }
+
+  .doc-controls__controls::after {
+    display: none;
+  }
+
+  [dir='rtl'] .doc-controls__popup {
+    padding: 0;
+  }
+}
+
+/* On a phone the save button takes the tab bar's place for as long as there is something to save. */
+@media (max-width: 768px) {
+  .document-fields__fields {
+    --gutter-h: 1rem;
+    padding: 1rem;
+  }
+
+  .doc-header__title {
+    white-space: normal;
+  }
+
+  .save-notice:not(.save-notice--unsaved) {
+    display: none;
+  }
+
+  .template-default:has(.save-notice--unsaved) .phone-tabs {
+    display: none;
+  }
+
+  .doc-controls__controls:has(.save-notice--unsaved) {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    inset-block-end: 0;
+    justify-content: space-between;
+    min-block-size: calc(var(--admin-tabs-height) + env(safe-area-inset-bottom));
+    padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--admin-line);
+    background: var(--admin-card);
+  }
+
+  .doc-controls__controls:has(.save-notice--unsaved) .preview-btn {
+    display: none;
+  }
+}
+
+/* An order's way to the customer */
+.order-progress {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-progress__step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  color: var(--theme-elevation-700);
+}
+
+.order-progress__mark {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2px solid var(--theme-elevation-250);
+  border-radius: 50%;
+  background: var(--admin-card);
+  color: #fff;
+}
+
+.order-progress__mark .admin-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  stroke-width: 3;
+}
+
+/* The line back to the step before. */
+.order-progress__step:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(0.875rem - 1px);
+  inset-inline-end: 50%;
+  inline-size: 100%;
+  border-block-start: 2px solid var(--theme-elevation-250);
+}
+
+.order-progress__step--done .order-progress__mark {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+
+.order-progress__step:is(.order-progress__step--done, .order-progress__step--next):not(:first-child)::before {
+  border-color: var(--teal);
+}
+
+.order-progress__step--next {
+  color: var(--teal-deep);
+  font-weight: 700;
+}
+
+.order-progress__step--next .order-progress__mark {
+  border-color: var(--gold);
+}
+
+/* Order summary: the top of an order page, read by the person who packs and
+   posts it. Plain text on paper rather than greyed-out inputs, the recipient
+   set large enough to copy onto a parcel, and the printout is the summary alone. */
+.order-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--gold);
+}
+
+.order-summary__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.order-summary__date {
+  margin: 0.25rem 0 0;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.order-summary__warning {
+  margin-block: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: var(--admin-negative-background);
+  color: var(--admin-negative-text);
+  font-weight: 600;
+}
+
+.order-summary__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 2rem;
+  margin-block-start: 1.25rem;
+}
+
+.order-summary__heading {
+  margin-block: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.order-summary__recipient {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.order-summary__address {
+  display: flex;
+  flex-direction: column;
+  margin-block: 0.25rem 1rem;
+  font-size: 1.125rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.order-summary__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-end: 1rem;
+}
+
+.order-summary__contact,
+.order-summary__totals {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.order-summary__contact dt,
+.order-summary__totals dt {
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__contact dd,
+.order-summary__totals dd {
+  margin: 0;
+}
+
+.order-summary__contact a {
+  color: var(--teal);
+}
+
+.order-summary__items {
+  inline-size: 100%;
+  margin-block-end: 1rem;
+  border-collapse: collapse;
+  font-size: 1.0625rem;
+}
+
+.order-summary__items th {
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__items td {
+  padding-block: 0.4rem;
+  border-block-start: 1px solid var(--theme-elevation-100);
+}
+
+.order-summary__quantity {
+  inline-size: 3.5rem;
+  font-weight: 700;
+}
+
+.order-summary__total {
+  font-weight: 700;
+  color: var(--teal-deep);
+}
+
+.order-summary__paid-at {
+  margin-block: 0.75rem 0;
+  font-size: 0.875rem;
+  color: var(--theme-elevation-700);
+}
+
+.order-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+
+.order-summary__actions .btn {
+  margin: 0;
+}
+
+@media print {
+  /* Everything that neither holds the summary nor sits inside it. */
+  body *:not(:has(.order-summary), .order-summary, .order-summary *) {
+    display: none;
+  }
+
+  /* The admin's columns and sidebar around it, flattened to one plain page. */
+  body *:has(.order-summary) {
+    display: block;
+    position: static;
+    inline-size: auto;
+    max-inline-size: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .order-summary {
+    border: 0;
+    padding: 0;
+  }
+
+  .order-summary__actions,
+  .order-summary__shortcuts,
+  .order-progress {
+    display: none;
+  }
+}
+
+/* Book summary: the top of a book's page, the book as the shop shows it.
+   The photograph on the same paper ground as the shop's shelf tile, the
+   facts as plain text rather than inputs, and one row per site language. */
+.book-summary {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1.75rem;
+}
+
+@media (max-width: 720px) {
+  .book-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .book-summary__cover {
+    max-inline-size: 11rem;
+  }
+}
+
+.book-summary__cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  background: var(--paper-deep);
+}
+
+.book-summary__cover img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.book-summary__no-cover {
+  color: var(--theme-elevation-600);
+}
+
+.book-summary__header {
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--gold);
+}
+
+.book-summary__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.book-summary__subtitle,
+.book-summary__credit {
+  margin: 0.25rem 0 0;
+  font-size: 1.0625rem;
+}
+
+.book-summary__credit {
+  color: var(--theme-elevation-700);
+}
+
+.book-summary__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.book-summary__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45rem 1.25rem;
+  margin: 1.25rem 0 0;
+}
+
+.book-summary__facts dt {
+  color: var(--theme-elevation-700);
+}
+
+.book-summary__facts dd {
+  margin: 0;
+}
+
+.book-summary__prices,
+.book-summary__colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+
+.book-summary__price {
+  display: inline-flex;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.book-summary__before-sale {
+  font-weight: 400;
+  color: var(--theme-elevation-600);
+}
+
+.book-summary__colour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.book-summary__swatch {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 50%;
+}
+
+.book-summary a {
+  color: var(--teal);
+}
+
+.translations-overview {
+  margin-block-start: 1.25rem;
+}
+
+.translations-overview summary {
+  color: var(--teal);
+  cursor: pointer;
+}
+
+.book-summary__languages {
+  inline-size: 100%;
+  margin-block-start: 0.75rem;
+  border-collapse: collapse;
+}
+
+.book-summary__languages thead th {
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--theme-elevation-700);
+}
+
+.book-summary__languages tbody th,
+.book-summary__languages td {
+  padding-block: 0.5rem;
+  padding-inline-end: 1rem;
+  border-block-start: 1px solid var(--theme-elevation-100);
+  font-weight: 400;
+  text-align: start;
+}
+
+.book-summary__languages tbody th {
+  font-weight: 600;
+}
+
+.book-summary__languages tr[aria-current='true'] {
+  background: color-mix(in oklch, var(--teal) 7%, transparent);
+}
+
+.book-summary__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+.book-summary__absent {
+  color: var(--theme-elevation-500);
+}
+
+.book-summary__editing {
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.book-summary__missing {
+  margin-block: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 4px;
+  background: var(--admin-attention-background);
+  color: var(--admin-attention-text);
+}
+
+/* News summary: the top of an announcement or event. The first question is
+   whether visitors see it, so the homepage status leads. */
+.news-summary {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: 1.5rem;
+}
+
+.news-summary__picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--theme-elevation-700);
+  overflow: hidden;
+}
+
+.news-summary__picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.news-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.news-summary a {
+  color: var(--teal);
+}
+
+.news-summary__hint,
+.news-summary__details {
+  margin-block: 0.75rem 0;
+}
+
+.news-summary__languages {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-summary__languages li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  padding: 0.45rem 0.5rem;
+  border-block-start: 1px solid var(--theme-elevation-100);
+}
+
+.news-summary__languages li > :last-child {
+  margin-inline-start: auto;
+}
+
+.news-summary__languages li[aria-current='true'] {
+  background: color-mix(in oklch, var(--teal) 7%, transparent);
+}
+
+.news-summary__absent {
+  color: var(--theme-elevation-600);
+}
+
+.news-summary__editing {
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+@media (max-width: 768px) {
+  .news-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The list's description says what the whole collection is; on a single item it is noise above the form. */
+.template-default__wrap:has(.collection-edit:not([class*='global-edit--'])) .doc-header__after-header {
+  display: none;
+}
+

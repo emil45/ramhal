@@ -40,6 +40,7 @@ import { getGoogleUserInfo, readGoogleSignInConfig } from './lib/auth/googleSign
 import { readAppEnvironment } from './lib/platform/appEnvironment.ts'
 import { requireEnv } from './lib/platform/env.ts'
 import { hideApiUrl } from './lib/admin/hideApiUrl.ts'
+import { showUnsavedChanges, showUnsavedChangesInGlobal } from './lib/admin/showUnsavedChanges.ts'
 import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/mediaStorage.ts'
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
 import { ONE_CONNECTION_PER_USE, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
@@ -74,7 +75,6 @@ const serverUrl = readServerUrl()
 const collections: CollectionConfig[] = [
   Orders,
   Books,
-  Categories,
   Announcements,
   Events,
   Series,
@@ -84,13 +84,16 @@ const collections: CollectionConfig[] = [
   Pages,
   Articles,
   Media,
+  Categories,
   Users,
   PaymentEvents,
   Carts,
   MockPaymentSessions,
-].map(hideApiUrl)
+]
+  .map(hideApiUrl)
+  .map(showUnsavedChanges)
 
-const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingSettings, SiteSettings].map(hideApiUrl)
+const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingSettings, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
 const databaseUri = requireEnv('DATABASE_URI')
 
 assertDevelopmentDoesNotUseNeon({
@@ -120,7 +123,8 @@ export default buildConfig({
     // Payload's default asks gravatar.com for the picture of a hash of the editor's email address.
     avatar: 'default',
     components: {
-      beforeNavLinks: ['/components/admin/NavShortcuts#NavShortcuts'],
+      Nav: '/components/admin/shell/AdminNav#AdminNav',
+      actions: ['/components/admin/shell/TranslationMenu#TranslationMenu'],
       beforeLogin: ['/components/admin/GoogleSignInLink#GoogleSignInLink'],
       graphics: {
         Logo: '/components/admin/graphics/Logo#Logo',
