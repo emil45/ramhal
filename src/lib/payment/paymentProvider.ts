@@ -2,9 +2,7 @@ import type { Currency } from '@/lib/shop/currency'
 import type { Locale } from '@/lib/locale/locale'
 
 /**
- * Everything a payment provider needs to know about an order. A real provider
- * adapter turns `returnUrl` (a path on this site) into an absolute URL with
- * its own configured site address — the interface stays provider-neutral.
+ * Everything a payment provider needs to know about an order.
  */
 export type PaymentRequest = {
   orderNumber: number

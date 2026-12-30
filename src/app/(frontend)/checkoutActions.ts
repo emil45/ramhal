@@ -1,9 +1,12 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { parseCheckoutForm } from '@/lib/shop/checkoutForm'
 import { isLocale } from '@/lib/locale/locale'
+import { readServerUrl } from '@/lib/platform/serverUrl'
+import { siteUrlForHost } from '@/lib/platform/siteAddress'
 import { placeOrder } from '@/lib/shop/placeOrder'
 import { getCartItems } from '@/lib/shop/serverCart'
 
@@ -37,7 +40,8 @@ export async function submitCheckout(
   const parsed = parseCheckoutForm(formData)
   if (!parsed.ok) return { fieldErrors: parsed.errors, submitted }
 
-  const result = await placeOrder({ cart: await getCartItems(), form: parsed.values, locale })
+  const siteUrl = siteUrlForHost(readServerUrl(), (await headers()).get('host'))
+  const result = await placeOrder({ cart: await getCartItems(), form: parsed.values, locale, siteUrl })
   if (!result.ok) return { problem: result.problem, submitted }
 
   redirect(result.redirectUrl)

@@ -35,8 +35,10 @@ export async function placeOrder(input: {
   cart: CartItem[]
   form: CheckoutFormValues
   locale: Locale
+  /** The address of this site the customer is shopping on, to return to after paying. */
+  siteUrl: string
 }): Promise<PlaceOrderResult> {
-  const { cart, form, locale } = input
+  const { cart, form, locale, siteUrl } = input
   const payload = await getPayload({ config })
 
   const [books, zones] = await Promise.all([
@@ -128,7 +130,7 @@ export async function placeOrder(input: {
     total: order.total,
     locale,
     payer,
-    returnUrl: localePath(locale, `/${RETURN_PATH_SEGMENT}/${publicToken}`),
+    returnUrl: new URL(localePath(locale, `/${RETURN_PATH_SEGMENT}/${publicToken}`), siteUrl).toString(),
   })
 
   await payload.update({ collection: 'orders', id: created.id, data: { providerRef: payment.providerRef } })

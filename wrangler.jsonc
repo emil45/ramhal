@@ -34,7 +34,7 @@
   // Everything secret is a Worker secret (`wrangler secret put`). See .env.example for each variable.
   "vars": {
     "APP_ENV": "demo",
-    "SERVER_URL": "https://ramhal.ramhal.workers.dev",
+    "SERVER_URL": "https://www.ramhal.com",
     "PAYMENT_PROVIDER": "grow,paypal",
     "PAYPAL_ENV": "live",
     "GROW_VAT_TYPE": "exempt",

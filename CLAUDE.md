@@ -86,6 +86,10 @@ stored page is answered without loading them; nothing `worker.mjs` imports may p
 `vars` in `wrangler.jsonc`; secrets are set with `wrangler secret put` and cannot be read back. Undo a bad
 deployment with `wrangler rollback`, which does not undo a migration.
 
+The main address is `https://www.ramhal.com` (`SERVER_URL`). `ramhal.com` and `ramhal.ramhal.workers.dev` serve the
+same site: a payment or an admin sign-in returns to the address it began on (`src/lib/platform/siteAddress.ts`,
+`src/lib/auth/signInAddress.ts`). An address where editors sign in must be a redirect URI of the Google client.
+
 `next dev` cannot render admin pages with a Lexical `richText` field (blank screen); check them with
 `next build && next start`.
 

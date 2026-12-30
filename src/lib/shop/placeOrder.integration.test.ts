@@ -32,7 +32,7 @@ describe('placeOrder', () => {
   it('rejects a client total that does not match the database, and creates no order', async () => {
     const tamperedTotal = 0.01 // the client claims the two books cost one agora
 
-    const result = await placeOrder({ cart: cartOf(2), form: checkoutFormFor(run, tamperedTotal), locale: 'he' })
+    const result = await placeOrder({ cart: cartOf(2), form: checkoutFormFor(run, tamperedTotal), locale: 'he', siteUrl: 'https://www.ramhal.com' })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'total-changed' } })
     expect(await findOrdersOf(run)).toEqual([])
@@ -41,7 +41,7 @@ describe('placeOrder', () => {
   it('builds the order from database prices and sends the customer to the payment page', async () => {
     const expectedTotal = BOOK_PRICE * 2 + ISRAEL_SHIPPING
 
-    const result = await placeOrder({ cart: cartOf(2), form: checkoutFormFor(run, expectedTotal), locale: 'he' })
+    const result = await placeOrder({ cart: cartOf(2), form: checkoutFormFor(run, expectedTotal), locale: 'he', siteUrl: 'https://www.ramhal.com' })
 
     expect(result).toMatchObject({ ok: true, redirectUrl: expect.stringContaining('/mock-payment/') })
     const [order] = await findOrdersOf(run)
@@ -71,7 +71,7 @@ describe('placeOrder', () => {
     const email = `snapshot-${run.email}`
     const form = checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING, { email })
 
-    await placeOrder({ cart: [{ bookId: soldBook.id, colorId: null, quantity: 1 }], form, locale: 'he' })
+    await placeOrder({ cart: [{ bookId: soldBook.id, colorId: null, quantity: 1 }], form, locale: 'he', siteUrl: 'https://www.ramhal.com' })
     await payload.update({
       collection: 'books',
       id: soldBook.id,
@@ -95,7 +95,7 @@ describe('placeOrder', () => {
     const result = await placeOrder({
       cart: [{ bookId: soldOut.id, colorId: null, quantity: 1 }],
       form: checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING),
-      locale: 'he',
+      locale: 'he', siteUrl: 'https://www.ramhal.com',
     })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'book-out-of-stock', bookTitle: soldOut.title } })
@@ -108,7 +108,7 @@ describe('placeOrder', () => {
     const result = await placeOrder({
       cart: [{ bookId: eurOnly.id, colorId: null, quantity: 1 }],
       form: checkoutFormFor(run, 18 + ISRAEL_SHIPPING),
-      locale: 'he',
+      locale: 'he', siteUrl: 'https://www.ramhal.com',
     })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'book-not-purchasable', bookTitle: eurOnly.title } })
@@ -129,7 +129,7 @@ describe('placeOrder', () => {
     const result = await placeOrder({
       cart: [{ bookId: coloured.id, colorId: white.id ?? null, quantity: 1 }],
       form: checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING, { email }),
-      locale: 'he',
+      locale: 'he', siteUrl: 'https://www.ramhal.com',
     })
 
     expect(result).toMatchObject({ ok: true })
@@ -145,7 +145,7 @@ describe('placeOrder', () => {
     const result = await placeOrder({
       cart: [{ bookId: coloured.id, colorId: 'removed-colour', quantity: 1 }],
       form: checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING),
-      locale: 'he',
+      locale: 'he', siteUrl: 'https://www.ramhal.com',
     })
 
     expect(result).toEqual({ ok: false, problem: { kind: 'book-color-unavailable', bookTitle: coloured.title } })
