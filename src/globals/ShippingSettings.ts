@@ -29,6 +29,8 @@ export const ShippingSettings: GlobalConfig = {
       labels: { singular: 'אזור', plural: 'אזורים' },
       required: true,
       minRows: 1,
+      // Every zone holds every price step in every currency; closed rows that name themselves keep the page readable.
+      admin: { initCollapsed: true, components: { RowLabel: '/components/admin/ShippingZoneRowLabel#ShippingZoneRowLabel' } },
       fields: [
         {
           name: 'name',
@@ -56,6 +58,7 @@ export const ShippingSettings: GlobalConfig = {
           labels: { singular: 'מדרגה', plural: 'מדרגות' },
           required: true,
           minRows: 1,
+          admin: { initCollapsed: true, components: { RowLabel: '/components/admin/ShippingTierRowLabel#ShippingTierRowLabel' } },
           fields: [
             {
               name: 'minUnits',
