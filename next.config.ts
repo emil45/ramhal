@@ -1,8 +1,16 @@
+import { randomUUID } from "node:crypto";
+
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 import { readAppEnvironment } from "./src/lib/platform/appEnvironment";
+import { SITE_VERSION_HEADER } from "./src/lib/platform/siteVersion";
+
+// Names this build. Every build gets a new name, even of the same commit, because a page opened before a
+// publish cannot refresh its forms after it. Kept in the environment because the build reads this file in
+// several processes, which must all agree.
+const siteVersion = (process.env.SITE_VERSION ??= randomUUID());
 
 const remoteMediaPattern = process.env.S3_PUBLIC_URL
   ? new URL(`${process.env.S3_PUBLIC_URL.replace(/\/$/, "")}/**`)
@@ -20,7 +28,8 @@ const nextConfig: NextConfig = {
   // Recorded into the build so the server can refuse to start under a
   // different APP_ENV than the one its prerendered pages were built for
   // (src/lib/platform/appEnvironment.ts). Also makes a build without APP_ENV fail here.
-  env: { BUILT_FOR_APP_ENV: readAppEnvironment() },
+  env: { BUILT_FOR_APP_ENV: readAppEnvironment(), SITE_VERSION: siteVersion },
+  headers: async () => [{ source: "/admin/:path*", headers: [{ key: SITE_VERSION_HEADER, value: siteVersion }] }],
   images: {
     // Restrict Next's image proxy to this deployment's own media bucket. Local
     // development uses same-origin files and therefore needs no remote pattern.

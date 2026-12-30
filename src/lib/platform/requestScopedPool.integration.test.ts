@@ -42,11 +42,20 @@ describe('the pool on Cloudflare', () => {
     expect((await pool.query('select 1 as one')).rows).toEqual([{ one: 1 }])
   })
 
-  it('opens only a few connections for many queries at once', async () => {
+  it('uses one connection even for many queries at once', async () => {
     const { pool } = openPool()
     const answers = await Promise.all(Array.from({ length: 30 }, () => pool.query<{ connection: number }>(BACKEND)))
 
-    expect(new Set(answers.map(({ rows }) => rows[0].connection)).size).toBeLessThanOrEqual(4)
+    expect(new Set(answers.map(({ rows }) => rows[0].connection)).size).toBe(1)
+  })
+
+  it('goes on after a query that fails', async () => {
+    const { pool } = openPool()
+    const failing = pool.query('select nothing from nowhere')
+    const following = pool.query('select 1 as one')
+
+    await expect(failing).rejects.toThrow('nowhere')
+    expect((await following).rows).toEqual([{ one: 1 }])
   })
 
   it('answers other queries while a transaction holds a connection', async () => {

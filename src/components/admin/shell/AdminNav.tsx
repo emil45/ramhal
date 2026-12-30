@@ -2,9 +2,9 @@ import { EntityType, groupNavItems } from '@payloadcms/ui/shared'
 import Image from 'next/image'
 
 import { AdminSearch } from './AdminSearch.tsx'
-import { KeepServerReady } from './KeepServerReady.tsx'
 import { NavLinks } from './NavLinks.tsx'
 import { NavPanel } from './NavPanel.tsx'
+import { NewVersionNotice } from './NewVersionNotice.tsx'
 import { PhoneTabBar } from './PhoneTabBar.tsx'
 import { buildAdminNavigation } from '../../../lib/admin/adminNavigation.ts'
 import { countOrdersToSend } from '../../../lib/admin/ordersToSend.ts'
@@ -36,7 +36,7 @@ export async function AdminNav({ i18n, payload, permissions, visibleEntities }: 
 
   return (
     <>
-      <KeepServerReady />
+      <NewVersionNotice />
       <NavPanel>
         <div className="admin-nav__brand">
           <Image src="/logo.png" alt="" width={36} height={51} />
