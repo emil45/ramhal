@@ -13,8 +13,7 @@ import {
 
 import type { MetadataRoute } from 'next'
 import type { Locale } from '@/lib/locale/locale'
-
-type PathInLocale = (locale: Locale) => string
+import type { PathInLocale } from '@/lib/locale/pageAddresses'
 
 const CONTENT_PAGES: PathInLocale[] = [
   (locale) => localePath(locale, '/'),

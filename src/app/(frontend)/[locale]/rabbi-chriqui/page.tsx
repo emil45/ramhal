@@ -10,6 +10,8 @@ import { VideoView } from '@/components/storefront/blocks/VideoView'
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { Badge } from '@/components/ui/badge'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { localePath } from '@/lib/locale/routes'
 import { photographSharePicture } from '@/lib/platform/sharePicture'
 import { shareCard } from '@/app/(frontend)/shareCard'
 import { groupPageSections } from '@/lib/content/pageSections'
@@ -58,6 +60,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/rabbi-ch
     title: page.title ?? undefined,
     description: page.metaDescription ?? undefined,
     openGraph: shareCard(locale, photographSharePicture(photograph)),
+    alternates: pageAddresses(locale, (target) => localePath(target, '/rabbi-chriqui')),
   }
 }
 

@@ -11,7 +11,8 @@ import { organizationData, scriptJson } from '@/lib/content/organizationData'
 import { phoneHref } from '@/lib/content/phoneHref'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
 import { isLocale } from '@/lib/locale/locale'
-import { localePath } from '@/lib/locale/routes'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { contactPath, localePath } from '@/lib/locale/routes'
 import { readServerUrl } from '@/lib/platform/serverUrl'
 import { ISRAEL_COUNTRY_CODE } from '@/lib/shop/shipping'
 
@@ -87,7 +88,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/contact'
   const { locale } = await params
   if (!isLocale(locale)) return {}
 
-  return { title: CONTENT[locale].title, description: CONTENT[locale].metadataDescription }
+  return {
+    title: CONTENT[locale].title,
+    description: CONTENT[locale].metadataDescription,
+    alternates: pageAddresses(locale, contactPath),
+  }
 }
 
 export default async function ContactPage({ params }: PageProps<'/[locale]/contact'>) {

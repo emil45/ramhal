@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { readPaypalDonationUrl } from '@/lib/shop/donation'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { donatePath } from '@/lib/locale/routes'
 import { getDonatePhoto } from '@/lib/content/siteSettingsData'
 
 import type { Locale } from '@/lib/locale/locale'
@@ -120,7 +122,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/donate'>
   if (!isLocale(locale)) return {}
 
   const content = CONTENT[locale]
-  return { title: content.title, description: content.metadataDescription }
+  return {
+    title: content.title,
+    description: content.metadataDescription,
+    alternates: pageAddresses(locale, donatePath),
+  }
 }
 
 export default async function DonatePage({ params }: PageProps<'/[locale]/donate'>) {

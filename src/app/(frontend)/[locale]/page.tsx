@@ -22,11 +22,21 @@ import { getPageBySlug } from '@/lib/content/pagesData'
 import { getSchedule } from '@/lib/content/scheduleData'
 import { getCourses } from '@/lib/courses/coursesData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
 import { bookPath, cataloguePath, coursesPath, localePath, recordingsPath } from '@/lib/locale/routes'
+
+import type { Metadata } from 'next'
 
 const HOME_BOOK_COUNT = 8
 const HERO_BOOK_COUNT = 3
 const HOME_LESSON_COUNT = 3
+
+export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await params
+  if (!isLocale(locale)) return {}
+
+  return { alternates: pageAddresses(locale, (target) => localePath(target, '/')) }
+}
 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params

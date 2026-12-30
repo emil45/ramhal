@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { QuestionEmailActions } from '@/components/storefront/QuestionEmailActions'
 import { isLocale } from '@/lib/locale/locale'
+import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { questionsPath } from '@/lib/locale/routes'
 import { getContactDetails } from '@/lib/content/siteSettingsData'
 
 const CONTENT = {
@@ -107,7 +109,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/question
   if (!isLocale(locale)) return {}
 
   const content = CONTENT[locale]
-  return { title: content.metadataTitle, description: content.metadataDescription }
+  return {
+    title: content.metadataTitle,
+    description: content.metadataDescription,
+    alternates: pageAddresses(locale, questionsPath),
+  }
 }
 
 export default async function QuestionsAndAnswersPage({ params }: PageProps<'/[locale]/questions-and-answers'>) {
