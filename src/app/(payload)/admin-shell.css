@@ -649,3 +649,29 @@ body:not(:has(.translation-notice)) .field-label .localized {
     inset-block-end: calc(var(--admin-tabs-height) + 0.75rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Over everything at the top, where it covers neither the save button of a phone nor the field being typed in. */
+.new-version {
+  position: fixed;
+  z-index: 50;
+  inset-block-start: 0.75rem;
+  inset-inline: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--admin-attention-text);
+  border-radius: 6px;
+  background: var(--admin-card);
+}
+
+.new-version p {
+  margin: 0;
+}
+
+.new-version .admin-button {
+  flex-shrink: 0;
+}

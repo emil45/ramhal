@@ -109,6 +109,10 @@ A new collection or global appears in the menu by itself, under its `admin.group
 ׳תרגום׳ on an item (`TranslationMenu`), so link to forms with `inHebrew()`. Check every change at phone
 width too.
 
+A form opened before a publish can still be saved but no longer refreshes itself, so `NewVersionNotice` asks the
+editor to reload once the `x-site-version` header (`next.config.ts`) names another build. The same small request keeps
+the server started while an editor works.
+
 ## Content and storefront
 
 - **Saving in `/admin` is publishing**; no drafts, no visibility windows. Every content page is cached
