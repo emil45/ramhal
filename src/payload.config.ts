@@ -279,6 +279,8 @@ export default buildConfig({
           noResultsDescription: 'עדיין אין כאן פריטים, או שאף פריט לא מתאים לחיפוש ולסינון.',
           updatedSuccessfully: 'נשמר בהצלחה.',
         },
+        // Payload says the item does not exist, but it says so after a failed read as well.
+        error: { documentNotFound: 'לא הצלחנו לפתוח את פריט {{id}}. ייתכן שהוא נמחק, או שהייתה תקלה רגעית. נסו לפתוח אותו שוב.' },
         fields: { chooseFromExisting: 'בחירה מהקיימים' },
         upload: { bulkUpload: 'העלאת כמה קבצים יחד', dragAndDrop: 'גוררים קובץ לכאן' },
       },

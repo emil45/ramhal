@@ -337,6 +337,33 @@
   border-block-start: 1px solid var(--theme-elevation-100);
 }
 
+.order-summary__cover {
+  inline-size: 4rem;
+}
+
+/* The shop's shelf tile, so a book looks the same here as there; without a picture, an open book in its place. */
+.order-summary__cover span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3rem;
+  aspect-ratio: 2 / 3;
+  border-radius: 3px;
+  background: var(--paper-deep);
+  color: var(--theme-elevation-500);
+}
+
+.order-summary__cover img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.order-summary__cover svg {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+}
+
 .order-summary__quantity {
   inline-size: 3.5rem;
   font-weight: 700;

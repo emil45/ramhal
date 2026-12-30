@@ -68,6 +68,12 @@ describe('the order summary at the top of an order', () => {
     expect(summary.bookCount).toBe(5)
   })
 
+  it('knows which book each line was, also once the form has loaded it, and not after the book was deleted', () => {
+    const line = { title: 'מסילת ישרים', unitPrice: 55, quantity: 1 }
+    const { items } = summariseOrder({ lines: [{ ...line, book: 7 }, { ...line, book: { id: 8 } }, { ...line, book: null }] })
+    expect(items.map((item) => item.bookId)).toEqual([7, 8, null])
+  })
+
   it('formats the amounts in the order currency and marks free shipping', () => {
     const summary = summariseOrder({ ...PAID_ORDER, shippingCost: 0, total: 90.3 })
     expect(summary.total).toContain('₪')

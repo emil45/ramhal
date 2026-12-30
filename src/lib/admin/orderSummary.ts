@@ -9,7 +9,13 @@ import { isRecord, readText } from './readDocument.ts'
 import type { Currency } from '../shop/currency.ts'
 import type { FulfilmentStatus, PaymentStatus } from '../shop/orderStatus.ts'
 
-export type OrderSummaryItem = { title: string; quantity: number; lineTotal: string }
+export type OrderSummaryItem = {
+  /** Empty when the book was deleted from the catalogue since. */
+  bookId: number | null
+  title: string
+  quantity: number
+  lineTotal: string
+}
 
 export type OrderDelivery = { kind: 'pickup' } | { kind: 'post'; addressLines: string[]; city: string; country: string }
 
@@ -29,6 +35,8 @@ export type OrderSummary = {
   total: string
   paymentStatus: PaymentStatus | null
   paidAt: string | null
+  /** The payment company the order went to, as stored; empty when unknown. */
+  paymentProvider: string
   fulfilmentStatus: FulfilmentStatus | null
   nextSteps: FulfilmentStatus[]
   /** Whether the order can be put back to new, to undo a click made by mistake. */
@@ -105,7 +113,9 @@ export function summariseOrder(values: unknown): OrderSummary {
 
   const items = (Array.isArray(order.lines) ? order.lines : []).filter(isRecord).map((line) => {
     const quantity = readNumber(line.quantity)
+    const bookId = isRecord(line.book) ? line.book.id : line.book
     return {
+      bookId: typeof bookId === 'number' ? bookId : null,
       title: readText(line.title),
       quantity,
       lineTotal: money(roundMoney(readNumber(line.unitPrice) * quantity), currency),
@@ -146,6 +156,7 @@ export function summariseOrder(values: unknown): OrderSummary {
     total: money(readNumber(order.total), currency),
     paymentStatus,
     paidAt: paidAt ? formatAdminDateTime(paidAt) : null,
+    paymentProvider: readText(order.provider),
     fulfilmentStatus,
     nextSteps: nextFulfilmentSteps(paymentStatus, fulfilmentStatus, isPickup),
     canReopen: paymentStatus === 'paid' && fulfilmentStatus !== 'new',

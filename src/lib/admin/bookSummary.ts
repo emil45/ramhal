@@ -1,9 +1,10 @@
+import { bookCoverUrl } from './bookCovers.ts'
 import { BOOK_LANGUAGES } from '../books/bookLanguages.ts'
 import { CURRENCIES } from '../shop/currency.ts'
 import { formatPrice } from '../shop/price.ts'
 import { LOCALES } from '../locale/locale.ts'
 import { bookPath } from '../locale/routes.ts'
-import { firstLocalizedText, hasWrittenText, isRecord, LANGUAGE_NAMES, mediaUrl, readLocalized, readRecords, readText } from './readDocument.ts'
+import { firstLocalizedText, hasWrittenText, isRecord, LANGUAGE_NAMES, readLocalized, readRecords, readText } from './readDocument.ts'
 
 import type { Currency } from '../shop/currency.ts'
 import type { Locale } from '../locale/locale.ts'
@@ -68,7 +69,7 @@ export function summariseBook(values: unknown): BookSummary {
   const book = isRecord(values) ? values : {}
   const urlSlug = readText(book.urlSlug)
   const gallery = readRecords(book.gallery)
-  const coverUrl = mediaUrl(book.cover, 'card') ?? gallery.map((row) => mediaUrl(row.image, 'card')).find((url) => url !== null) ?? null
+  const coverUrl = bookCoverUrl(book, 'card')
   const category = isRecord(book.category) ? firstLocalizedText(book.category.title) || readText(book.category.title) : ''
   const fromInstitute = book.fromInstitute !== false
   const publisherName = firstLocalizedText(book.publisherName)
