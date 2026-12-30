@@ -36,6 +36,9 @@ const DICTIONARIES = {
       addToCart: 'הוסף לעגלה',
       added: 'נוסף לעגלה ✓',
       adding: 'מוסיף…',
+      outOfStockTitle: 'אזל מהמלאי',
+      outOfStockBody:
+        'הספר אזל ואי אפשר להזמין אותו כרגע. ניתן ליצור קשר עם המכון לבירור מתי יחזור למלאי.',
       unavailableTitle: 'לא זמין לרכישה באזור זה',
       unavailableBody: 'ספר זה אינו זמין כרגע לרכישה במטבע המוצג. ניתן ליצור קשר עם המכון לבירור אפשרויות רכישה.',
       contactUs: 'צור קשר',
@@ -280,6 +283,9 @@ const DICTIONARIES = {
       addToCart: 'Add to cart',
       added: 'Added ✓',
       adding: 'Adding…',
+      outOfStockTitle: 'Out of stock',
+      outOfStockBody:
+        "This book is out of stock and can't be ordered right now. Contact the institute to ask when it will be back.",
       unavailableTitle: 'Not available for purchase in this region',
       unavailableBody:
         "This book isn't currently available for purchase in the displayed currency. Contact the institute to ask about purchasing options.",
@@ -525,6 +531,9 @@ const DICTIONARIES = {
       addToCart: 'Ajouter au panier',
       added: 'Ajouté ✓',
       adding: 'Ajout…',
+      outOfStockTitle: 'Épuisé',
+      outOfStockBody:
+        "Ce livre est épuisé et ne peut pas être commandé pour le moment. Contactez l'institut pour savoir quand il sera de nouveau disponible.",
       unavailableTitle: 'Non disponible à l’achat dans cette région',
       unavailableBody:
         "Ce livre n'est pas disponible à l'achat dans la devise affichée. Contactez l'institut pour connaître les options d'achat.",

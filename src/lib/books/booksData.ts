@@ -46,6 +46,12 @@ export type CatalogueBook = Omit<CardBookFields, 'category'> & DisplayFields & C
 /** The whole book, for its own page. */
 export type CatalogueBookDetail = Omit<Book, 'category'> & DisplayFields
 
+/**
+ * A book marked out of stock is listed nowhere on the site. Its own page still
+ * opens, so old links and search results lead to an explanation, not a 404.
+ */
+const IN_STOCK: Where = { inStock: { not_equals: false } }
+
 type TitlesByLocale = Partial<Record<Locale, string>>
 
 async function payloadClient() {
@@ -110,7 +116,7 @@ function toCatalogueBook({ colors, ...book }: CardBookDocument, titles: Map<numb
 }
 
 /**
- * Every book, card-sized. Wrapped in React's `cache()` so the several
+ * Every book in stock, card-sized. Wrapped in React's `cache()` so the several
  * components of one render that ask for the list pay for it once.
  */
 export const getCatalogueBooks = cache(async (locale: Locale): Promise<CatalogueBook[]> => {
@@ -124,8 +130,9 @@ export const getCatalogueBooks = cache(async (locale: Locale): Promise<Catalogue
       depth: 1,
       pagination: false,
       select: CARD_FIELDS_SELECT,
+      where: IN_STOCK,
     }),
-    titlesByLocale(),
+    titlesByLocale(IN_STOCK),
   ])
 
   return content.docs.map((book) => toCatalogueBook(book, titles, locale))
@@ -143,6 +150,7 @@ export const getRelatedBooks = cache(
     const payload = await payloadClient()
     const where: Where = {
       and: [
+        IN_STOCK,
         { id: { not_equals: book.id } },
         { bookLanguage: { equals: book.bookLanguage } },
         book.fromInstitute === false ? { fromInstitute: { equals: false } } : { fromInstitute: { not_equals: false } },

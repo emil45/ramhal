@@ -272,7 +272,7 @@ export const Books: CollectionConfig = {
               label: 'במלאי',
               defaultValue: true,
               admin: {
-                description: 'בטלו את הסימון כשהספר אזל; הוא נשאר בקטלוג אבל אי אפשר להזמין אותו.',
+                description: 'בטלו את הסימון כשהספר אזל; הוא יוסתר מהאתר עד שתסמנו אותו שוב.',
                 components: { Cell: '/components/admin/StockSwitchCell#StockSwitchCell' },
               },
             },

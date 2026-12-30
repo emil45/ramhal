@@ -1,5 +1,5 @@
 import { cartUnits } from '@/lib/shop/cart'
-import { isPurchasable } from '@/lib/books/availability'
+import { isOutOfStock, isPurchasable } from '@/lib/books/availability'
 import { roundMoney, selectPrice } from '@/lib/shop/price'
 import { calculateShipping, zoneServesCurrency } from '@/lib/shop/shipping'
 
@@ -92,7 +92,7 @@ export function priceOrder(input: {
   if (lines.length === 0) return { ok: false, problem: { kind: 'empty-cart' } }
 
   for (const { book } of lines) {
-    if (book.inStock === false) return { ok: false, problem: { kind: 'book-out-of-stock', bookTitle: book.title } }
+    if (isOutOfStock(book)) return { ok: false, problem: { kind: 'book-out-of-stock', bookTitle: book.title } }
     if (!isPurchasable(book, currency)) {
       return { ok: false, problem: { kind: 'book-not-purchasable', bookTitle: book.title } }
     }
