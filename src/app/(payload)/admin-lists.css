@@ -213,6 +213,60 @@
   object-fit: cover;
 }
 
+/* Total, with the payment company under it */
+.order-total {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.payment-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--theme-elevation-800);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.payment-mark__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 4px;
+  background: var(--theme-elevation-600);
+  color: #fff;
+}
+
+.payment-mark__icon svg {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+}
+
+/* The companies' own colours, which is what makes them recognisable. */
+.payment-mark--paypal .payment-mark__icon {
+  background: #003087;
+}
+
+.payment-mark--grow .payment-mark__icon {
+  background: #6363d1;
+}
+
+/* What to do with the ticked orders */
+.delete-orders {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.collection-list--orders .list-selection {
+  display: none;
+}
+
 /* In stock or not, changed from the row */
 .stock-switch {
   display: inline-flex;

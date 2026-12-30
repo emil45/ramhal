@@ -1,14 +1,16 @@
 'use client'
 
 import { Button, useAllFormFields, useField, useForm, useFormProcessing } from '@payloadcms/ui'
-import { MessageCircle } from 'lucide-react'
+import { BookOpen, MessageCircle } from 'lucide-react'
 import { reduceFieldsToValues } from 'payload/shared'
 
 import { AdminBadge } from './AdminBadge.tsx'
 import { CopyButton } from './CopyButton.tsx'
 import { FULFILMENT_STATUS_TONES } from './FulfilmentStatusBadge.tsx'
 import { OrderProgress } from './OrderProgress.tsx'
+import { PaymentProviderMark } from './PaymentProviderMark.tsx'
 import { PAYMENT_STATUS_TONES } from './PaymentStatusBadge.tsx'
+import { useBookCovers } from './useBookCovers.ts'
 import { describeBookCount, summariseOrder } from '../../lib/admin/orderSummary.ts'
 import { ORDER_STEP_LABELS } from '../../lib/admin/orderSteps.ts'
 import { FULFILMENT_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '../../lib/shop/orderStatus.ts'
@@ -30,6 +32,8 @@ export function OrderSummary() {
   const { setValue: setFulfilmentStatus } = useField<FulfilmentStatus>({ path: FULFILMENT_STATUS_PATH })
   const summary = summariseOrder(reduceFieldsToValues(fields, true))
 
+  const covers = useBookCovers(summary.items.flatMap((item) => item.bookId ?? []))
+
   async function moveTo(status: FulfilmentStatus) {
     // Shown at once without marking the form as edited; the override is what
     // actually saves it, because the form's state has not re-rendered yet.
@@ -48,6 +52,7 @@ export function OrderSummary() {
           {summary.placedAt && <p className="order-summary__date">התקבלה ב־{summary.placedAt}</p>}
         </div>
         <div className="order-summary__badges">
+          {summary.paymentStatus === 'paid' && <PaymentProviderMark provider={summary.paymentProvider} />}
           {summary.paymentStatus && (
             <AdminBadge tone={PAYMENT_STATUS_TONES[summary.paymentStatus]}>{PAYMENT_STATUS_LABELS[summary.paymentStatus]}</AdminBadge>
           )}
@@ -116,18 +121,29 @@ export function OrderSummary() {
             <thead>
               <tr>
                 <th scope="col">כמות</th>
-                <th scope="col">ספר</th>
+                <th scope="col" colSpan={2}>
+                  ספר
+                </th>
                 <th scope="col">מחיר</th>
               </tr>
             </thead>
             <tbody>
-              {summary.items.map((item, index) => (
-                <tr key={`${index}-${item.title}`}>
-                  <td className="order-summary__quantity">{item.quantity}</td>
-                  <td>{item.title}</td>
-                  <td>{item.lineTotal}</td>
-                </tr>
-              ))}
+              {summary.items.map((item, index) => {
+                const coverUrl = item.bookId === null ? undefined : covers.get(item.bookId)
+                return (
+                  <tr key={`${index}-${item.title}`}>
+                    <td className="order-summary__quantity">{item.quantity}</td>
+                    <td className="order-summary__cover">
+                      <span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {coverUrl ? <img src={coverUrl} alt="" /> : <BookOpen aria-hidden />}
+                      </span>
+                    </td>
+                    <td>{item.title}</td>
+                    <td>{item.lineTotal}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
           <dl className="order-summary__totals">

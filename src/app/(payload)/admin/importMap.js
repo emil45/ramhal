@@ -7,7 +7,9 @@ import { FulfilmentStatusBadge as FulfilmentStatusBadge_bbde3ee8971fafa448a81e95
 import { OrderStageBadge as OrderStageBadge_04616f627c50754732be1a4ed5104462 } from '../../../components/admin/OrderStageBadge'
 import { OrderNextStepCell as OrderNextStepCell_368268abddd591604bdea79c98e01616 } from '../../../components/admin/OrderNextStepCell'
 import { TruncatedCell as TruncatedCell_51409907789b12f8740dbe49e9a7ea3b } from '../../../components/admin/TruncatedCell'
+import { OrderTotalCell as OrderTotalCell_092d39989f15f5870ff70ec52ebd99da } from '../../../components/admin/OrderTotalCell'
 import { OrderQuickFilters as OrderQuickFilters_3f79bd2c11d02078ad32d27846543c79 } from '../../../components/admin/OrderQuickFilters'
+import { DeleteOrders as DeleteOrders_f658806ad8f3d482b7263ab6f343cad9 } from '../../../components/admin/DeleteOrders'
 import { UnsavedChangesNotice as UnsavedChangesNotice_2aa31727505b98cd4d03d98d86c4c458 } from '../../../components/admin/shell/UnsavedChangesNotice'
 import { LanguageBadge as LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb } from '../../../components/admin/LanguageBadge'
 import { BookSummary as BookSummary_e0af2ff3a1338a2ec878948d659aea38 } from '../../../components/admin/BookSummary'
@@ -53,7 +55,7 @@ import { ShippingZoneRowLabel as ShippingZoneRowLabel_e0abc6a03759d81cc01d4c2fb5
 import { AdminNav as AdminNav_19841d374d087084e1e4a7344ccda895 } from '../../../components/admin/shell/AdminNav'
 import { Icon as Icon_8c7579001d094aae258586b09a2f4a85 } from '../../../components/admin/graphics/Icon'
 import { Logo as Logo_da4f7e8a6c72793056168c73c78f997f } from '../../../components/admin/graphics/Logo'
-import { TranslationMenu as TranslationMenu_8147946b2b1346aaaec91140fd87603a } from '../../../components/admin/shell/TranslationMenu'
+import { TranslationMenu as TranslationMenu_cd4be8715c8d66671eced18fdb155ba5 } from '../../../components/admin/shell/TranslationMenu'
 import { GoogleSignInLink as GoogleSignInLink_aa6dae133623a882b35e41a561f7b7e7 } from '../../../components/admin/GoogleSignInLink'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
@@ -70,7 +72,9 @@ export const importMap = {
   "/components/admin/OrderStageBadge#OrderStageBadge": OrderStageBadge_04616f627c50754732be1a4ed5104462,
   "/components/admin/OrderNextStepCell#OrderNextStepCell": OrderNextStepCell_368268abddd591604bdea79c98e01616,
   "/components/admin/TruncatedCell#TruncatedCell": TruncatedCell_51409907789b12f8740dbe49e9a7ea3b,
+  "/components/admin/OrderTotalCell#OrderTotalCell": OrderTotalCell_092d39989f15f5870ff70ec52ebd99da,
   "/components/admin/OrderQuickFilters#OrderQuickFilters": OrderQuickFilters_3f79bd2c11d02078ad32d27846543c79,
+  "/components/admin/DeleteOrders#DeleteOrders": DeleteOrders_f658806ad8f3d482b7263ab6f343cad9,
   "/components/admin/shell/UnsavedChangesNotice#UnsavedChangesNotice": UnsavedChangesNotice_2aa31727505b98cd4d03d98d86c4c458,
   "/components/admin/LanguageBadge#LanguageBadge": LanguageBadge_4419e2ad37c215af488c8ee54d1e11eb,
   "/components/admin/BookSummary#BookSummary": BookSummary_e0af2ff3a1338a2ec878948d659aea38,
@@ -116,7 +120,7 @@ export const importMap = {
   "/components/admin/shell/AdminNav#AdminNav": AdminNav_19841d374d087084e1e4a7344ccda895,
   "/components/admin/graphics/Icon#Icon": Icon_8c7579001d094aae258586b09a2f4a85,
   "/components/admin/graphics/Logo#Logo": Logo_da4f7e8a6c72793056168c73c78f997f,
-  "/components/admin/shell/TranslationMenu#TranslationMenu": TranslationMenu_8147946b2b1346aaaec91140fd87603a,
+  "/components/admin/shell/TranslationMenu#TranslationMenu": TranslationMenu_cd4be8715c8d66671eced18fdb155ba5,
   "/components/admin/GoogleSignInLink#GoogleSignInLink": GoogleSignInLink_aa6dae133623a882b35e41a561f7b7e7,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,

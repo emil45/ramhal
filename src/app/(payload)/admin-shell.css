@@ -63,6 +63,16 @@
   background: var(--teal-deep);
 }
 
+.admin-button--danger {
+  border-color: var(--admin-negative-text);
+  background: var(--admin-negative-text);
+  color: #fff;
+}
+
+.admin-button--danger:hover {
+  background: color-mix(in oklab, var(--admin-negative-text) 85%, #000);
+}
+
 .admin-button:disabled {
   opacity: 0.55;
   cursor: progress;
@@ -513,6 +523,38 @@ summary.admin-nav__heading:hover {
   .admin-search__results {
     max-block-size: calc(100dvh - 3.75rem);
   }
+}
+
+/* A question that must be answered before going on */
+.admin-dialog {
+  inline-size: min(30rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--admin-card);
+  color: var(--theme-text);
+}
+
+.admin-dialog::backdrop {
+  background: rgb(0 30 34 / 55%);
+}
+
+.admin-dialog h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.admin-dialog p {
+  margin: 0 0 0.75rem;
+  line-height: 1.6;
+}
+
+.admin-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
 }
 
 /* The way to the translations: one quiet word, and a clear notice while one is being written */

@@ -66,7 +66,7 @@ export const Orders: CollectionConfig = {
     // (contactName, contactPhone); the email is still searched, just not named.
     listSearchableFields: ['contactName', 'contactPhone', 'customer.email', 'id'],
     components: {
-      beforeListTable: ['/components/admin/OrderQuickFilters#OrderQuickFilters'],
+      beforeListTable: ['/components/admin/OrderQuickFilters#OrderQuickFilters', '/components/admin/DeleteOrders#DeleteOrders'],
     },
   },
   defaultSort: '-createdAt',
@@ -74,6 +74,8 @@ export const Orders: CollectionConfig = {
   // once. Handling is moved one order at a time from the order page, which
   // offers only the steps that make sense next (pickup or post, paid or not).
   disableBulkEdit: true,
+  // Replaced by DeleteOrders, which says why a paid order stays.
+  disableBulkDelete: true,
   access: {
     read: ({ req: { user } }) => Boolean(user),
     update: ({ req: { user } }) => Boolean(user),
@@ -336,7 +338,10 @@ export const Orders: CollectionConfig = {
       label: 'סה״כ',
       virtual: true,
       // The summary shows the total; this is for the list column.
-      admin: { readOnly: true, components: { Field: '/components/admin/HiddenField#HiddenField' } },
+      admin: {
+        readOnly: true,
+        components: { Cell: '/components/admin/OrderTotalCell#OrderTotalCell', Field: '/components/admin/HiddenField#HiddenField' },
+      },
       hooks: {
         afterRead: [({ data }) => (data ? formatPrice(data.total, data.currency, 'he') : null)],
       },
