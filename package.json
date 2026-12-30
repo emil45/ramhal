@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "deploy:build": "npm run db:migrate && npm run build",
+    "deploy": "node scripts/deploy.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

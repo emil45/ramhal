@@ -28,11 +28,12 @@ repo. A book page presents a *work* (text, sources, the כתר מרדכי commen
 - **Claims about production come from the live URL** or from `GET /api/diagnostics` (public, narrow:
   `appEnv`, `builtForAppEnv`, `latestMigration`, `backup`, `database.fingerprint`) — never from a
   database tool connection alone.
-- **No service may ever charge money.** Neon free and Vercel Hobby stop at their limits; Cloudflare R2
+- **No service may ever charge money.** Neon free stops at its limits; Cloudflare R2
   has no cap, so nothing may depend on R2 Infrequent Access and the audio archive stays under 10 GB
   or is decided separately. Decided 2026-11-29: the recorded lessons (`recordings/` in `ramhal-media`,
   about 19 GB at 48 kbps mono) are the one deliberate exception, paid R2 Standard storage at roughly
-  $0.15 a month on the account owner's card. Anything else that would push R2 past 10 GB is a new decision.
+  $0.15 a month on the account owner's card. Decided 2026-12-30: the Cloudflare Workers plan, $5 a month, is the
+  second. Anything else that would push R2 past 10 GB is a new decision.
 
 ## Code rules
 
@@ -56,8 +57,8 @@ The code is handed to a human developer who has never seen it; that bar is above
 
 ## Running it
 
-Local PostgreSQL 18 (`ramhal`, `ramhal_test`); Neon holds production only. Only Vercel's app, the
-backup job and a deliberate production one-off connect to it: Neon's free plan meters transfer for the
+Local PostgreSQL 18 (`ramhal`, `ramhal_test`); Neon holds production only. Only the deployed site,
+`npm run deploy`, the backup job and a deliberate production one-off connect to it: Neon's free plan meters transfer for the
 whole project (5 GB a month; the database is ~40 MB) and it was exhausted once by builds and tests
 running against it, which took the live site down. `vitest.setup.ts` refuses a Neon `TEST_DATABASE_URI`; Payload's config refuses a Neon
 `DATABASE_URI` under `APP_ENV=development` unless a one-off sets the override below.
@@ -73,8 +74,15 @@ production every second day, or run it now with `gh workflow run backup.yml`, th
 `npm run db:restore-local`. Run that after any production content change an integration test depends
 on. `npm run check` runs everything a commit needs.
 
-`npm run seed` is repeatable and never overwrites an editor's values. Deploy: `vercel.json` runs
-`npm run deploy:build`, which applies migrations before `next build`.
+`npm run seed` is repeatable and never overwrites an editor's values.
+
+**Deploying.** The site is the Cloudflare Worker `ramhal` in the account "Ramhal" (`wrangler.jsonc`,
+`open-next.config.ts`; the rendered pages are cached in R2 and D1). Merging to `main` publishes nothing:
+`npm run deploy` publishes the current commit. It applies migrations to production, builds a fresh copy
+of the commit and uploads it. It needs the Cloudflare login kept apart in `~/.config/ramhal-cloudflare`
+(`XDG_CONFIG_HOME=~/.config/ramhal-cloudflare npx wrangler login`). Settings that are not secret are
+`vars` in `wrangler.jsonc`; secrets are set with `wrangler secret put` and cannot be read back. Undo a bad
+deployment with `wrangler rollback`, which does not undo a migration.
 
 `next dev` cannot render admin pages with a Lexical `richText` field (blank screen); check them with
 `next build && next start`.
@@ -127,8 +135,7 @@ this config under Node: `ERR_REQUIRE_ASYNC_MODULE`), read the generated migratio
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a
   slug change, catalogue import or editing `scripts/legacy-redirects/pageEquivalences.mjs`, and commit
   it. Unmatched legacy URLs get an honest 404, never a blanket redirect home.
-- **Auth**: Google sign-in only, gated by `ADMIN_ALLOWED_EMAILS`; no password login. Preview
-  deployments cannot sign in.
+- **Auth**: Google sign-in only, gated by `ADMIN_ALLOWED_EMAILS`; no password login.
 
 ### Design
 
@@ -172,8 +179,8 @@ as `scripts/ops.sh <command>`. `npm run ops:check` tests every credential.
 | Platform | Variables | Use |
 |---|---|---|
 | Neon (project `lucky-field-60207292`, org `org-jolly-mouse-94761855`) | `NEON_API_KEY`, `NEON_PROJECT_ID` | `scripts/ops.sh neon … --project-id "$NEON_PROJECT_ID"`: production connection string, branches, restore |
-| Vercel (project `ramhal`) | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | `scripts/ops.sh vercel …`: env ls, deployments, logs. Token `ramhal-claude-code`, scoped to the `ramhal` project, expires 4 Nov 2027 |
 | Cloudflare account | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | R2 bucket administration only (token `ramhal-claude-r2-admin`, permission Workers R2 Storage Write; it cannot create tokens) |
+| Cloudflare Worker `ramhal` | wrangler login in `~/.config/ramhal-cloudflare` | `npm run deploy`; `XDG_CONFIG_HOME=~/.config/ramhal-cloudflare npx wrangler …`: secrets, logs (`tail`), rollback |
 | R2 `ramhal-media`, read-write | `R2_MEDIA_WRITE_ACCESS_KEY_ID`, `R2_MEDIA_WRITE_SECRET_ACCESS_KEY` | media one-offs (token `ramhal-claude-media-rw`, one bucket only) |
 | GitHub | `gh` login (keyring) | secrets, workflows, CI |
 
@@ -190,12 +197,12 @@ the new one first, then revoking the old. Never print, log or commit a credentia
 ## Production operations
 
 **Locked out of `/admin`.** Google error: check OAuth client `ramhal-admin` in Google Cloud project
-`machon-ramhal` (redirect URIs must include the live domain) and `GOOGLE_CLIENT_ID`/`SECRET` in Vercel.
+`machon-ramhal` (redirect URIs must include the live domain) and `GOOGLE_CLIENT_ID`/`SECRET` on the Worker.
 Signs in but bounces: the `users` row is missing. Another admin can add it in Users; if the table is
 empty, insert directly (`INSERT INTO users (email, role) VALUES ('x@y.z', 'admin');`) and make sure
-the email is in `ADMIN_ALLOWED_EMAILS`. Vercel needs `DATABASE_URI`, `GOOGLE_CLIENT_ID`,
+the email is in `ADMIN_ALLOWED_EMAILS`. The Worker needs `DATABASE_URI`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `SERVER_URL` (no trailing slash) and `ADMIN_ALLOWED_EMAILS`, or the site will
-not start. All are Sensitive: overwrite, never read.
+not start. `SERVER_URL` is in `wrangler.jsonc`; the others are Worker secrets.
 
 **Restoring data.** Neon point-in-time restore (production branch, Branches → Restore) reaches back at
 most 6 hours on the free plan. Older: the `pg_dump` files in the private R2 bucket
@@ -225,5 +232,5 @@ run date in its header, never rerun it; delete old ones, `git log -- scripts/one
    editor's save in `/admin` marks them stale.
 
 **R2 tokens** (Cloudflare → My Profile → API Tokens → Roll; S3 secret is `sha256(token value)` in
-hex): `ramhal-media-rw` → Vercel `S3_*`; `ramhal-backup-rw` → GitHub `BACKUP_WRITER_S3_*`;
-`ramhal-backup-ro` → Vercel, GitHub and local `BACKUP_S3_*`. CORS: `infrastructure/r2/`.
+hex): `ramhal-claude-media-rw` → the Worker's `S3_*` and local `R2_MEDIA_WRITE_*`; `ramhal-backup-rw` → GitHub `BACKUP_WRITER_S3_*`;
+`ramhal-backup-ro` → the Worker, GitHub and local `BACKUP_S3_*`. CORS: `infrastructure/r2/`.

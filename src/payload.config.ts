@@ -157,10 +157,10 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: mediaStorage !== null,
-      // Vercel functions accept request bodies only up to 4.5 MB. The admin
+      // A Worker holds a request body in its limited memory. The admin
       // obtains a short-lived signed URL and sends the file straight to storage;
-      // public reads likewise go straight to the bucket instead of consuming
-      // a function invocation for every cover.
+      // public reads likewise go straight to the bucket instead of running
+      // the Worker for every cover.
       clientUploads: writableMediaStorage !== null,
       collections: {
         media: storageForCollection(),

@@ -5,7 +5,6 @@ import { HeadBucketCommand, S3Client } from '@aws-sdk/client-s3'
 process.loadEnvFile('.env')
 
 const NEON_API = 'https://console.neon.tech/api/v2'
-const VERCEL_API = 'https://api.vercel.com'
 const CLOUDFLARE_API = 'https://api.cloudflare.com/client/v4'
 
 async function httpStatus(url, token) {
@@ -15,10 +14,6 @@ async function httpStatus(url, token) {
 
 async function checkNeon({ NEON_API_KEY, NEON_PROJECT_ID }) {
   return httpStatus(`${NEON_API}/projects/${NEON_PROJECT_ID}`, NEON_API_KEY)
-}
-
-async function checkVercel({ VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID }) {
-  return httpStatus(`${VERCEL_API}/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}`, VERCEL_TOKEN)
 }
 
 async function checkCloudflare({ CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID }) {
@@ -44,7 +39,6 @@ async function checkMediaBucket({ CLOUDFLARE_ACCOUNT_ID, R2_MEDIA_WRITE_ACCESS_K
 
 const platforms = [
   { name: 'Neon', variables: ['NEON_API_KEY', 'NEON_PROJECT_ID'], check: checkNeon },
-  { name: 'Vercel', variables: ['VERCEL_TOKEN', 'VERCEL_ORG_ID', 'VERCEL_PROJECT_ID'], check: checkVercel },
   { name: 'Cloudflare', variables: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'], check: checkCloudflare },
   { name: 'R2 media', variables: ['CLOUDFLARE_ACCOUNT_ID', 'R2_MEDIA_WRITE_ACCESS_KEY_ID', 'R2_MEDIA_WRITE_SECRET_ACCESS_KEY'], check: checkMediaBucket },
 ]
