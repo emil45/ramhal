@@ -148,6 +148,8 @@ width too.
   (`choosePaymentProvider.ts`): Grow, through Make (`docs/grow-make-scenarios.md`), for shekel orders to Israel from an
   Israeli mobile; PayPal for the rest. Shipping is zoned
   (Israel / Europe / rest of world), tiered by item count, free above ten books and on pickup.
+- **Online ordering is open per language** (`src/lib/shop/onlineOrdering.ts`): closed in English and French until
+  shipping abroad is priced. The pages show a contact line instead, and `addToCart` and `placeOrder` refuse too.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.
 - **Legacy URLs**: only `ramhal.com` (apex and `www`) redirects; `enramhal.com` and `frramhal.com` are
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a

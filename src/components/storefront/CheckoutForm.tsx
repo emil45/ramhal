@@ -199,6 +199,8 @@ function problemMessage(problem: PlaceOrderProblem, dict: ReturnType<typeof getD
   switch (problem.kind) {
     case 'empty-cart':
       return problems.emptyCart
+    case 'ordering-closed':
+      return problems.orderingClosed
     case 'book-not-purchasable':
       return problems.bookNotPurchasable(problem.bookTitle)
     case 'book-out-of-stock':

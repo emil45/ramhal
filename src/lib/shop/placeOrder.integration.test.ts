@@ -29,6 +29,15 @@ afterAll(async () => {
 const cartOf = (quantity: number) => [{ bookId: book.id, colorId: null, quantity }]
 
 describe('placeOrder', () => {
+  it.each(['en', 'fr'] as const)('refuses an order from the %s site while online ordering is closed there', async (locale) => {
+    const form = checkoutFormFor(run, BOOK_PRICE + ISRAEL_SHIPPING)
+
+    const result = await placeOrder({ cart: cartOf(1), form, locale, siteUrl: 'https://www.ramhal.com' })
+
+    expect(result).toEqual({ ok: false, problem: { kind: 'ordering-closed' } })
+    expect(await findOrdersOf(run)).toEqual([])
+  })
+
   it('rejects a client total that does not match the database, and creates no order', async () => {
     const tamperedTotal = 0.01 // the client claims the two books cost one agora
 
