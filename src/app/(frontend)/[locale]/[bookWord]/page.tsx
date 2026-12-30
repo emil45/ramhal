@@ -1,13 +1,24 @@
 import { notFound } from 'next/navigation'
 
+import { getDictionary } from '@/app/(frontend)/dictionary'
 import { CatalogueClient } from '@/components/storefront/CatalogueClient'
 import { sortCatalogue } from '@/lib/books/availability'
 import { getCatalogueBooks } from '@/lib/books/booksData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { CATALOGUE_SEGMENT } from '@/lib/locale/routes'
 
+import type { Metadata } from 'next'
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale, bookWord: CATALOGUE_SEGMENT[locale] }))
+}
+
+export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWord]'>): Promise<Metadata> {
+  const { locale, bookWord } = await params
+  if (!isLocale(locale) || decodeURIComponent(bookWord) !== CATALOGUE_SEGMENT[locale]) return {}
+
+  const dict = getDictionary(locale)
+  return { title: dict.catalogue.title, description: dict.catalogue.intro }
 }
 
 export default async function CataloguePage({ params }: PageProps<'/[locale]/[bookWord]'>) {

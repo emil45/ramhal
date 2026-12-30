@@ -10,6 +10,8 @@ import { VideoView } from '@/components/storefront/blocks/VideoView'
 import { AspectRatio } from '@/components/ui/aspect-ratio'
 import { Badge } from '@/components/ui/badge'
 import { isLocale } from '@/lib/locale/locale'
+import { photographSharePicture } from '@/lib/platform/sharePicture'
+import { shareCard } from '@/app/(frontend)/shareCard'
 import { groupPageSections } from '@/lib/content/pageSections'
 import { getPageBySlug } from '@/lib/content/pagesData'
 
@@ -51,7 +53,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/rabbi-ch
   const page = await getPageBySlug('rabbi-chriqui', locale)
   if (!page) return {}
 
-  return { title: page.title ?? undefined, description: page.metaDescription ?? undefined }
+  const photograph = typeof page.heroImage === 'object' ? page.heroImage : null
+  return {
+    title: page.title ?? undefined,
+    description: page.metaDescription ?? undefined,
+    openGraph: shareCard(locale, photographSharePicture(photograph)),
+  }
 }
 
 export default async function RabbiChriquiPage({ params }: PageProps<'/[locale]/rabbi-chriqui'>) {

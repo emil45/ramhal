@@ -16,26 +16,46 @@ import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNoti
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { Card, CardContent } from '@/components/ui/card'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { shareCard } from '@/app/(frontend)/shareCard'
 import { isOutOfStock, isPurchasable, selectFeaturedBooks } from '@/lib/books/availability'
 import { collectBookImages } from '@/lib/books/bookImages'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
 import { shelfOf } from '@/lib/books/catalogueView'
 import { BOOK_SEGMENT, cataloguePath, recordedSeriesPath } from '@/lib/locale/routes'
+import { excerpt } from '@/lib/content/excerpt'
 import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
+import { bookSharePicture } from '@/lib/platform/sharePicture'
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { formatPrice } from '@/lib/shop/price'
 import { selectSale } from '@/lib/shop/salePrice'
+
+import type { Metadata } from 'next'
 
 const RELATED_BOOK_COUNT = 4
 
 export async function generateStaticParams() {
   const slugs = await getBookUrlSlugs()
   return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, bookWord: BOOK_SEGMENT[locale], slug })))
+}
+
+export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWord]/[slug]'>): Promise<Metadata> {
+  const { locale, bookWord, slug } = await params
+  if (!isLocale(locale) || decodeURIComponent(bookWord) !== BOOK_SEGMENT[locale]) return {}
+
+  const book = await getCatalogueBookBySlug(locale, decodeURIComponent(slug))
+  if (!book) return {}
+
+  const [cover] = collectBookImages(book.cover, book.gallery)
+  return {
+    title: book.displayTitle,
+    description: excerpt(book.description) ?? book.subtitle ?? getDictionary(locale).home.tagline,
+    openGraph: shareCard(locale, bookSharePicture(cover)),
+  }
 }
 
 export default async function BookPage({ params }: PageProps<'/[locale]/[bookWord]/[slug]'>) {

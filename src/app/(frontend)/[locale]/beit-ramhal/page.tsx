@@ -15,7 +15,9 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { shareCard } from '@/app/(frontend)/shareCard'
 import { isLocale } from '@/lib/locale/locale'
+import { photographSharePicture } from '@/lib/platform/sharePicture'
 import { groupPageSections } from '@/lib/content/pageSections'
 import { getPageBySlug } from '@/lib/content/pagesData'
 import { localePath } from '@/lib/locale/routes'
@@ -29,7 +31,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/beit-ram
   const page = await getPageBySlug('beit-ramhal', locale)
   if (!page) return {}
 
-  return { title: page.title ?? undefined, description: page.metaDescription ?? undefined }
+  const photograph = typeof page.heroImage === 'object' ? page.heroImage : null
+  return {
+    title: page.title ?? undefined,
+    description: page.metaDescription ?? undefined,
+    openGraph: shareCard(locale, photographSharePicture(photograph)),
+  }
 }
 
 export default async function BeitRamhalPage({ params }: PageProps<'/[locale]/beit-ramhal'>) {
