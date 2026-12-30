@@ -1,4 +1,3 @@
-import { headers } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -10,9 +9,10 @@ import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { titleWithColor } from '@/lib/books/bookColors'
-import { cartSubtotal, cartUnits } from '@/lib/shop/cart'
-import { defaultDestinationCountry } from '@/lib/shop/defaultDestination'
-import { countriesServedInCurrency } from '@/lib/shop/orderPricing'
+import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
+import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
+import { getDestinationChoice } from '@/lib/shop/destinationData'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { canPayInCurrency } from '@/lib/payment/choosePaymentProvider'
 import { isMockPaymentProviderConfigured } from '@/lib/payment/getPaymentProvider'
@@ -22,15 +22,12 @@ import { localePath } from '@/lib/locale/routes'
 import { getContactDetails } from '@/lib/content/siteSettingsData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
-import { getShippingZones } from '@/lib/shop/shippingData'
-
-// Set by Cloudflare from the visitor's IP; absent under `next dev`, in which case the language's country is used.
-const VISITOR_COUNTRY_HEADER = 'cf-ipcountry'
+import { getShippingRules } from '@/lib/shop/shippingData'
 
 // Reads the session cookie, so it can never be statically generated.
 export const dynamic = 'force-dynamic'
 
-export default async function CheckoutPage({ params }: PageProps<'/[locale]/checkout'>) {
+export default async function CheckoutPage({ params, searchParams }: PageProps<'/[locale]/checkout'>) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
@@ -46,9 +43,9 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
     )
   }
 
-  const { currency, estimatedShippingCountry, intlTag } = LOCALE_CONFIG[locale]
+  const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, zones, requestHeaders] = await Promise.all([getCartLines(locale), getShippingZones(), headers()])
+  const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
 
   if (lines.length === 0) {
     return (
@@ -84,11 +81,8 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
     )
   }
 
-  const regionNames = new Intl.DisplayNames(intlTag, { type: 'region' })
-  const countries = countriesServedInCurrency(zones, currency).map((code) => ({
-    code,
-    name: regionNames.of(code) ?? code,
-  }))
+  const { country, delivery } = await searchParams
+  const destination = await getDestinationChoice(locale, shippingRules, country)
 
   return (
     <>
@@ -96,13 +90,11 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
       <div className="page-container transaction-page">
         <SectionHeading as="h1">{dict.checkout.title}</SectionHeading>
         <CheckoutForm
-          countries={countries}
+          countries={destination.countries}
           currency={currency}
-          defaultCountry={defaultDestinationCountry({
-            servedCountries: countries.map((country) => country.code),
-            visitorCountry: requestHeaders.get(VISITOR_COUNTRY_HEADER),
-            languageCountry: estimatedShippingCountry,
-          })}
+          bookCount={cartBookCount(lines)}
+          defaultCountry={destination.countryCode}
+          defaultDeliveryMethod={readDeliveryMethod(delivery)}
           lines={lines.map((line) => ({
             bookId: line.book.id,
             // A book can legitimately have no title in the current locale —
@@ -116,8 +108,9 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
           }))}
           locale={locale}
           subtotal={cartSubtotal(lines, currency)}
-          units={cartUnits(lines)}
-          zones={zones}
+          subtotalInShekels={cartSubtotal(lines, 'ILS')}
+          rates={rates}
+          shippingRules={shippingRules}
         />
       </div>
     </>

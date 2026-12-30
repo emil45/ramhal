@@ -5,6 +5,7 @@ import path from 'node:path'
 
 import { SKIP_STOREFRONT_REVALIDATION } from './collections/hooks/revalidateStorefront.ts'
 import { getImportBookUrlSlug } from './lib/books/importBookUrlSlug.ts'
+import { roundMoney } from './lib/shop/price.ts'
 import { isRecordedMediaTitle } from './lib/courses/recordedMedia.ts'
 
 import type { Currency } from './lib/shop/currency.ts'
@@ -221,17 +222,15 @@ function isDiscontinuedShelf(categories: Partial<Record<SiteKey, string | null>>
   return Object.values(categories).some((raw) => raw && DISCONTINUED_SHELF_LABELS.includes(raw))
 }
 
-function priceRows(prices: Partial<Record<SiteKey, Price | null>>): { amount: number; currency: Currency }[] {
-  const rows: { amount: number; currency: Currency }[] = []
-  for (const price of Object.values(prices)) {
-    if (!price) continue
-    const currency = CURRENCY_CODE[price.currency]
-    if (!currency) continue
-    // Prices scrape as major-unit decimals already (e.g. 55.00); round to the
-    // cent to drop any float noise from the scraper's own parsing.
-    rows.push({ amount: Math.round(price.value * 100) / 100, currency })
-  }
-  return rows
+/**
+ * The book's shekel price, the only one the catalogue keeps; dollar and euro
+ * prices are worked out from it. The old site's 0.00 meant "no price", never
+ * "free".
+ */
+function shekelPrice(prices: Partial<Record<SiteKey, Price | null>>): number | null {
+  const price = Object.values(prices).find((candidate) => candidate && CURRENCY_CODE[candidate.currency] === 'ILS')
+  // Rounded to the agora to drop any float noise from the scraper's own parsing.
+  return price && price.value > 0 ? roundMoney(price.value) : null
 }
 
 async function categoryIdBySlug(payload: Payload): Promise<Map<string, number>> {
@@ -250,7 +249,8 @@ type BookInput = {
   descriptions: Partial<Record<SiteKey, string | null>>
   importKey: string
   legacyUrls: string[]
-  prices: { amount: number; currency: Currency }[]
+  /** Shekels; null when the old Hebrew site gave no usable price. */
+  price: number | null
   reviewNote: string | null
   reviewReasons: ReviewReason[]
   titles: Partial<Record<SiteKey, string>>
@@ -265,8 +265,7 @@ export function buildBookInput(rawImportKey: string, view: ImportView, rawTitles
   if (!view.legacyUrls.some(({ site }) => site === 'he')) return null
 
   const importKey = rawImportKey
-  const prices = priceRows(view.prices)
-  if (prices.length === 0) return null // nothing to import — see the report for how many, if any
+  if (!Object.values(view.prices).some(Boolean)) return null // nothing to import — see the report for how many, if any
 
   if (isDiscontinuedShelf(view.categories)) return null
   if (Object.values(rawTitles).some(isRecordedMediaTitle)) return null
@@ -293,7 +292,7 @@ export function buildBookInput(rawImportKey: string, view: ImportView, rawTitles
     importKey,
     titles,
     descriptions: view.descriptions,
-    prices,
+    price: shekelPrice(view.prices),
     categorySlug,
     coverImageUrl: pickCoverImageUrl(view.images),
     bookLanguage,
@@ -355,37 +354,20 @@ async function attachCover(payload: Payload, bookId: number | string, locale: Si
 }
 
 /**
- * The price rows a re-import would add to an already-existing book: any
- * currency the candidate has that the existing record doesn't, added
- * alongside what's there. Never replaces an existing currency's amount —
- * that's exactly the kind of admin edit upsertBook otherwise refuses to
- * touch. This is what turns a REVIEWED_DUPLICATE_IMPORT_KEY entry into a
- * real merge: the survivor keeps its own price(s), and gains whichever ones
- * only the (now-deleted) duplicate had.
- */
-export function newPriceRowsFor(
-  existingPrices: readonly { amount: number; currency: Currency }[],
-  candidatePrices: readonly { amount: number; currency: Currency }[],
-): { amount: number; currency: Currency }[] {
-  const existingCurrencies = new Set(existingPrices.map((price) => price.currency))
-  return candidatePrices.filter((price) => !existingCurrencies.has(price.currency))
-}
-
-/**
  * Idempotent, keyed on importKey.
  *
  * On a NEW importKey: creates the book with every field below.
  * On an EXISTING importKey: unions in any legacyUrls not already on the
- * record, and any price in a currency the record doesn't already have (see
- * newPriceRowsFor — this is how REVIEWED_DUPLICATE_IMPORT_KEY's merges bring
- * over a price the survivor was missing). Nothing else is touched — not
+ * record, and fills in the price if the record has none (this is how
+ * REVIEWED_DUPLICATE_IMPORT_KEY's merges bring over a price the survivor was
+ * missing). Nothing else is touched — not
  * title, description, category, bookLanguage, needsReview, nor
  * reviewReasons/reviewNote. Those are exactly the fields the admin (the son)
  * is expected to edit once a book is flagged; a re-run that overwrote them
  * would silently erase that work every time the reconciliation is
  * regenerated.
  */
-type UpsertResult = { cover?: CoverResult; status: 'created' | 'prices-added' | 'unchanged' | 'urls-added' }
+type UpsertResult = { cover?: CoverResult; status: 'created' | 'price-added' | 'unchanged' | 'urls-added' }
 
 async function upsertBook(payload: Payload, input: BookInput, categoryIds: Map<string, number>): Promise<UpsertResult> {
   const existing = await payload.find({
@@ -421,7 +403,7 @@ async function upsertBook(payload: Payload, input: BookInput, categoryIds: Map<s
           : undefined,
         bookLanguage: input.bookLanguage,
         category: categoryId,
-        prices: input.prices,
+        price: input.price,
         // Required in the field config; defaultValue: 1 applies at runtime,
         // but the generated type doesn't know that — see shippingUnits' own
         // comment in Books.ts.
@@ -460,19 +442,19 @@ async function upsertBook(payload: Payload, input: BookInput, categoryIds: Map<s
   const existingDoc = existing.docs[0]
   const existingUrls = new Set((existingDoc.legacyUrls ?? []).map((row: { url: string }) => row.url))
   const newUrls = input.legacyUrls.filter((url) => !existingUrls.has(url))
-  const newPrices = newPriceRowsFor(existingDoc.prices, input.prices)
-  if (newUrls.length === 0 && newPrices.length === 0) return { status: 'unchanged' }
+  const isMissingPrice = typeof existingDoc.price !== 'number' && input.price !== null
+  if (newUrls.length === 0 && !isMissingPrice) return { status: 'unchanged' }
 
   await payload.update({
     collection: 'books',
     id: existingDoc.id,
     data: {
       legacyUrls: [...(existingDoc.legacyUrls ?? []), ...newUrls.map((url) => ({ url }))],
-      prices: [...existingDoc.prices, ...newPrices],
+      ...(isMissingPrice ? { price: input.price } : {}),
     },
     context: SKIP_STOREFRONT_REVALIDATION,
   })
-  return { status: newUrls.length > 0 ? 'urls-added' : 'prices-added' }
+  return { status: newUrls.length > 0 ? 'urls-added' : 'price-added' }
 }
 
 export type ImportSummary = {
@@ -515,7 +497,7 @@ export async function importBooks(payload: Payload, reconciliation: Reconciliati
       if (result.cover === 'attached') summary.coversAttached++
       else summary.coversMissing++
     } else if (result.status === 'urls-added') summary.urlsAdded++
-    else if (result.status === 'prices-added') summary.pricesAdded++
+    else if (result.status === 'price-added') summary.pricesAdded++
     else summary.unchanged++
   }
 

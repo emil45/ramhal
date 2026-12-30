@@ -3,18 +3,25 @@ import 'server-only'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { ShippingRules } from '@/lib/shop/shipping'
 
-export async function getShippingZones(): Promise<ShippingZone[]> {
+export async function getShippingRules(): Promise<ShippingRules> {
   const payload = await getPayload({ config })
-  const settings = await payload.findGlobal({ slug: 'shippingSettings' })
+  const { israel, abroad } = await payload.findGlobal({ slug: 'shippingRates' })
 
-  return settings.zones.map((zone) => ({
-    name: zone.name,
-    countries: zone.countries,
-    tiers: zone.tiers,
-    freeAboveUnits: zone.freeAboveUnits ?? null,
-    allowPickup: zone.allowPickup ?? false,
-    isDefault: zone.isDefault ?? false,
-  }))
+  return {
+    israel: {
+      registeredMailPrice: israel.registeredMailPrice,
+      courierPrice: israel.courierPrice,
+      freeRegisteredMailAbove: israel.freeRegisteredMailAbove ?? null,
+    },
+    abroad: {
+      isOpen: abroad?.isOpen ?? false,
+      zones: (abroad?.zones ?? []).map(({ name, countries, bookCountPrices }) => ({
+        name,
+        countries,
+        bookCountPrices: bookCountPrices.map(({ upToBooks, price }) => ({ upToBooks, price })),
+      })),
+    },
+  }
 }

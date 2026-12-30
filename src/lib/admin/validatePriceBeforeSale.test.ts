@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isHigherThanSellingPrice } from './validateCompareAtAmount'
+import { isHigherThanSellingPrice } from './validatePriceBeforeSale'
 
 describe('isHigherThanSellingPrice', () => {
   it('accepts an empty earlier price, which means no sale', () => {

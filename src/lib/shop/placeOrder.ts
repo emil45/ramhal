@@ -12,7 +12,9 @@ import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { priceOrder } from '@/lib/shop/orderPricing'
 import { DEFAULT_LOCALE, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { localePath } from '@/lib/locale/routes'
-import { getShippingZones } from '@/lib/shop/shippingData'
+import { bookPrices } from '@/lib/shop/bookPrices'
+import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
+import { getShippingRules } from '@/lib/shop/shippingData'
 
 import type { CartItem } from '@/lib/shop/serverCart'
 import type { CheckoutFormValues } from '@/lib/shop/checkoutForm'
@@ -45,7 +47,7 @@ export async function placeOrder(input: {
 
   const payload = await getPayload({ config })
 
-  const [books, zones] = await Promise.all([
+  const [books, rates, shippingRules] = await Promise.all([
     payload.find({
       collection: 'books',
       where: { id: { in: cart.map((item) => item.bookId) } },
@@ -56,7 +58,8 @@ export async function placeOrder(input: {
       depth: 0,
       pagination: false,
     }),
-    getShippingZones(),
+    getExchangeRates(),
+    getShippingRules(),
   ])
 
   const lines: PricingLine[] = []
@@ -72,15 +75,19 @@ export async function placeOrder(input: {
     // removed since the visitor put it in the cart.
     const colorChoice = chooseColor(book.colors, item.colorId)
     if (!colorChoice.ok) return { ok: false, problem: { kind: 'book-color-unavailable', bookTitle: title } }
-    lines.push({ book: { ...book, title: titleWithColor(title, colorChoice.color) }, quantity: item.quantity })
+    lines.push({
+      book: { ...book, prices: bookPrices(book, rates), title: titleWithColor(title, colorChoice.color) },
+      quantity: item.quantity,
+    })
   }
 
   const priced = priceOrder({
     currency: LOCALE_CONFIG[locale].currency,
     destinationCountry: form.countryCode,
-    isPickup: form.isPickup,
+    deliveryMethod: form.deliveryMethod,
     lines,
-    zones,
+    rates,
+    shippingRules,
   })
   if (!priced.ok) return { ok: false, problem: priced.problem }
   const { order } = priced
@@ -119,9 +126,11 @@ export async function placeOrder(input: {
       subtotal: order.subtotal,
       shippingCost: order.shippingCost,
       total: order.total,
+      exchangeRate: order.exchangeRate,
       shippingZone: order.shippingZone,
       destinationCountry: order.destinationCountry,
-      isPickup: order.isPickup,
+      deliveryMethod: order.deliveryMethod,
+      isPickup: order.deliveryMethod === 'pickup',
       locale,
       provider: provider.name,
       publicToken,

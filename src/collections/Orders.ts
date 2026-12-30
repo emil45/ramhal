@@ -2,6 +2,7 @@ import type { CollectionBeforeChangeHook, CollectionBeforeDeleteHook, Collection
 
 import { describeDestination, describeOrderContents, describeOrderStage } from '../lib/admin/orderListRow.ts'
 import { CURRENCIES } from '../lib/shop/currency.ts'
+import { DELIVERY_METHOD_LABELS, DELIVERY_METHODS } from '../lib/shop/deliveryMethod.ts'
 import { LOCALES } from '../lib/locale/locale.ts'
 import { orderContactFields } from '../lib/shop/orderContact.ts'
 import { FULFILMENT_STATUS_LABELS, FULFILMENT_STATUSES, PAYMENT_STATUS_LABELS, PAYMENT_STATUSES } from '../lib/shop/orderStatus.ts'
@@ -273,9 +274,26 @@ export const Orders: CollectionConfig = {
           min: 0,
           ...setByServerOnly(MAJOR_UNITS_NOTE),
         },
+        {
+          // The order's own amounts never move with the rate; this records what
+          // they were worked out from. Empty for shekels and for older orders.
+          name: 'exchangeRate',
+          type: 'number',
+          label: 'שער המטבע בעת ההזמנה',
+          ...setByServerOnly('כמה שקלים שוותה יחידה אחת של המטבע. ריק בהזמנה בשקלים.'),
+        },
         { name: 'shippingZone', type: 'text', label: 'אזור משלוח', required: true, ...setByServerOnly() },
         { name: 'destinationCountry', type: 'text', label: 'מדינת יעד', required: true, ...setByServerOnly() },
         {
+          // Empty on orders placed before customers chose how to receive them.
+          name: 'deliveryMethod',
+          type: 'select',
+          label: 'אופן משלוח',
+          options: DELIVERY_METHODS.map((method) => ({ label: DELIVERY_METHOD_LABELS[method], value: method })),
+          ...setByServerOnly(),
+        },
+        {
+          // Known for every order, unlike the method above, so handling reads this one.
           name: 'isPickup',
           type: 'checkbox',
           label: 'איסוף עצמי',

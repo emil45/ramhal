@@ -9,8 +9,8 @@ import { cleanUpTestRun, checkoutFormFor, countPaymentEventsFor, createTestBook,
 import type { Book, Order, User } from '@/payload-types'
 
 // Real database, real Local API — see src/test/checkoutFixtures.ts. Israel
-// shipping is seeded at ₪30 for fewer than 10 units.
-const ISRAEL_SHIPPING = 30
+// registered mail is ₪35, as the shipping_rates migration sets it.
+const ISRAEL_SHIPPING = 35
 const BOOK_PRICE = 55
 
 const run = startTestRun()
@@ -44,7 +44,7 @@ async function orderExists(orderId: number): Promise<boolean> {
 
 beforeAll(async () => {
   const payload = await getPayload({ config })
-  books.push(await createTestBook(run, { prices: [{ currency: 'ILS', amount: BOOK_PRICE }] }))
+  books.push(await createTestBook(run, { price: BOOK_PRICE }))
   admin = await payload.create({ collection: 'users', data: { email: `admin-${run.id}@example.invalid`, role: 'admin' } })
   editor = await payload.create({ collection: 'users', data: { email: `editor-${run.id}@example.invalid`, role: 'editor' } })
   users.push(admin, editor)

@@ -1,11 +1,14 @@
 import { hasAtMostTwoDecimalPlaces } from '@/lib/admin/validateMoneyAmount'
+import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
+
+import type { DeliveryMethod } from '@/lib/shop/deliveryMethod'
 
 export type CheckoutFormValues = {
   name: string
   email: string
   phone: string
   countryCode: string
-  isPickup: boolean
+  deliveryMethod: DeliveryMethod
   address: { line1: string; line2: string; city: string; postalCode: string }
   /** The total the customer was looking at when they submitted, in major
    * units (shekels/dollars/euros). Never used to price the order — only
@@ -19,6 +22,7 @@ export type CheckoutFormField =
   | 'email'
   | 'phone'
   | 'countryCode'
+  | 'deliveryMethod'
   | 'addressLine1'
   | 'city'
   | 'postalCode'
@@ -67,14 +71,16 @@ export function parseCheckoutForm(source: FormSource): CheckoutFormResult {
   const countryCode = readText(source, 'countryCode')
   if (!countryCode) errors.countryCode = 'required'
 
-  const isPickup = readText(source, 'pickup') === 'on'
+  const deliveryMethod = readDeliveryMethod(readText(source, 'deliveryMethod'))
+  if (!deliveryMethod) errors.deliveryMethod = 'required'
+
   const address = {
     line1: readText(source, 'addressLine1'),
     line2: readText(source, 'addressLine2'),
     city: readText(source, 'city'),
     postalCode: readText(source, 'postalCode'),
   }
-  if (!isPickup) {
+  if (deliveryMethod !== 'pickup') {
     if (!address.line1) errors.addressLine1 = 'required'
     if (!address.city) errors.city = 'required'
     if (!address.postalCode) errors.postalCode = 'required'
@@ -86,7 +92,7 @@ export function parseCheckoutForm(source: FormSource): CheckoutFormResult {
     errors.expectedTotal = 'invalid'
   }
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors }
+  if (!deliveryMethod || Object.keys(errors).length > 0) return { ok: false, errors }
 
-  return { ok: true, values: { name, email, phone, countryCode, isPickup, address, expectedTotal } }
+  return { ok: true, values: { name, email, phone, countryCode, deliveryMethod, address, expectedTotal } }
 }

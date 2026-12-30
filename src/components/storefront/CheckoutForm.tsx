@@ -8,15 +8,14 @@ import { submitCheckout } from '@/app/(frontend)/checkoutActions'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Separator } from '@/components/ui/separator'
-import { orderShippingCost } from '@/lib/shop/orderPricing'
 import { formatPrice, roundMoney } from '@/lib/shop/price'
 import { localePath } from '@/lib/locale/routes'
-import { calculateShipping } from '@/lib/shop/shipping'
+import { deliveryOptions, pickDeliveryOption } from '@/lib/shop/shipping'
 
 import type { Currency } from '@/lib/shop/currency'
 import type { CheckoutActionState } from '@/app/(frontend)/checkoutActions'
@@ -24,20 +23,37 @@ import type { CheckoutFormField } from '@/lib/shop/checkoutForm'
 import type { ComponentProps } from 'react'
 import type { Locale } from '@/lib/locale/locale'
 import type { PlaceOrderProblem } from '@/lib/shop/placeOrder'
-import type { ShippingZone } from '@/lib/shop/shipping'
+import type { DeliveryMethod } from '@/lib/shop/deliveryMethod'
+import type { ExchangeRates } from '@/lib/shop/exchangeRates'
+import type { ShippingRules } from '@/lib/shop/shipping'
 
 type CheckoutFormProps = {
+  bookCount: number
   countries: { code: string; name: string }[]
   currency: Currency
   defaultCountry: string | undefined
+  defaultDeliveryMethod: DeliveryMethod | null
   lines: { bookId: number; colorId: string | null; title: string; quantity: number; unitPrice: number }[]
   locale: Locale
+  rates: ExchangeRates
+  shippingRules: ShippingRules
   subtotal: number
-  units: number
-  zones: ShippingZone[]
+  subtotalInShekels: number
 }
 
-export function CheckoutForm({ countries, currency, defaultCountry, lines, locale, subtotal, units, zones }: CheckoutFormProps) {
+export function CheckoutForm({
+  bookCount,
+  countries,
+  currency,
+  defaultCountry,
+  defaultDeliveryMethod,
+  lines,
+  locale,
+  rates,
+  shippingRules,
+  subtotal,
+  subtotalInShekels,
+}: CheckoutFormProps) {
   // See CatalogueClient's comment: dict holds functions, which can't cross
   // the server→client prop boundary, so it's computed here instead of
   // passed down.
@@ -46,12 +62,11 @@ export function CheckoutForm({ countries, currency, defaultCountry, lines, local
   const [state, formAction, isPending] = useActionState<CheckoutActionState, FormData>(submitCheckout.bind(null, locale), null)
 
   const [countryCode, setCountryCode] = useState(defaultCountry ?? '')
-  const [isPickup, setIsPickup] = useState(false)
+  const [chosenMethod, setChosenMethod] = useState(defaultDeliveryMethod)
 
-  const quote = calculateShipping(zones, { countryCode, units, currency })
-  const pickupAllowed = quote.allowPickup
-  const pickupChosen = isPickup && pickupAllowed
-  const shippingCost = orderShippingCost(quote, pickupChosen)
+  const options = deliveryOptions(shippingRules, { countryCode, bookCount, subtotalInShekels }, currency, rates)
+  const delivery = pickDeliveryOption(options, chosenMethod)
+  const shippingCost = delivery?.amount ?? 0
   const total = roundMoney(subtotal + shippingCost)
 
   // The server re-prices everything; if it found a different total than the
@@ -84,37 +99,51 @@ export function CheckoutForm({ countries, currency, defaultCountry, lines, local
 
         <FieldSet className="gap-5">
           <FieldLegend className="type-heading! mb-2">{dict.checkout.deliveryHeading}</FieldLegend>
-          <Field data-invalid={!!fieldError('countryCode')}>
-            <FieldLabel htmlFor="checkout-country">{dict.checkout.country}</FieldLabel>
-            <NativeSelect
-              id="checkout-country"
-              name="countryCode"
-              value={countryCode}
-              onChange={(event) => setCountryCode(event.currentTarget.value)}
-              autoComplete="country"
-              className="w-full"
-            >
-              {countries.map((country) => (
-                <NativeSelectOption key={country.code} value={country.code}>
-                  {country.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-            <FieldDescription>{dict.checkout.destinationsNote}</FieldDescription>
-            <FieldError>{fieldError('countryCode')}</FieldError>
-          </Field>
-
-          {pickupAllowed && (
-            <Field orientation="horizontal" className="items-start rounded-md border border-border bg-paper-quiet p-4">
-              <Checkbox id="checkout-pickup" name="pickup" checked={isPickup} onCheckedChange={setIsPickup} className="mt-0.5 size-5 bg-card" />
-              <div className="flex flex-col gap-0.5">
-                <FieldLabel htmlFor="checkout-pickup">{dict.checkout.pickup}</FieldLabel>
-                <FieldDescription>{dict.checkout.pickupNote}</FieldDescription>
-              </div>
+          {countries.length > 1 ? (
+            <Field data-invalid={!!fieldError('countryCode')}>
+              <FieldLabel htmlFor="checkout-country">{dict.checkout.country}</FieldLabel>
+              <NativeSelect
+                id="checkout-country"
+                name="countryCode"
+                value={countryCode}
+                onChange={(event) => setCountryCode(event.currentTarget.value)}
+                autoComplete="country"
+                className="w-full"
+              >
+                {countries.map((country) => (
+                  <NativeSelectOption key={country.code} value={country.code}>
+                    {country.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldDescription>{dict.checkout.destinationsNote}</FieldDescription>
+              <FieldError>{fieldError('countryCode')}</FieldError>
             </Field>
+          ) : (
+            <>
+              <Input type="hidden" name="countryCode" value={countryCode} />
+              <FieldDescription>{dict.checkout.israelOnlyNote}</FieldDescription>
+            </>
           )}
 
-          {!pickupChosen && (
+          <RadioGroup
+            name="deliveryMethod"
+            aria-label={dict.cart.deliveryMethod}
+            value={delivery?.method ?? null}
+            onValueChange={setChosenMethod}
+          >
+            {options.map(({ method, amount }) => (
+              <Field key={method} orientation="horizontal" className="rounded-md border border-border bg-paper-quiet px-4 has-data-checked:border-teal">
+                <RadioGroupItem id={`checkout-delivery-${method}`} value={method} />
+                <FieldLabel htmlFor={`checkout-delivery-${method}`} className="cursor-pointer justify-between py-4">
+                  <span>{dict.checkout.deliveryMethods[method]}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-teal-deep">{amount === 0 ? dict.checkout.shippingFree : money(amount)}</span>
+                </FieldLabel>
+              </Field>
+            ))}
+          </RadioGroup>
+
+          {delivery?.method !== 'pickup' && (
             <>
               <TextField label={dict.checkout.addressLine1} error={fieldError('addressLine1')} name="addressLine1" defaultValue={submitted.addressLine1} type="text" autoComplete="address-line1" required />
               <TextField label={dict.checkout.addressLine2} name="addressLine2" defaultValue={submitted.addressLine2} type="text" autoComplete="address-line2" />
@@ -209,8 +238,8 @@ function problemMessage(problem: PlaceOrderProblem, dict: ReturnType<typeof getD
       return problems.bookColorUnavailable(problem.bookTitle)
     case 'destination-not-served':
       return problems.destinationNotServed
-    case 'pickup-not-available':
-      return problems.pickupNotAvailable
+    case 'delivery-not-available':
+      return problems.deliveryNotAvailable
     case 'total-changed':
       return problems.totalChanged
     case 'payment-needs-israeli-payer':

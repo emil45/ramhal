@@ -514,6 +514,18 @@
   color: var(--teal-deep);
 }
 
+.price-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: -0.5rem 0 1.5rem;
+}
+
+.price-preview__amount {
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
 .book-summary__before-sale {
   font-weight: 400;
   color: var(--theme-elevation-600);

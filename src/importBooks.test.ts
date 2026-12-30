@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildBookInput, localizeTitles, newPriceRowsFor } from './importBooks.ts'
+import { buildBookInput, localizeTitles } from './importBooks.ts'
 
 import type { ImportView } from './importBooks.ts'
 
@@ -101,26 +101,16 @@ describe('buildBookInput: a legacy shelf sets language, never a category', () =>
   })
 })
 
-describe('newPriceRowsFor', () => {
-  it('adds a currency the existing record lacks', () => {
-    expect(newPriceRowsFor([{ amount: 50, currency: 'ILS' }], [{ amount: 30, currency: 'USD' }])).toEqual([
-      { amount: 30, currency: 'USD' },
-    ])
+describe('buildBookInput: one price, in shekels', () => {
+  const shekels = { currency: '₪', raw: '80 ₪', value: 80 }
+  const priceOf = (prices: ImportView['prices']) => buildBookInput('מסילת ישרים', view({ prices }), { he: 'מסילת ישרים' }, null)?.price
+
+  it('keeps the shekel price and leaves the other currencies to be worked out', () => {
+    expect(priceOf({ he: shekels, fr: { currency: '€', raw: '27€', value: 27 } })).toBe(80)
   })
 
-  it('never replaces an existing currency, even at a different amount', () => {
-    expect(newPriceRowsFor([{ amount: 50, currency: 'ILS' }], [{ amount: 999, currency: 'ILS' }])).toEqual([])
-  })
-
-  it('adds nothing when every candidate currency is already present', () => {
-    expect(
-      newPriceRowsFor(
-        [
-          { amount: 50, currency: 'ILS' },
-          { amount: 30, currency: 'USD' },
-        ],
-        [{ amount: 30, currency: 'USD' }],
-      ),
-    ).toEqual([])
+  it('imports a book with no usable shekel price as a book without a price, never as a free one', () => {
+    expect(priceOf({ fr: { currency: '€', raw: '27€', value: 27 } })).toBeNull()
+    expect(priceOf({ he: { ...shekels, value: 0 } })).toBeNull()
   })
 })

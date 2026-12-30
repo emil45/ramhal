@@ -4,10 +4,10 @@ import { useDocumentInfo, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { AdminBadge } from './AdminBadge.tsx'
+import { useExchangeRates } from './useExchangeRates.ts'
 import { summariseBook } from '../../lib/admin/bookSummary.ts'
 import { DEFAULT_LOCALE } from '../../lib/locale/locale.ts'
 
-import type { BookSummary as Summary } from '../../lib/admin/bookSummary.ts'
 
 /**
  * The top of a book's page: the book as the shop shows it, in every language
@@ -18,7 +18,8 @@ import type { BookSummary as Summary } from '../../lib/admin/bookSummary.ts'
 export function BookSummary() {
   const { id, lastUpdateTime } = useDocumentInfo()
   const { code: editingLocale } = useLocale()
-  const [summary, setSummary] = useState<Summary | null>(null)
+  const [book, setBook] = useState<unknown>(null)
+  const rates = useExchangeRates()
 
   useEffect(() => {
     if (id === undefined) return
@@ -26,8 +27,8 @@ export function BookSummary() {
     const controller = new AbortController()
     fetch(`/api/books/${id}?locale=all&depth=1`, { credentials: 'include', signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((book: unknown) => {
-        if (book) setSummary(summariseBook(book))
+      .then((saved: unknown) => {
+        if (saved) setBook(saved)
       })
       .catch((error) => {
         if (error.name !== 'AbortError') throw error
@@ -36,7 +37,8 @@ export function BookSummary() {
     return () => controller.abort()
   }, [id, lastUpdateTime])
 
-  if (!summary) return null
+  if (!book || !rates) return null
+  const summary = summariseBook(book, rates)
 
   return (
     <section className="book-summary" aria-label="סיכום הספר">
@@ -66,6 +68,7 @@ export function BookSummary() {
         <dl className="book-summary__facts">
           <dt>מחיר</dt>
           <dd className="book-summary__prices">
+            {summary.prices.length === 0 && 'אין מחיר, ולכן אי אפשר לקנות אותו'}
             {summary.prices.map((price) => (
               <span key={price.currency} className="book-summary__price">
                 <span dir="ltr">{price.price}</span>

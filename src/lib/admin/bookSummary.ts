@@ -1,12 +1,13 @@
 import { bookCoverUrl } from './bookCovers.ts'
 import { BOOK_LANGUAGES } from '../books/bookLanguages.ts'
-import { CURRENCIES } from '../shop/currency.ts'
+import { bookPrices } from '../shop/bookPrices.ts'
 import { formatPrice } from '../shop/price.ts'
 import { LOCALES } from '../locale/locale.ts'
 import { bookPath } from '../locale/routes.ts'
 import { firstLocalizedText, hasWrittenText, isRecord, LANGUAGE_NAMES, readLocalized, readRecords, readText } from './readDocument.ts'
 
 import type { Currency } from '../shop/currency.ts'
+import type { ExchangeRates } from '../shop/exchangeRates.ts'
 import type { Locale } from '../locale/locale.ts'
 
 export type BookSummaryPrice = { currency: Currency; price: string; priceBeforeSale: string | null }
@@ -44,28 +45,26 @@ export type BookSummary = {
 
 const INSTITUTE_NAME = 'מכון רמח״ל'
 
-function readPrices(values: unknown): BookSummaryPrice[] {
-  return readRecords(values).flatMap((row) => {
-    const currency = CURRENCIES.find((option) => option === row.currency)
-    if (!currency || typeof row.amount !== 'number') return []
-    const before = typeof row.compareAtAmount === 'number' && row.compareAtAmount > row.amount ? row.compareAtAmount : null
-    return [
-      {
-        currency,
-        price: formatPrice(row.amount, currency, 'he'),
-        priceBeforeSale: before === null ? null : formatPrice(before, currency, 'he'),
-      },
-    ]
-  })
+function readNumber(value: unknown): number | null {
+  return typeof value === 'number' ? value : null
+}
+
+function readPrices(book: Record<string, unknown>, rates: ExchangeRates): BookSummaryPrice[] {
+  const shekels = { price: readNumber(book.price), priceBeforeSale: readNumber(book.priceBeforeSale) }
+  return bookPrices(shekels, rates).map(({ currency, amount, compareAtAmount }) => ({
+    currency,
+    price: formatPrice(amount, currency, 'he'),
+    priceBeforeSale: compareAtAmount !== null && compareAtAmount > amount ? formatPrice(compareAtAmount, currency, 'he') : null,
+  }))
 }
 
 /**
  * Reads a book fetched with every language at once (`locale=all`) and its
- * pictures populated (`depth=1`) into the summary at the top of its admin
+ * pictures populated (`depth=1`), with the shop's exchange rates, into the summary at the top of its admin
  * page. Anything missing reads as empty rather than throwing, because a book
  * imported from the old site may lack almost anything.
  */
-export function summariseBook(values: unknown): BookSummary {
+export function summariseBook(values: unknown, rates: ExchangeRates): BookSummary {
   const book = isRecord(values) ? values : {}
   const urlSlug = readText(book.urlSlug)
   const gallery = readRecords(book.gallery)
@@ -73,7 +72,7 @@ export function summariseBook(values: unknown): BookSummary {
   const category = isRecord(book.category) ? firstLocalizedText(book.category.title) || readText(book.category.title) : ''
   const fromInstitute = book.fromInstitute !== false
   const publisherName = firstLocalizedText(book.publisherName)
-  const prices = readPrices(book.prices)
+  const prices = readPrices(book, rates)
 
   const languages = LOCALES.map((locale) => ({
     locale,

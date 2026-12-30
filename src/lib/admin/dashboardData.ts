@@ -64,12 +64,7 @@ export async function getDashboardSummary(payload: Payload, now: Date): Promise<
       payload.count({ collection: 'books', where: { inStock: { equals: false } } }),
       payload.count({ collection: 'books', where: { cover: { exists: false } } }),
       payload.count({ collection: 'books', where: { description: { exists: false } } }),
-      // Books.prices requires at least one row (Books.ts), so "missing a
-      // price" means a zero-amount row, not an absent array — confirmed
-      // empirically: Payload's `where` cannot test `exists` on an array
-      // field itself ("Cannot find field for path at undefined"), only on
-      // its subfields.
-      payload.count({ collection: 'books', where: { 'prices.amount': { equals: 0 } } }),
+      payload.count({ collection: 'books', where: { price: { exists: false } } }),
       payload.find({ collection: 'events', locale: 'he', pagination: false, sort: 'startsAt', depth: 1 }),
       payload.find({ collection: 'announcements', locale: 'he', pagination: false, sort: '-startsAt', depth: 1 }),
     ])
@@ -90,7 +85,7 @@ export async function getDashboardSummary(payload: Payload, now: Date): Promise<
         href: adminListFilterHref(ORDERS_LIST_PATH, [['paymentStatus', 'equals', 'pending']]),
       },
       { label: 'ספרים שאזלו', count: outOfStock.totalDocs, href: adminListFilterHref(BOOKS_LIST_PATH, [['inStock', 'equals', 'false']]) },
-      { label: 'ספרים בלי מחיר', count: missingPrice.totalDocs, href: adminListFilterHref(BOOKS_LIST_PATH, [['prices.amount', 'equals', '0']]) },
+      { label: 'ספרים בלי מחיר', count: missingPrice.totalDocs, href: adminListFilterHref(BOOKS_LIST_PATH, [['price', 'exists', 'false']]) },
       { label: 'ספרים בלי עטיפה', count: missingCover.totalDocs, href: adminListFilterHref(BOOKS_LIST_PATH, [['cover', 'exists', 'false']]) },
       { label: 'ספרים בלי תיאור', count: missingDescription.totalDocs, href: adminListFilterHref(BOOKS_LIST_PATH, [['description', 'exists', 'false']]) },
     ].filter(({ count }) => count > 0),

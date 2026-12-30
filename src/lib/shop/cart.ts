@@ -1,17 +1,16 @@
 import { roundMoney, selectPrice } from '@/lib/shop/price'
 
 import type { Currency } from '@/lib/shop/currency'
-import type { ShippingZone } from '@/lib/shop/shipping'
 
 type CartLine = {
-  book: { prices: { amount: number; currency: string }[]; shippingUnits: number }
+  book: { prices: { amount: number; currency: string }[] }
   quantity: number
 }
 
-/** Total shipping units in the cart — what src/lib/shop/shipping.ts's tiers and
- * free-shipping threshold count against, not number of line items. */
-export function cartUnits(lines: CartLine[]): number {
-  return lines.reduce((sum, line) => sum + line.book.shippingUnits * line.quantity, 0)
+/** How many books the cart counts as when it is posted. A set counts as the
+ * number of volumes it stands for, not as one book. */
+export function cartBookCount(lines: { book: { shippingUnits: number }; quantity: number }[]): number {
+  return lines.reduce((sum, { book, quantity }) => sum + book.shippingUnits * quantity, 0)
 }
 
 /**
@@ -23,14 +22,4 @@ export function cartUnits(lines: CartLine[]): number {
  */
 export function cartSubtotal(lines: CartLine[], currency: Currency): number {
   return roundMoney(lines.reduce((sum, line) => sum + (selectPrice(line.book, currency) ?? 0) * line.quantity, 0))
-}
-
-/**
- * How many more shipping units would cross this zone's free-shipping
- * threshold — null when the zone has no such threshold, 0 once it's already
- * crossed. Drives the "another N books and shipping is free" nudge.
- */
-export function unitsUntilFreeShipping(zone: Pick<ShippingZone, 'freeAboveUnits'>, currentUnits: number): number | null {
-  if (zone.freeAboveUnits === null) return null
-  return Math.max(0, zone.freeAboveUnits - currentUnits)
 }
