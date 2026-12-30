@@ -62,6 +62,12 @@ describe('a series of lessons', () => {
     await expect(createSeries({ firstLessonYoutubeId: 'https://example.com/video' })).rejects.toThrow()
   })
 
+  it('is saved without a lesson count', async () => {
+    const series = await createSeries({ lessonCount: undefined })
+
+    expect(series.lessonCount ?? null).toBeNull()
+  })
+
   it('is found from the book it teaches, and from no other', async () => {
     const series = await createSeries({ relatedBooks: [book.id] })
 

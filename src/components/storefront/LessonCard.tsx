@@ -40,7 +40,9 @@ export function LessonCard({
       <div className="flex items-start justify-between gap-3 pt-5">
         <div>
           <h3 className="type-heading group-hover/lesson:underline underline-offset-4">{course.title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{dict.home.lessonCount(course.lessonCount)}</p>
+          {course.lessonCount === null ? null : (
+            <p className="mt-1 text-sm text-muted-foreground">{dict.home.lessonCount(course.lessonCount)}</p>
+          )}
         </div>
         <span className="mt-1 inline-flex shrink-0 items-center gap-1.5 text-sm text-teal">
           <Play className="size-3.5" fill="currentColor" aria-hidden />
