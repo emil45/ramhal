@@ -19,7 +19,7 @@ export const Recordings: CollectionConfig = {
     plural: 'הקלטות',
   },
   admin: {
-    group: 'תוכן',
+    group: 'שיעורים',
     description: 'קובצי השמע של השיעורים המוקלטים. בדרך כלל נוח יותר להוסיף שיעור מתוך עמוד הסדרה.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'series', 'durationSeconds'],

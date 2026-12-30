@@ -56,6 +56,7 @@ export const Orders: CollectionConfig = {
     group: 'חנות',
     description: 'הזמנות מהאתר. הזמנה חדשה מופיעה אחרי התשלום; כאן מסמנים אותה כארוזה, נשלחה או נאספה.',
     useAsTitle: 'contactName',
+    pagination: { defaultLimit: 25 },
     // The order a row is read in when shipping: which order, where it stands, whose,
     // what goes in the parcel and where to, how much, when. The phone number is
     // for calling, so it is last. Payment and handling status stay available as

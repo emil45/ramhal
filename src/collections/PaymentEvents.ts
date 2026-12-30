@@ -20,7 +20,7 @@ export const PaymentEvents: CollectionConfig = {
   admin: {
     useAsTitle: 'providerEventId',
     defaultColumns: ['providerEventId', 'provider', 'order', 'status', 'createdAt'],
-    group: 'מערכת',
+    group: 'הגדרות',
     description: 'יומן טכני של עדכוני תשלום שהתקבלו מספק התשלומים.',
   },
   access: {

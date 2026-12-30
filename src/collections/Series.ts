@@ -13,17 +13,17 @@ import type { CollectionConfig } from 'payload'
 
 // One complete course of lessons on a work. It feeds both the /courses page and
 // the "lessons on this book" box on the book's own page, so a course is entered
-// once. Labelled "שיעורים" because that is what the editor looks for in the menu.
+// once. Labelled as the site's own menu labels the page, to tell it from the audio lessons.
 export const Series: CollectionConfig = {
   slug: 'series',
   labels: {
     singular: 'סדרת שיעורים',
-    plural: 'שיעורים',
+    plural: 'שיעורים לצפייה',
   },
   // Drag-and-drop in the list sets the order the courses appear on the site.
   orderable: true,
   admin: {
-    group: 'תוכן',
+    group: 'שיעורים',
     description: 'סדרות השיעורים שמופיעות בעמוד השיעורים ובעמוד הספר. גוררים שורה כדי לשנות את הסדר באתר.',
     useAsTitle: 'displayTitle',
     defaultColumns: ['displayTitle', 'displayTitleLocale', 'relatedBooks', 'lessonCount'],

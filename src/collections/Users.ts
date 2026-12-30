@@ -16,7 +16,7 @@ export const Users: CollectionConfig = {
   // production briefly carried a real password.
   auth: { disableLocalStrategy: { enableFields: true } },
   admin: {
-    group: 'מערכת',
+    group: 'הגדרות',
     description: 'מי רשאי להיכנס למערכת. הכניסה היא בחשבון גוגל בלבד.',
     useAsTitle: 'email',
     defaultColumns: ['email', 'role'],

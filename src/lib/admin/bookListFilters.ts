@@ -12,6 +12,10 @@ type ListFilter = { label: string; href: string }
  */
 export const BOOK_LIST_FILTERS: ListFilter[] = [
   { label: 'כל הספרים', href: BOOKS_LIST_PATH },
+  { label: 'אזל מהמלאי', href: adminListFilterHref(BOOKS_LIST_PATH, [['inStock', 'equals', 'false']]) },
+  { label: 'מסומן כחדש', href: adminListFilterHref(BOOKS_LIST_PATH, [['markedNew', 'equals', 'true']]) },
+  { label: 'בדף הבית', href: adminListFilterHref(BOOKS_LIST_PATH, [['featuredOnHomepage', 'equals', 'true']]) },
   { label: 'דורש בדיקה', href: adminListFilterHref(BOOKS_LIST_PATH, [['needsReview', 'equals', 'true']]) },
   { label: 'חסרה עטיפה', href: adminListFilterHref(BOOKS_LIST_PATH, [['cover', 'exists', 'false']]) },
+  { label: 'חסר תיאור', href: adminListFilterHref(BOOKS_LIST_PATH, [['description', 'exists', 'false']]) },
 ]
