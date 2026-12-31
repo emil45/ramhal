@@ -129,4 +129,5 @@ for (let attempt = 1; ; attempt++) {
 
 console.log('The site is published. Deleting the stored pages of old versions.')
 const liveBuildId = readFileSync(path.join(checkout, '.next/BUILD_ID'), 'utf8').trim()
-run('node', ['scripts/delete-old-page-copies.mjs', liveBuildId, '--apply'])
+// The published commit's own script: this folder may have been switched to another branch while the site was built.
+run('node', [path.join(checkout, 'scripts/delete-old-page-copies.mjs'), liveBuildId, '--apply'])
