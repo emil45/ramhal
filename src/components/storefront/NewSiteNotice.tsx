@@ -7,9 +7,7 @@ import { useLayoutEffect } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { NEW_SITE_NOTICE_CLOSED_KEY } from '@/lib/content/newSiteNotice'
-
-/** The pages from the cart to the receipt, where nothing should distract from paying. */
-const PURCHASE_SEGMENTS = ['cart', 'checkout', 'mock-payment', 'order']
+import { isPurchaseSection } from '@/lib/locale/routes'
 
 function hideNotice() {
   document.documentElement.dataset.newSiteNotice = 'closed'
@@ -38,7 +36,7 @@ export function NewSiteNotice({ closeLabel, contactAction, contactHref, message 
   }, [])
 
   const [section] = useSelectedLayoutSegments()
-  if (section && PURCHASE_SEGMENTS.includes(section)) return null
+  if (isPurchaseSection(section)) return null
 
   function close() {
     // Hidden first: a browser that refuses storage still closes it for this page.

@@ -1408,6 +1408,40 @@ html[data-new-site-notice='closed'] .new-site-notice {
   width: 3.5rem;
   height: 3.5rem;
 }
+/* A live stream, in the corner of every page. YouTube allows no player smaller than 200px either way. */
+.live-stream-window {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: min(24rem, calc(100vw - 2rem));
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgb(38 36 31 / 0.18);
+}
+/* The bar of a recorded lesson holds the bottom of the page; the window stands above it. */
+.storefront:has(.recording-bar:not([hidden])) .live-stream-window {
+  inset-block-end: calc(11rem + env(safe-area-inset-bottom));
+}
+.live-stream-player {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: var(--teal-deep);
+}
+.live-stream-mark {
+  flex-shrink: 0;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--teal-deep);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .recording-bar-spacer {
   height: 11rem;
 }

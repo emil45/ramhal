@@ -139,6 +139,7 @@ const DICTIONARIES = {
       unknown: 'לא ידוע',
     },
     newSiteNotice: { message: 'האתר החדש שלנו עלה לאוויר! עמכם\u00a0הסליחה על כל טעות,', contactAction: 'נשמח שתספרו לנו', close: 'סגירת ההודעה' },
+    liveStream: { live: 'שידור חי', close: 'סגירת השידור' },
     footer: { privacyLabel: 'מדיניות פרטיות', rights: 'מכון רמח״ל · כל הזכויות שמורות', contactTitle: 'יצירת קשר', exploreTitle: 'באתר', socialTitle: 'עקבו אחרינו', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'כתובת', phone: 'טלפון', email: 'דוא״ל' },
     checkout: {
       title: 'תשלום',
@@ -397,6 +398,7 @@ const DICTIONARIES = {
       unknown: 'Unknown',
     },
     newSiteNotice: { message: 'Our new website is live! Please forgive any mistakes, and', contactAction: 'tell us about them', close: 'Close this notice' },
+    liveStream: { live: 'Live', close: 'Close the live stream' },
     footer: { privacyLabel: 'Privacy policy', rights: 'Machon Ramhal · All rights reserved', contactTitle: 'Contact', exploreTitle: 'Explore', socialTitle: 'Follow us', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Address', phone: 'Phone', email: 'Email' },
     checkout: {
       title: 'Checkout',
@@ -655,6 +657,7 @@ const DICTIONARIES = {
       unknown: 'Inconnue',
     },
     newSiteNotice: { message: 'Notre nouveau site est en ligne\u00a0! Excusez nos erreurs et', contactAction: 'signalez-les-nous', close: 'Fermer ce message' },
+    liveStream: { live: 'En direct', close: 'Fermer le direct' },
     footer: { privacyLabel: 'Confidentialité', rights: 'Institut Ramhal · Tous droits réservés', contactTitle: 'Contact', exploreTitle: 'Parcourir', socialTitle: 'Suivez-nous', socialPlatforms: { facebook: 'Facebook', youtube: 'YouTube' }, address: 'Adresse', phone: 'Téléphone', email: 'Courriel' },
     checkout: {
       title: 'Paiement',
