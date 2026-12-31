@@ -16,7 +16,7 @@ import { bookPrices } from '@/lib/shop/bookPrices'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 import { getShippingRules } from '@/lib/shop/shippingData'
 
-import type { CartItem } from '@/lib/shop/serverCart'
+import type { CartItem } from '@/lib/shop/cartItems'
 import type { CheckoutFormValues } from '@/lib/shop/checkoutForm'
 import type { CheckoutProblem, PricingLine } from '@/lib/shop/orderPricing'
 import type { Locale } from '@/lib/locale/locale'

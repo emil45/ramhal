@@ -3,12 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { addToCart } from '@/app/(frontend)/cartActions'
 import { useSelectedColorId } from '@/components/storefront/BookColorContext'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { announceCartChange } from '@/lib/shop/cartEvents'
+import { clampCopies, MAX_COPIES_PER_LINE } from '@/lib/shop/cartItems'
+import { addToCart } from '@/lib/shop/cartRequests'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 
 import type { Locale } from '@/lib/locale/locale'
@@ -34,9 +34,10 @@ export function AddToCartButton({ bookId, locale }: { bookId: number; locale: Lo
           id={`quantity-${bookId}`}
           type="number"
           min={1}
+          max={MAX_COPIES_PER_LINE}
           value={quantity}
           disabled={isPending}
-          onChange={(event) => setQuantity(Math.max(1, Number(event.currentTarget.value) || 1))}
+          onChange={(event) => setQuantity(clampCopies(event.currentTarget.valueAsNumber))}
         />
       </Field>
       <Button
@@ -45,10 +46,8 @@ export function AddToCartButton({ bookId, locale }: { bookId: number; locale: Lo
         disabled={isPending}
         onClick={() => {
           startTransition(async () => {
-            const result = await addToCart(bookId, locale, quantity, colorId)
-            if (result.ok) {
+            if (await addToCart({ bookId, colorId, quantity }, locale)) {
               setAdded(true)
-              announceCartChange()
               router.refresh()
               setTimeout(() => setAdded(false), 2000)
             }

@@ -4,12 +4,12 @@ import { Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
-import { removeFromCart, updateCartQuantity } from '@/app/(frontend)/cartActions'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { announceCartChange } from '@/lib/shop/cartEvents'
+import { clampCopies, MAX_COPIES_PER_LINE } from '@/lib/shop/cartItems'
+import { removeFromCart, updateCartQuantity } from '@/lib/shop/cartRequests'
 
 import type { Locale } from '@/lib/locale/locale'
 
@@ -31,14 +31,14 @@ export function CartLineControls({ bookId, colorId, locale, quantity }: { bookId
           id={quantityInputId}
           type="number"
           min={1}
+          max={MAX_COPIES_PER_LINE}
           defaultValue={quantity}
           disabled={isPending}
           className="w-24"
           onBlur={(event) => {
-            const next = Math.max(1, Number(event.currentTarget.value) || 1)
+            const next = clampCopies(event.currentTarget.valueAsNumber)
             startTransition(async () => {
-              await updateCartQuantity(line, next)
-              announceCartChange()
+              await updateCartQuantity({ ...line, quantity: next })
               router.refresh()
             })
           }}
@@ -50,7 +50,6 @@ export function CartLineControls({ bookId, colorId, locale, quantity }: { bookId
         onClick={() => {
           startTransition(async () => {
             await removeFromCart(line)
-            announceCartChange()
             router.refresh()
           })
         }}

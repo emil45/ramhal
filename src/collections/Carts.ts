@@ -1,12 +1,9 @@
 import type { CollectionConfig } from 'payload'
 
 /**
- * One document per shopping session, keyed by an httpOnly cookie — see
- * src/lib/shop/serverCart.ts. Never touched by a visitor directly: only the
- * server-side Local API reads or writes it, so every external access path
- * (REST, GraphQL, admin) is closed here.
- * Not an order — order-management is a later task; this is ephemeral,
- * pre-checkout state.
+ * The carts of visitors from before the cart moved into a cookie. Only read,
+ * to move each one there on its owner's next visit (src/lib/shop/legacyCart.ts).
+ * Every external access path is closed.
  */
 export const Carts: CollectionConfig = {
   slug: 'carts',

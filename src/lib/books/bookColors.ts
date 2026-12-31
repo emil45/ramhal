@@ -10,12 +10,14 @@ export function isValidSwatch(swatch: string): boolean {
   return SWATCH_PATTERN.test(swatch)
 }
 
-export function findBookColor(colors: Book['colors'], colorId: string | null | undefined): BookColor | null {
+type Identified = { id?: string | null }
+
+export function findBookColor<Color extends Identified>(colors: Color[] | null | undefined, colorId: string | null | undefined): Color | null {
   if (!colorId) return null
   return (colors ?? []).find((color) => color.id === colorId) ?? null
 }
 
-export type ColorChoice = { ok: true; color: BookColor | null } | { ok: false }
+export type ColorChoice<Color> = { ok: true; color: Color | null } | { ok: false }
 
 /**
  * What a visitor's colour request means for this book. A book with colours
@@ -23,7 +25,10 @@ export type ColorChoice = { ok: true; color: BookColor | null } | { ok: false }
  * cannot be bought "in" one — either mismatch is a stale page or a tampered
  * request, never an order to take.
  */
-export function chooseColor(colors: Book['colors'], requestedColorId: string | null | undefined): ColorChoice {
+export function chooseColor<Color extends Identified>(
+  colors: Color[] | null | undefined,
+  requestedColorId: string | null | undefined,
+): ColorChoice<Color> {
   if (!colors || colors.length === 0) return requestedColorId ? { ok: false } : { ok: true, color: null }
   const color = findBookColor(colors, requestedColorId)
   return color ? { ok: true, color } : { ok: false }

@@ -2,7 +2,8 @@ import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { describe, expect, it } from 'vitest'
 
 import { config, middleware } from './middleware'
-import { CART_COOKIE, HAS_CART_COOKIE } from '@/lib/shop/cartCookie'
+import { CART_COOKIE } from '@/lib/shop/cartCookie'
+import { LEGACY_CART_COOKIE, LEGACY_CART_MARK_COOKIE } from '@/lib/shop/legacyCart'
 import { NextRequest } from 'next/server'
 
 const SITE = 'https://www.ramhal.com'
@@ -30,14 +31,25 @@ describe('which addresses the middleware handles', () => {
   })
 })
 
-describe('the mark of a visitor with a cart', () => {
-  it('is set in every language for a visitor whose cart has none yet', () => {
-    expect(open('/contact', [CART_COOKIE])?.cookies.has(HAS_CART_COOKIE)).toBe(true)
-    expect(open('/en/contact', [CART_COOKIE])?.cookies.has(HAS_CART_COOKIE)).toBe(true)
+describe('the cart page', () => {
+  it('is the stored empty cart for a visitor without a cart', () => {
+    expect(open('/cart', [])?.headers.get('x-middleware-rewrite')).toBe(`${SITE}/he/empty-cart`)
   })
 
-  it('is not set without a cart, or twice', () => {
-    expect(open('/contact', [])?.cookies.has(HAS_CART_COOKIE)).toBe(false)
-    expect(open('/contact', [CART_COOKIE, HAS_CART_COOKIE])?.cookies.has(HAS_CART_COOKIE)).toBe(false)
+  it.each([CART_COOKIE, LEGACY_CART_COOKIE])('is their own for a visitor with %s', (cookie) => {
+    expect(open('/cart', [cookie])?.headers.get('x-middleware-rewrite')).toBe(`${SITE}/he/cart`)
+  })
+})
+
+describe('the mark of a visitor whose cart the database still holds', () => {
+  it('is set in every language for a visitor whose cart has none yet', () => {
+    expect(open('/contact', [LEGACY_CART_COOKIE])?.cookies.has(LEGACY_CART_MARK_COOKIE)).toBe(true)
+    expect(open('/en/contact', [LEGACY_CART_COOKIE])?.cookies.has(LEGACY_CART_MARK_COOKIE)).toBe(true)
+  })
+
+  it('is not set without such a cart, or twice', () => {
+    expect(open('/contact', [])?.cookies.has(LEGACY_CART_MARK_COOKIE)).toBe(false)
+    expect(open('/contact', [CART_COOKIE])?.cookies.has(LEGACY_CART_MARK_COOKIE)).toBe(false)
+    expect(open('/contact', [LEGACY_CART_COOKIE, LEGACY_CART_MARK_COOKIE])?.cookies.has(LEGACY_CART_MARK_COOKIE)).toBe(false)
   })
 })

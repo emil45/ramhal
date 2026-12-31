@@ -2,13 +2,13 @@ import 'server-only'
 
 import config from '@payload-config'
 import { getPayload } from 'payload'
-import { cache } from 'react'
 
 import { resolveSocialLinks } from '@/lib/content/socialLinks'
+import { savedUntilEdit } from '@/lib/platform/savedUntilEdit'
 import type { Media, SiteSetting } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
 
-const getSiteSettings = cache(async (locale: Locale): Promise<SiteSetting> => {
+const getSiteSettings = savedUntilEdit('site-settings', async (locale): Promise<SiteSetting> => {
   const payload = await getPayload({ config })
   return payload.findGlobal({ slug: 'siteSettings', locale })
 })
