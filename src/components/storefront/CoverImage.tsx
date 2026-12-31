@@ -6,9 +6,13 @@ import { TypographicCover } from '@/components/storefront/TypographicCover'
 import type { CoverIdentity } from '@/lib/books/cover'
 import type { Media } from '@/payload-types'
 
+export type CoverPicture = Pick<Media, 'alt' | 'height' | 'url' | 'width'> & {
+  sizes?: Pick<NonNullable<Media['sizes']>, 'card'>
+}
+
 type CoverImageProps = {
   book: CoverIdentity
-  cover: Media | null | undefined
+  cover: CoverPicture | null | undefined
   sizes: string
   title: string
   priority?: boolean

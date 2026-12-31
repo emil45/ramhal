@@ -4,7 +4,8 @@ import legacyRedirects from '@/lib/locale/legacyRedirects.json'
 import { DEFAULT_LOCALE } from '@/lib/locale/locale'
 import { findLegacyRedirect } from '@/lib/locale/legacyRedirects'
 import { storedPageFor } from '@/lib/locale/storedPageFor'
-import { CART_COOKIE, CART_COOKIE_MAX_AGE_SECONDS, HAS_CART_COOKIE } from '@/lib/shop/cartCookie'
+import { CART_COOKIE, CART_COOKIE_MAX_AGE_SECONDS } from '@/lib/shop/cartCookie'
+import { LEGACY_CART_COOKIE, LEGACY_CART_MARK_COOKIE } from '@/lib/shop/legacyCart'
 
 import type { NextRequest } from 'next/server'
 
@@ -23,9 +24,9 @@ function hasLocalePrefix(pathname: string): boolean {
   return PREFIXED_LOCALES.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
 }
 
-function markCart(request: NextRequest, response: NextResponse): NextResponse {
-  if (request.cookies.has(CART_COOKIE) && !request.cookies.has(HAS_CART_COOKIE)) {
-    response.cookies.set(HAS_CART_COOKIE, '1', { maxAge: CART_COOKIE_MAX_AGE_SECONDS, path: '/', sameSite: 'lax' })
+function markLegacyCart(request: NextRequest, response: NextResponse): NextResponse {
+  if (request.cookies.has(LEGACY_CART_COOKIE) && !request.cookies.has(LEGACY_CART_MARK_COOKIE)) {
+    response.cookies.set(LEGACY_CART_MARK_COOKIE, '1', { maxAge: CART_COOKIE_MAX_AGE_SECONDS, path: '/', sameSite: 'lax' })
   }
   return response
 }
@@ -58,8 +59,8 @@ function markCart(request: NextRequest, response: NextResponse): NextResponse {
  *    rewritten onto /he/... — invisibly to the visitor, who never sees a
  *    /he in the URL.
  *
- * 5. A visitor with a cart gets a mark that the header's script can read
- *    (src/lib/shop/cartCookie.ts).
+ * 5. A visitor whose cart the database still holds gets a mark that the
+ *    header's script can read (src/lib/shop/legacyCart.ts).
  */
 export function middleware(request: NextRequest): NextResponse | undefined {
   const { pathname } = request.nextUrl
@@ -80,21 +81,21 @@ export function middleware(request: NextRequest): NextResponse | undefined {
     return NextResponse.redirect(url, 301)
   }
 
-  const storedPage = storedPageFor(pathname, request.cookies.has(CART_COOKIE))
+  const storedPage = storedPageFor(pathname, request.cookies.has(CART_COOKIE) || request.cookies.has(LEGACY_CART_COOKIE))
   if (storedPage) {
     const url = request.nextUrl.clone()
     url.pathname = storedPage
     url.search = ''
-    return markCart(request, NextResponse.rewrite(url))
+    return markLegacyCart(request, NextResponse.rewrite(url))
   }
 
   if (!hasLocalePrefix(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = `/${DEFAULT_LOCALE}${pathname}`
-    return markCart(request, NextResponse.rewrite(url))
+    return markLegacyCart(request, NextResponse.rewrite(url))
   }
 
-  return markCart(request, NextResponse.next())
+  return markLegacyCart(request, NextResponse.next())
 }
 
 export const config = {

@@ -21,10 +21,12 @@ import { readPaymentProviderNames } from '@/lib/payment/paymentConfiguration'
 import { selectPrice } from '@/lib/shop/price'
 import { localePath } from '@/lib/locale/routes'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
-import { getCartLines } from '@/lib/shop/serverCart'
+import { findCartBooks } from '@/lib/shop/cartBooksData'
+import { toCartLines } from '@/lib/shop/cartLines'
+import { readCart } from '@/lib/shop/serverCart'
 import { getShippingRules } from '@/lib/shop/shippingData'
 
-// Reads the session cookie, so it can never be statically generated.
+// Reads the cart's cookie, so it can never be statically generated.
 export const dynamic = 'force-dynamic'
 
 export default async function CheckoutPage({ params, searchParams }: PageProps<'/[locale]/checkout'>) {
@@ -44,7 +46,9 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
 
   const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
+  // Read from the database, not from the saved shop: the total shown here is the one placeOrder must arrive at.
+  const [items, rates, shippingRules] = await Promise.all([readCart(), getExchangeRates(), getShippingRules()])
+  const { lines } = toCartLines(items, await findCartBooks(locale, rates, items.map(({ bookId }) => bookId)))
 
   if (lines.length === 0) {
     return (
@@ -96,13 +100,9 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
           defaultCountry={destination.countryCode}
           defaultDeliveryMethod={readDeliveryMethod(delivery)}
           lines={lines.map((line) => ({
-            bookId: line.book.id,
-            // A book can legitimately have no title in the current locale —
-            // this becomes the order's own permanent snapshot of what was
-            // sold, so it falls back to the same
-            // he -> fr -> en display title the admin uses, never to blank.
-            title: titleWithColor(line.book.title ?? line.book.displayTitle ?? '', line.color),
-            colorId: line.color?.id ?? null,
+            bookId: line.bookId,
+            title: titleWithColor(line.book.title, line.color),
+            colorId: line.colorId,
             quantity: line.quantity,
             unitPrice: selectPrice(line.book, currency) ?? 0,
           }))}

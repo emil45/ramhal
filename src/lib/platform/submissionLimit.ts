@@ -3,10 +3,11 @@ export type SubmissionLimiter = { limit(options: { key: string }): Promise<{ suc
 
 const RETRY_AFTER_SECONDS = 60
 
-// Payment notices come from one address each, and editors work fast; both prove who they are.
+// Payment notices come from one address each, and editors work fast; both prove who they are. A change to the cart
+// writes nothing to the database.
 const TRUSTED_ELSEWHERE = /^\/(api|admin)(\/|$)/
 
-/** Whether a request is a visitor sending something: adding to the cart, ordering. */
+/** Whether a request is a visitor sending something, such as an order. */
 export function isVisitorSubmission(request: Request): boolean {
   return request.method === 'POST' && !TRUSTED_ELSEWHERE.test(new URL(request.url).pathname)
 }

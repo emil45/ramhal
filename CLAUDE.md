@@ -131,7 +131,12 @@ the server started while an editor works.
   have, and `/cart` without a cart, with one stored page each (`src/lib/locale/storedPageFor.ts`). A new page must be
   added to `isPossiblePage` (`routes.ts`), or it answers "not found". A new file in
   `public/` is added to the middleware's `matcher`. Nothing in the shared header or footer may ask the
-  server on every page: the cart count is asked for only by a visitor with a cart (`HAS_CART_COOKIE`).
+  server on every page.
+- **The cart is a cookie**, `ramhal_cart` (`src/lib/shop/cartCookie.ts`): book ids, colour ids and copies, never titles or
+  prices. The visitor can write anything into it, so it is checked on every read. Only `/api/cart` changes it: a Server
+  Action that sets a cookie makes Next.js render the whole page again from the database. The cart page, its header and
+  footer included, reads the shop from values saved until an editor's next save (`savedUntilEdit`); the checkout and
+  `placeOrder` read the database. The `carts` table only serves carts from before 2027 (`legacyCart.ts`).
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,
@@ -201,7 +206,7 @@ the server started while an editor works.
   Cloudflare lets the order through and is logged. The Worker's entry also refuses an address that sends over 60 forms a minute
   (`submissionLimit.ts`). Never turn on Bot Fight Mode: it cannot be told to spare the payment notices from Make and PayPal.
 - **Online ordering is open per language** (`src/lib/shop/onlineOrdering.ts`): closed in English and French until
-  shipping abroad is priced. The pages show a contact line instead, and `addToCart` and `placeOrder` refuse too.
+  shipping abroad is priced. The pages show a contact line instead, and `/api/cart` and `placeOrder` refuse too.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.
 - **Legacy URLs**: only `ramhal.com` (apex and `www`) redirects; `enramhal.com` and `frramhal.com` are
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a

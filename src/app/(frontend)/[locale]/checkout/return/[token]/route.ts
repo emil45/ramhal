@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { isLocale } from '@/lib/locale/locale'
 import { settleOrderPayment } from '@/lib/payment/settleOrderPayment'
 import { localePath } from '@/lib/locale/routes'
-import { clearCart } from '@/lib/shop/serverCart'
+import { saveCart } from '@/lib/shop/serverCart'
 
 /**
  * Where the payment provider sends the customer's browser back to. Being
@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   const order = await settleOrderPayment(token)
   if (!order) notFound()
 
-  if (order.paymentStatus === 'paid') await clearCart()
+  if (order.paymentStatus === 'paid') await saveCart([])
 
   redirect(localePath(locale, `/order/${token}`))
 }

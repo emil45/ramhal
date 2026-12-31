@@ -10,7 +10,7 @@ import { isLocale } from '@/lib/locale/locale'
 import { readServerUrl } from '@/lib/platform/serverUrl'
 import { siteUrlForHost } from '@/lib/platform/siteAddress'
 import { placeOrder } from '@/lib/shop/placeOrder'
-import { getCartItems } from '@/lib/shop/serverCart'
+import { readCart } from '@/lib/shop/serverCart'
 
 import type { CheckoutFormErrors } from '@/lib/shop/checkoutForm'
 import type { PlaceOrderProblem } from '@/lib/shop/placeOrder'
@@ -52,7 +52,7 @@ export async function submitCheckout(
   }
 
   const siteUrl = siteUrlForHost(readServerUrl(), (await headers()).get('host'))
-  const result = await placeOrder({ cart: await getCartItems(), form: parsed.values, locale, siteUrl })
+  const result = await placeOrder({ cart: await readCart(), form: parsed.values, locale, siteUrl })
   if (!result.ok) return { problem: result.problem, submitted }
 
   redirect(result.redirectUrl)

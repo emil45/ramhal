@@ -6,27 +6,26 @@ import { CartLineControls } from '@/components/storefront/CartLineControls'
 import { ClosedCart } from '@/components/storefront/ClosedCart'
 import { CoverImage } from '@/components/storefront/CoverImage'
 import { EmptyCart } from '@/components/storefront/EmptyCart'
+import { RemoveMissingBooks } from '@/components/storefront/RemoveMissingBooks'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
-import { collectBookImages } from '@/lib/books/bookImages'
 import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
 import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
 import { getDestinationChoice } from '@/lib/shop/destinationData'
-import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 import { deliveryOptions, ISRAEL_COUNTRY_CODE, isRegisteredMailFree, pickDeliveryOption } from '@/lib/shop/shipping'
-import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
 import { bookPath, localePath } from '@/lib/locale/routes'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
-import { getCartLines } from '@/lib/shop/serverCart'
+import { toCartLines } from '@/lib/shop/cartLines'
+import { getSavedShop } from '@/lib/shop/savedShop'
+import { readCart } from '@/lib/shop/serverCart'
 import { cn } from '@/lib/utils'
 
-// Reads the session cookie, so it can never be statically generated — the
-// shop half of the site is always dynamic.
+// Reads the cart's cookie, so it can never be statically generated.
 export const dynamic = 'force-dynamic'
 
 export default async function CartPage({ params, searchParams }: PageProps<'/[locale]/cart'>) {
@@ -39,9 +38,17 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
 
   const { currency } = LOCALE_CONFIG[locale]
 
-  const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
+  const [items, { books, rates, shippingRules }] = await Promise.all([readCart(), getSavedShop(locale)])
+  const { lines, missing } = toCartLines(items, books)
 
-  if (lines.length === 0) return <EmptyCart dict={dict} locale={locale} />
+  if (lines.length === 0) {
+    return (
+      <>
+        <RemoveMissingBooks missing={missing} />
+        <EmptyCart dict={dict} locale={locale} />
+      </>
+    )
+  }
 
   const { country, delivery: requestedMethod } = await searchParams
   const { countries, countryCode } = await getDestinationChoice(locale, shippingRules, country)
@@ -58,6 +65,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
 
   return (
     <div className="page-container transaction-page">
+      <RemoveMissingBooks missing={missing} />
       <SectionHeading as="h1">{dict.cart.title}</SectionHeading>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-14">
@@ -65,27 +73,21 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
           {lines.map((line) => {
             const lineAmount = selectPrice(line.book, currency)
             // The chosen colour's own picture, else the book's cover.
-            const cover = collectBookImages(null, line.color?.images)[0] ?? collectBookImages(line.book.cover, [])[0] ?? null
+            const cover = line.color?.cover ?? line.book.cover
             return (
-              <li key={`${line.book.id}-${line.color?.id ?? 'plain'}`} className="flex gap-5 border-b border-border py-6 first:pt-0">
+              <li key={`${line.bookId}-${line.colorId ?? 'plain'}`} className="flex gap-5 border-b border-border py-6 first:pt-0">
                 <div className="w-24 shrink-0 sm:w-28">
                   <CoverImage
-                    book={{
-                      bookLanguage: line.book.bookLanguage,
-                      categorySlug: typeof line.book.category === 'object' ? line.book.category?.slug : null,
-                    }}
+                    book={line.book}
                     cover={cover}
                     sizes="112px"
-                    // A book can legitimately have no title in the current
-                    // locale — the typeset cover falls back to the same he -> fr -> en
-                    // display title the admin uses, not to blank.
-                    title={line.book.title ?? line.book.displayTitle ?? ''}
+                    title={line.book.title}
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-2">
                   <div className="flex items-start justify-between gap-4">
                     <Link href={bookPath(locale, line.book.urlSlug)} className="type-subheading hover:text-teal">
-                      {line.book.title ?? line.book.displayTitle}
+                      {line.book.title}
                     </Link>
                     <span className="shrink-0 text-lg font-semibold tabular-nums text-teal-deep">
                       {lineAmount !== null ? money(lineAmount * line.quantity) : '—'}
@@ -102,7 +104,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
                     </span>
                   ) : null}
                   <div className="mt-auto pt-2">
-                    <CartLineControls bookId={line.book.id} colorId={line.color?.id ?? null} locale={locale} quantity={line.quantity} />
+                    <CartLineControls bookId={line.bookId} colorId={line.colorId} locale={locale} quantity={line.quantity} />
                   </div>
                 </div>
               </li>
@@ -154,7 +156,8 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
             </div>
           </CardContent>
           <CardFooter>
-            <Link href={`${localePath(locale, '/checkout')}?${new URLSearchParams({ country: countryCode, delivery: delivery.method })}`} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            {/* Not fetched ahead: the checkout reads the database, and most visitors to the cart do not go on to it. */}
+            <Link prefetch={false} href={`${localePath(locale, '/checkout')}?${new URLSearchParams({ country: countryCode, delivery: delivery.method })}`} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
               {dict.cart.proceedToCheckout}
             </Link>
           </CardFooter>

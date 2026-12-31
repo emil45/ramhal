@@ -4,10 +4,9 @@ import { Check, ShoppingBag } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { addToCart } from '@/app/(frontend)/cartActions'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { Button } from '@/components/ui/button'
-import { announceCartChange } from '@/lib/shop/cartEvents'
+import { addToCart } from '@/lib/shop/cartRequests'
 
 import type { Locale } from '@/lib/locale/locale'
 
@@ -29,10 +28,8 @@ export function QuickAddButton({ bookId, locale }: { bookId: number; locale: Loc
       disabled={isPending}
       onClick={() => {
         startTransition(async () => {
-          const result = await addToCart(bookId, locale)
-          if (result.ok) {
+          if (await addToCart({ bookId, colorId: null, quantity: 1 }, locale)) {
             setAdded(true)
-            announceCartChange()
             router.refresh()
             setTimeout(() => setAdded(false), ADDED_CONFIRMATION_MILLISECONDS)
           }
