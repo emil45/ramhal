@@ -205,7 +205,8 @@ the server started while an editor works.
   free when the books alone come to more than the saved threshold. Abroad it is by country and number of books, never free,
   and closed in every language until `abroad.isOpen` is ticked. The rates there are a draft until the institute sets them.
 - **Robots at the checkout**: Cloudflare Turnstile (free, widget `ramhal-checkout`) must pass before an order is created
-  (`src/lib/shop/botCheck.ts`). Its site key is a `var`, its secret a Worker secret; with neither set the check is off. A fault at
+  (`src/lib/shop/botCheck.ts`). Both its keys are Worker secrets, set or removed in one step with
+  `wrangler secret bulk`, because the checkout fails while only one is set; with neither the check is off. A fault at
   Cloudflare lets the order through and is logged. The Worker's entry also refuses an address that sends over 60 forms a minute
   (`submissionLimit.ts`). Never turn on Bot Fight Mode: it cannot be told to spare the payment notices from Make and PayPal.
 - **A live stream opens a small window by itself** in the corner of every page but the cart to the receipt
