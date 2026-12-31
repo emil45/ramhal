@@ -87,7 +87,9 @@ has its own small database pool (`requestScopedPool.ts`): opening a connection t
 back to one per query. With a `HYPERDRIVE` binding in `wrangler.jsonc` those connections come from Cloudflare's own pool,
 whose query cache must stay off, or a page shows old data after a save; without it they go to `DATABASE_URI`. Settings that are not secret are
 `vars` in `wrangler.jsonc`; secrets are set with `wrangler secret put` and cannot be read back. Undo a bad
-deployment with `wrangler rollback`, which does not undo a migration.
+deployment with `wrangler rollback`, which does not undo a migration. Every publish stores a full copy of the pages in the
+R2 bucket `ramhal-next-cache`; the deploy ends by deleting all but the last two (`scripts/delete-old-page-copies.mjs`). A
+rollback further back still works, and its pages are rendered again as visitors come.
 
 The main address is `https://www.ramhal.com` (`SERVER_URL`). `ramhal.com` and `ramhal.ramhal.workers.dev` serve the
 same site: a payment or an admin sign-in returns to the address it began on (`src/lib/platform/siteAddress.ts`,
