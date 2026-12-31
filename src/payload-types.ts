@@ -123,6 +123,7 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('he' | 'en' | 'fr') | ('he' | 'en' | 'fr')[];
   globals: {
+    homePage: HomePage;
     coursesPage: CoursesPage;
     schedule: Schedule;
     shippingRates: ShippingRate;
@@ -131,6 +132,7 @@ export interface Config {
     siteSettings: SiteSetting;
   };
   globalsSelect: {
+    homePage: HomePageSelect<false> | HomePageSelect<true>;
     coursesPage: CoursesPageSelect<false> | CoursesPageSelect<true>;
     schedule: ScheduleSelect<false> | ScheduleSelect<true>;
     shippingRates: ShippingRatesSelect<false> | ShippingRatesSelect<true>;
@@ -1749,6 +1751,23 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * הכותרת והפתיח בדף הבית, מעל הספרים. לכל שפה טקסט משלה: אנגלית וצרפתית נמצאות תחת ׳תרגום׳. שדה ריק מחזיר את הטקסט המקורי. שמירה מעדכנת מיד את האתר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage".
+ */
+export interface HomePage {
+  id: number;
+  heroTitle?: string | null;
+  heroSecondLine?: string | null;
+  /**
+   * מופיע גם בתחתית כל עמוד, בתוצאות החיפוש ובקישורים ששולחים.
+   */
+  tagline?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * הכותרת והפתיח בראש עמוד השיעורים. את הסדרות עצמן מנהלים בעמוד ׳שיעורים לצפייה׳.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1948,6 +1967,18 @@ export interface SiteSetting {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heroTitle?: T;
+  heroSecondLine?: T;
+  tagline?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

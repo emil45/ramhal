@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { SocialIcon } from '@/components/storefront/SocialIcon'
+import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { phoneHref } from '@/lib/content/phoneHref'
 import { getSiteHeader } from '@/lib/content/siteHeaderData'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
@@ -12,10 +13,11 @@ import type { Dictionary } from '@/app/(frontend)/dictionary'
 import type { Locale } from '@/lib/locale/locale'
 
 export async function Footer({ dict, locale }: { dict: Dictionary; locale: Locale }) {
-  const [contact, socialLinks, { menuNames }] = await Promise.all([
+  const [contact, socialLinks, { menuNames }, { tagline }] = await Promise.all([
     getContactDetails(locale),
     getSocialLinks(locale),
     getSiteHeader(locale),
+    getHomeOpening(locale),
   ])
   const links = [
     { href: cataloguePath(locale), label: menuNames.catalogue },
@@ -36,7 +38,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
           <Image src="/logo.png" alt="" width={362} height={512} className="h-20 w-auto" />
           <div className="flex flex-col gap-1">
             <p className="font-medium text-paper">{dict.nav.home}</p>
-            <p className="max-w-sm text-base leading-relaxed text-paper/75">{dict.home.tagline}</p>
+            <p className="max-w-sm text-base leading-relaxed text-paper/75">{tagline}</p>
             <p className="mt-4 text-sm text-paper/60">{dict.home.since}</p>
           </div>
         </div>

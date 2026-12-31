@@ -21,6 +21,7 @@ import { Series } from './Series'
 import { Users } from './Users'
 import { CoursesPage } from '../globals/CoursesPage'
 import { ExchangeRates } from '../globals/ExchangeRates'
+import { HomePage } from '../globals/HomePage'
 import { Schedule } from '../globals/Schedule'
 import { ShippingRates } from '../globals/ShippingRates'
 import { SiteHeader } from '../globals/SiteHeader'
@@ -50,7 +51,7 @@ const collections: CollectionConfig[] = [
   Users,
 ]
 
-const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings]
+const globals: GlobalConfig[] = [HomePage, CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings]
 
 describe('every collection has Hebrew admin labels', () => {
   it.each(collections)('$slug', (collection) => {

@@ -7,6 +7,7 @@ import {
   File,
   FileText,
   Headphones,
+  House,
   Images,
   Megaphone,
   Mic,
@@ -39,6 +40,7 @@ const ICONS: Record<string, LucideIcon> = {
   paymentEvents: CreditCard,
   shippingRates: Truck,
   exchangeRates: Coins,
+  homePage: House,
   siteHeader: PanelTop,
   siteSettings: Settings,
 }

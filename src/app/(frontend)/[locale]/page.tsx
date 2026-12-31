@@ -16,6 +16,7 @@ import { collectBookImages } from '@/lib/books/bookImages'
 import { selectHomeBooks } from '@/lib/books/homeBooks'
 import { getAnnouncements } from '@/lib/content/announcementsData'
 import { getEvents } from '@/lib/content/eventsData'
+import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { buildNewsStream } from '@/lib/content/homeStream'
 import { selectNewsShowcase } from '@/lib/content/newsShowcase'
 import { getPageBySlug } from '@/lib/content/pagesData'
@@ -44,7 +45,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
 
   const dict = getDictionary(locale)
   const { currency, intlTag } = LOCALE_CONFIG[locale]
-  const [books, announcements, events, schedule, place, rabbi, courses] = await Promise.all([
+  const [books, announcements, events, schedule, place, rabbi, courses, opening] = await Promise.all([
     getCatalogueBooks(locale),
     getAnnouncements(locale),
     getEvents(locale),
@@ -52,6 +53,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
     getPageBySlug('beit-ramhal', locale),
     getPageBySlug('rabbi-chriqui', locale),
     getCourses(locale),
+    getHomeOpening(locale),
   ])
   const featuredBooks = selectHomeBooks(
     books,
@@ -139,11 +141,11 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
               {dict.home.heroEyebrow} <span aria-hidden> / </span> {dict.home.since}
             </p>
             <h1 className="type-display home-title">
-              {dict.home.heroTitle}{' '}
-              <span className="home-title-secondary">{dict.home.heroSecondLine}</span>
+              {opening.heroTitle}{' '}
+              <span className="home-title-secondary">{opening.heroSecondLine}</span>
             </h1>
             <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground md:text-xl">
-              {dict.home.tagline}
+              {opening.tagline}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link href={cataloguePath(locale)} className={buttonVariants({ size: 'lg' })}>

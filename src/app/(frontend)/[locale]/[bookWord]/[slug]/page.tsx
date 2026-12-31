@@ -24,6 +24,7 @@ import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/
 import { shelfOf } from '@/lib/books/catalogueView'
 import { BOOK_SEGMENT, bookPath, cataloguePath, contactPath, recordedSeriesPath } from '@/lib/locale/routes'
 import { excerpt } from '@/lib/content/excerpt'
+import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWor
   return {
     title: book.displayTitle,
     // `||`, because a subtitle an editor cleared is saved as an empty text.
-    description: excerpt(book.description) || book.subtitle || getDictionary(locale).home.tagline,
+    description: excerpt(book.description) || book.subtitle || (await getHomeOpening(locale)).tagline,
     openGraph: shareCard(locale, bookSharePicture(cover)),
     alternates: pageAddresses(locale, (target) => bookPath(target, book.urlSlug)),
   }

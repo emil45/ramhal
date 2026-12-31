@@ -7,6 +7,7 @@ import { NewSiteNotice } from '@/components/storefront/NewSiteNotice'
 import { DirectionProvider } from '@/components/ui/direction'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { shareCard } from '@/app/(frontend)/shareCard'
+import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { HIDE_CLOSED_NEW_SITE_NOTICE } from '@/lib/content/newSiteNotice'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { contactPath } from '@/lib/locale/routes'
@@ -38,10 +39,11 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   if (!isLocale(locale)) return {}
 
   const dict = getDictionary(locale)
+  const { tagline } = await getHomeOpening(locale)
   return {
     metadataBase: new URL(readServerUrl()),
     title: { default: `${dict.nav.home} | ${dict.home.brandLine}`, template: `%s | ${dict.nav.home}` },
-    description: dict.home.tagline,
+    description: tagline,
     openGraph: shareCard(locale, null),
   }
 }

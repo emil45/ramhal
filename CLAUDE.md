@@ -132,6 +132,9 @@ the server started while an editor works.
 - **The logo's size and the menu's names** are the editor's, in ׳לוגו ותפריט׳ (`siteHeader`): one size for the whole
   site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
   the menu holds stays in `Header`. Names that do not fit one line share two, so check a header change in French at 1280px.
+- **The words that open the homepage** are the editor's, in ׳כותרת דף הבית׳ (`homePage`), with the same rule: an empty
+  field shows the site's own from `dictionary.ts` (`resolveHomeOpening`). The introduction (`tagline`) is one text for the
+  homepage, the footer, search results and shared links.
 - **News is words plus a picture**: an announcement's or event's hour, day, place and phone are fields, set
   as real text in all three languages. `artwork` (׳תמונת רקע׳) is a photograph without lettering and fills the
   stage; `image` (׳מודעה׳) is a finished poster, shown whole and only when there is no artwork. The editor sees
