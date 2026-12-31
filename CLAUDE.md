@@ -201,7 +201,10 @@ the server started while an editor works.
   retired. `src/lib/locale/legacyRedirects.json` is generated — run `npm run redirects:generate` after a
   slug change, catalogue import or editing `scripts/legacy-redirects/pageEquivalences.mjs`, and commit
   it. Unmatched legacy URLs get an honest 404, never a blanket redirect home.
-- **Auth**: Google sign-in only, gated by `ADMIN_ALLOWED_EMAILS`; no password login.
+- **Auth**: Google sign-in only, gated by `ADMIN_ALLOWED_EMAILS`; no password login. Every request asks again whether the
+  user still exists and is still listed (`src/lib/auth/adminSession.ts`), so removing either ends an open session.
+- **HTTPS and security headers** are added by the Worker's entry (`src/lib/platform/secureTransport.ts`), not by
+  `next start`. Run `wrangler dev` with `--local-protocol https`, or it redirects forever. There is no GraphQL API.
 
 ### Design
 
@@ -299,4 +302,9 @@ run date in its header, never rerun it; delete old ones, `git log -- scripts/one
 
 **R2 tokens** (Cloudflare → My Profile → API Tokens → Roll; S3 secret is `sha256(token value)` in
 hex): `ramhal-claude-media-rw` → the Worker's `S3_*` and local `R2_MEDIA_WRITE_*`; `ramhal-backup-rw` → GitHub `BACKUP_WRITER_S3_*`;
-`ramhal-backup-ro` → the Worker, GitHub and local `BACKUP_S3_*`. CORS: `infrastructure/r2/`.
+`ramhal-backup-ro` → the Worker, GitHub and local `BACKUP_S3_*`. CORS: `infrastructure/r2/`. The admin sends pictures straight to the bucket, so a header Payload
+adds to that upload must be allowed there first: `npx wrangler r2 bucket cors set ramhal-media --file infrastructure/r2/media-bucket-cors.json`.
+
+**Updating Payload.** All `payload` and `@payloadcms/*` packages are pinned to one exact version and move together, with the
+`lexical` version it names. npm cannot move them past each other's peer rules: take their entries out of `package-lock.json`
+first. Then `npm run migrate:create`, because an update may add columns, and try an upload with the `S3_*` variables set.
