@@ -4,7 +4,7 @@ import { after } from 'next/server.js'
 import { getPayload } from 'payload'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { revalidateStorefront, SKIP_STOREFRONT_REVALIDATION } from './revalidateStorefront'
+import { revalidateHomepage, revalidateStorefront, revalidateStorefrontUnlessNew, SKIP_STOREFRONT_REVALIDATION } from './revalidateStorefront'
 import { startTestRun } from '@/test/checkoutFixtures'
 
 vi.mock('next/cache.js', () => ({ revalidatePath: vi.fn() }))
@@ -16,6 +16,14 @@ const run = startTestRun()
 // so saving one must not throw the whole storefront away. Every other collection
 // and global revalidates, which is what stops a new one being forgotten.
 const NEVER_REVALIDATING = ['users', 'carts', 'orders', 'paymentEvents', 'mockPaymentSessions']
+
+// Shown on the homepage alone, so only it goes stale.
+const HOMEPAGE_ONLY = ['announcements', 'events']
+
+function hookAfterChange(slug: string) {
+  if (HOMEPAGE_ONLY.includes(slug)) return revalidateHomepage
+  return slug === 'media' ? revalidateStorefrontUnlessNew : revalidateStorefront
+}
 
 // Payload's own bookkeeping collections (preferences, locked documents,
 // migrations) are added to the config and are not content.
@@ -35,11 +43,12 @@ describe('which content triggers storefront revalidation', () => {
     const content = [...collections, ...globals].filter(({ slug }) => !isPayloadInternal(slug))
 
     for (const { slug, hooks } of content) {
-      const revalidates = hooks.afterChange.includes(revalidateStorefront)
+      const revalidates = hooks.afterChange.includes(hookAfterChange(slug))
       expect(revalidates, `${slug} revalidates after a change`).toBe(!NEVER_REVALIDATING.includes(slug))
     }
     for (const { slug, hooks } of collections.filter(({ slug }) => !isPayloadInternal(slug))) {
-      expect(hooks.afterDelete.includes(revalidateStorefront), `${slug} revalidates after a delete`).toBe(
+      const hook = HOMEPAGE_ONLY.includes(slug) ? revalidateHomepage : revalidateStorefront
+      expect(hooks.afterDelete.includes(hook), `${slug} revalidates after a delete`).toBe(
         !NEVER_REVALIDATING.includes(slug),
       )
     }
