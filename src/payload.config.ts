@@ -35,6 +35,7 @@ import { Series } from './collections/Series.ts'
 import { Users } from './collections/Users.ts'
 import { CoursesPage } from './globals/CoursesPage.ts'
 import { ExchangeRates } from './globals/ExchangeRates.ts'
+import { HomePage } from './globals/HomePage.ts'
 import { Schedule } from './globals/Schedule.ts'
 import { ShippingRates } from './globals/ShippingRates.ts'
 import { SiteHeader } from './globals/SiteHeader.ts'
@@ -99,7 +100,7 @@ const collections: CollectionConfig[] = [
   .map(hideApiUrl)
   .map(showUnsavedChanges)
 
-const globals: GlobalConfig[] = [CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
+const globals: GlobalConfig[] = [HomePage, CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
 const databaseUri = requireEnv('DATABASE_URI')
 
 assertDevelopmentDoesNotUseNeon({
