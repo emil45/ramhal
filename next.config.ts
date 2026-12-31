@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
   env: { BUILT_FOR_APP_ENV: readAppEnvironment(), SITE_VERSION: siteVersion },
   headers: async () => [{ source: "/admin/:path*", headers: [{ key: SITE_VERSION_HEADER, value: siteVersion }] }],
   images: {
+    // Cloudflare resizes 5,000 different picture and width pairs a month for free and refuses the rest. Next's own
+    // sixteen widths would use that up on a few hundred pictures; no stored picture is wider than 1600.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [48, 96, 128, 256, 384],
     // Restrict Next's image proxy to this deployment's own media bucket. Local
     // development uses same-origin files and therefore needs no remote pattern.
     remotePatterns: remoteMediaPattern
