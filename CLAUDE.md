@@ -146,8 +146,8 @@ the server started while an editor works.
   as free text per language. Each of `morePhones` has its own WhatsApp tick,
   which puts a button beside that number. "Contact us" links go to
   `/contact`, never to a bare `mailto:`, which does nothing on a computer with no mail program.
-- **The logo's size and the menu's names** are the editor's, in ׳לוגו ותפריט׳ (`siteHeader`): one size for the whole
-  site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
+- **The logo, its size and the menu's names** are the editor's, in ׳לוגו ותפריט עליון׳ (`siteHeader`): with no uploaded
+  logo the site shows `public/logo.png` (`resolveSiteLogo`); one size for the whole site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
   the menu holds stays in `Header`. Names that do not fit one line share two, so check a header change in French at 1280px.
 - **The words that open the homepage** are the editor's, in ׳כותרת דף הבית׳ (`homePage`), with the same rule: an empty
   field shows the site's own from `dictionary.ts` (`resolveHomeOpening`). The introduction (`tagline`) is one text for the
@@ -213,7 +213,7 @@ the server started while an editor works.
   `wrangler secret bulk`, because the checkout fails while only one is set; with neither the check is off. A fault at
   Cloudflare lets the order through and is logged. The Worker's entry also refuses an address that sends over 60 forms a minute
   (`submissionLimit.ts`). Never turn on Bot Fight Mode: it cannot be told to spare the payment notices from Make and PayPal.
-- **A live stream opens a small window by itself** in the corner of every page but the cart to the receipt
+- **A live stream opens a small window by itself** at the top right of every page but the cart to the receipt
   (`LiveStreamWindow`). Open pages ask `/api/live-stream` every two minutes; the Worker's entry answers it without the server
   or the database, and asks YouTube at most once a minute (`src/lib/platform/liveStreamAnswer.ts`), within the free daily
   allowance. It needs the Worker secret `YOUTUBE_API_KEY`; without it no stream is shown. `next dev` never shows it.

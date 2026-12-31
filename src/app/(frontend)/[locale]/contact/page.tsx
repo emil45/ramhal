@@ -9,6 +9,7 @@ import { formatPhone } from '@/lib/content/formatPhone'
 import { googleMapsHref, wazeHref } from '@/lib/content/mapLinks'
 import { organizationData, scriptJson } from '@/lib/content/organizationData'
 import { phoneHref } from '@/lib/content/phoneHref'
+import { getSiteHeader } from '@/lib/content/siteHeaderData'
 import { getContactDetails, getSocialLinks } from '@/lib/content/siteSettingsData'
 import { isLocale } from '@/lib/locale/locale'
 import { pageAddresses } from '@/lib/locale/pageAddresses'
@@ -102,13 +103,17 @@ export default async function ContactPage({ params }: PageProps<'/[locale]/conta
   if (!isLocale(locale)) notFound()
 
   const content = CONTENT[locale]
-  const [contact, socialLinks] = await Promise.all([getContactDetails(locale), getSocialLinks(locale)])
+  const [contact, socialLinks, { logo }] = await Promise.all([
+    getContactDetails(locale),
+    getSocialLinks(locale),
+    getSiteHeader(locale),
+  ])
   const phones = contactPhones(contact)
   const serverUrl = readServerUrl()
   const organization = organizationData({
     address: contact.address,
     email: contact.email,
-    logoUrl: `${serverUrl}/logo.png`,
+    logoUrl: new URL(logo.src, serverUrl).href,
     name: getDictionary(locale).nav.home,
     phones: phones.map((phone) => phone.number),
     socialUrls: socialLinks.map((link) => link.url),

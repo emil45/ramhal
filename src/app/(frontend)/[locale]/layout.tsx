@@ -77,9 +77,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             message={dict.newSiteNotice.message}
           />
           <Header dict={dict} locale={locale} />
+          <LiveStreamWindow closeLabel={dict.liveStream.close} liveLabel={dict.liveStream.live} />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer dict={dict} locale={locale} />
-          <LiveStreamWindow closeLabel={dict.liveStream.close} liveLabel={dict.liveStream.live} />
         </DirectionProvider>
       </body>
     </html>

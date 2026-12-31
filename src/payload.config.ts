@@ -102,7 +102,7 @@ const collections: CollectionConfig[] = [
   .map(hideApiUrl)
   .map(showUnsavedChanges)
 
-const globals: GlobalConfig[] = [HomePage, CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteHeader, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
+const globals: GlobalConfig[] = [SiteHeader, HomePage, CoursesPage, Schedule, ShippingRates, ExchangeRates, SiteSettings].map(hideApiUrl).map(showUnsavedChangesInGlobal)
 const databaseUri = requireEnv('DATABASE_URI')
 
 assertDevelopmentDoesNotUseNeon({

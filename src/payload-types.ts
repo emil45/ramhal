@@ -123,21 +123,21 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('he' | 'en' | 'fr') | ('he' | 'en' | 'fr')[];
   globals: {
+    siteHeader: SiteHeader;
     homePage: HomePage;
     coursesPage: CoursesPage;
     schedule: Schedule;
     shippingRates: ShippingRate;
     exchangeRates: ExchangeRate;
-    siteHeader: SiteHeader;
     siteSettings: SiteSetting;
   };
   globalsSelect: {
+    siteHeader: SiteHeaderSelect<false> | SiteHeaderSelect<true>;
     homePage: HomePageSelect<false> | HomePageSelect<true>;
     coursesPage: CoursesPageSelect<false> | CoursesPageSelect<true>;
     schedule: ScheduleSelect<false> | ScheduleSelect<true>;
     shippingRates: ShippingRatesSelect<false> | ShippingRatesSelect<true>;
     exchangeRates: ExchangeRatesSelect<false> | ExchangeRatesSelect<true>;
-    siteHeader: SiteHeaderSelect<false> | SiteHeaderSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'he' | 'en' | 'fr';
@@ -1757,6 +1757,39 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * הלוגו, הגודל שלו ושמות הכפתורים בראש כל עמודי האתר. שמירה מעדכנת מיד את האתר.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteHeader".
+ */
+export interface SiteHeader {
+  id: number;
+  /**
+   * כל עוד אין כאן תמונה, מוצג הלוגו הנוכחי של המכון. תמונה שמעלים כאן מחליפה אותו בראש האתר ובתחתיתו, והסרת התמונה מחזירה אותו. מומלץ קובץ PNG עם רקע שקוף, כי תחתית האתר כהה.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * משותף לכל השפות ולכל עמודי האתר. בטלפון הלוגו גדל פחות, כדי להשאיר מקום לכפתורים.
+   */
+  logoSize: 'regular' | 'large' | 'largest';
+  /**
+   * השמות מופיעים בתפריט ובתחתית האתר. לכל שפה שמות משלה: אנגלית וצרפתית נמצאות תחת ׳תרגום׳. שדה ריק מחזיר את השם המקורי. שמות קצרים נשארים בשורה אחת; כשאין מקום, התפריט עובר לשתי שורות.
+   */
+  menuNames?: {
+    catalogue?: string | null;
+    courses?: string | null;
+    recordings?: string | null;
+    questions?: string | null;
+    beitRamhal?: string | null;
+    ramhal?: string | null;
+    chriqui?: string | null;
+    donate?: string | null;
+    contact?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * הכותרת והפתיח בדף הבית, מעל הספרים. לכל שפה טקסט משלה: אנגלית וצרפתית נמצאות תחת ׳תרגום׳. שדה ריק מחזיר את הטקסט המקורי. שמירה מעדכנת מיד את האתר.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1892,35 +1925,6 @@ export interface ExchangeRate {
   createdAt?: string | null;
 }
 /**
- * גודל הלוגו ושמות הכפתורים בראש האתר. שמירה מעדכנת מיד את האתר.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "siteHeader".
- */
-export interface SiteHeader {
-  id: number;
-  /**
-   * משותף לכל השפות ולכל עמודי האתר. בטלפון הלוגו גדל פחות, כדי להשאיר מקום לכפתורים.
-   */
-  logoSize: 'regular' | 'large' | 'largest';
-  /**
-   * השמות מופיעים בתפריט ובתחתית האתר. לכל שפה שמות משלה: אנגלית וצרפתית נמצאות תחת ׳תרגום׳. שדה ריק מחזיר את השם המקורי. שמות קצרים נשארים בשורה אחת; כשאין מקום, התפריט עובר לשתי שורות.
-   */
-  menuNames?: {
-    catalogue?: string | null;
-    courses?: string | null;
-    recordings?: string | null;
-    questions?: string | null;
-    beitRamhal?: string | null;
-    ramhal?: string | null;
-    chriqui?: string | null;
-    donate?: string | null;
-    contact?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * פרטי הקשר, הרשתות החברתיות והמטבע שמוצג בכל שפה.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1977,6 +1981,30 @@ export interface SiteSetting {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteHeader_select".
+ */
+export interface SiteHeaderSelect<T extends boolean = true> {
+  logo?: T;
+  logoSize?: T;
+  menuNames?:
+    | T
+    | {
+        catalogue?: T;
+        courses?: T;
+        recordings?: T;
+        questions?: T;
+        beitRamhal?: T;
+        ramhal?: T;
+        chriqui?: T;
+        donate?: T;
+        contact?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2069,29 +2097,6 @@ export interface ShippingRatesSelect<T extends boolean = true> {
 export interface ExchangeRatesSelect<T extends boolean = true> {
   usd?: T;
   eur?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "siteHeader_select".
- */
-export interface SiteHeaderSelect<T extends boolean = true> {
-  logoSize?: T;
-  menuNames?:
-    | T
-    | {
-        catalogue?: T;
-        courses?: T;
-        recordings?: T;
-        questions?: T;
-        beitRamhal?: T;
-        ramhal?: T;
-        chriqui?: T;
-        donate?: T;
-        contact?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
