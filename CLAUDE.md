@@ -146,8 +146,8 @@ the server started while an editor works.
   as free text per language. Each of `morePhones` has its own WhatsApp tick,
   which puts a button beside that number. "Contact us" links go to
   `/contact`, never to a bare `mailto:`, which does nothing on a computer with no mail program.
-- **The logo's size and the menu's names** are the editor's, in ׳לוגו ותפריט׳ (`siteHeader`): one size for the whole
-  site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
+- **The logo, its size and the menu's names** are the editor's, in ׳לוגו ותפריט עליון׳ (`siteHeader`): with no uploaded
+  logo the site shows `public/logo.png` (`resolveSiteLogo`); one size for the whole site, names per language, and an empty name shows the site's own from `dictionary.ts` (`resolveMenuNames`). Which pages
   the menu holds stays in `Header`. Names that do not fit one line share two, so check a header change in French at 1280px.
 - **The words that open the homepage** are the editor's, in ׳כותרת דף הבית׳ (`homePage`), with the same rule: an empty
   field shows the site's own from `dictionary.ts` (`resolveHomeOpening`). The introduction (`tagline`) is one text for the
