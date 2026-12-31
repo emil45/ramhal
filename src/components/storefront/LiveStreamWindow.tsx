@@ -69,7 +69,7 @@ type LiveStreamWindowProps = {
 }
 
 /**
- * A small window in the corner that opens by itself while the institute is live
+ * A small window at the top right that opens by itself while the institute is live
  * on YouTube. It starts without sound because browsers refuse to start a video
  * with it. Once closed, it stays closed until the next stream.
  */
@@ -90,24 +90,23 @@ export function LiveStreamWindow({ closeLabel, liveLabel }: LiveStreamWindowProp
   }
 
   return (
-    <aside className="live-stream-window" aria-label={`${liveLabel}: ${title}`}>
-      <div className="flex items-center gap-2 ps-3">
-        <span className="live-stream-mark">{liveLabel}</span>
-        <p className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">
-          {title}
-        </p>
-        <Button variant="ghost" size="icon-sm" aria-label={closeLabel} onClick={close}>
-          <X aria-hidden />
-        </Button>
-      </div>
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&rel=0`}
-        title={title}
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-        className="live-stream-player"
-      />
-    </aside>
+    <div className="live-stream-place">
+      <aside className="live-stream-window" aria-label={`${liveLabel}: ${title}`}>
+        <div className="flex items-center justify-between ps-2">
+          <span className="live-stream-mark">{liveLabel}</span>
+          <Button variant="ghost" size="icon-sm" aria-label={closeLabel} onClick={close}>
+            <X aria-hidden />
+          </Button>
+        </div>
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&rel=0`}
+          title={title}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          className="live-stream-player"
+        />
+      </aside>
+    </div>
   )
 }
