@@ -118,14 +118,18 @@ the server started while an editor works.
 - **Saving in `/admin` is publishing**; no drafts, no visibility windows. Every content page is cached
   until an editor changes something; there are no revalidation timers. Any save or delete outside
   users, carts, orders, payment events and mock sessions runs `revalidateStorefront`, which marks the
-  whole storefront stale (deferred with `after()` until the transaction commits). A Payload write
+  whole storefront stale (deferred with `after()` until the transaction commits). An announcement or event marks only the
+  homepage (`revalidateHomepage`), so showing news on another page means changing its hook; adding a picture marks
+  nothing. A Payload write
   outside a Next request (seed, import, one-off, test) must pass `context:
   SKIP_STOREFRONT_REVALIDATION` or the hook throws.
 - Only the visitor's own pages (cart, checkout, order, mock payment), admin and the API render per
   request.
 - **Robots must not wake the database**: Neon's free hours are limited. The middleware answers an address no page can
   have, and `/cart` without a cart, with one stored page each (`src/lib/locale/storedPageFor.ts`). A new page must be
-  added to `isPossiblePage` (`routes.ts`), or it answers "not found".
+  added to `isPossiblePage` (`routes.ts`), or it answers "not found". A new file in
+  `public/` is added to the middleware's `matcher`. Nothing in the shared header or footer may ask the
+  server on every page: the cart count is asked for only by a visitor with a cart (`HAS_CART_COOKIE`).
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,
@@ -172,7 +176,8 @@ the server started while an editor works.
   `ramhal-media` when the six `S3_*` variables are set, `media/` locally; `S3_PUBLIC_URL` alone is
   read-only mode). `public/` holds brand furniture only (logo, emblem). Upload to Media, never commit
   an image. Video stays on YouTube. Resized pictures are kept in Cloudflare's cache by the Worker's entry,
-  `worker.mjs` (`src/lib/platform/resizedImageCache.ts`); the adapter itself never stores them.
+  `worker.mjs` (`src/lib/platform/resizedImageCache.ts`); the adapter itself never stores them. Cloudflare resizes 5,000 different
+  picture and width pairs a month for free and then refuses new ones, so the widths in `next.config.ts` are few.
 - **Shared links** (WhatsApp and the like): the locale layout gives every page a title, text and the institute's
   card (`public/brand/share-<locale>.jpg`, 1200×630); a page with its own picture passes it to `shareCard`. The
   Worker's entry turns such a picture into a landscape JPEG (`src/lib/platform/sharePicture.ts`), which `next start`

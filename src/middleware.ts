@@ -4,7 +4,7 @@ import legacyRedirects from '@/lib/locale/legacyRedirects.json'
 import { DEFAULT_LOCALE } from '@/lib/locale/locale'
 import { findLegacyRedirect } from '@/lib/locale/legacyRedirects'
 import { storedPageFor } from '@/lib/locale/storedPageFor'
-import { CART_COOKIE } from '@/lib/shop/cartCookie'
+import { CART_COOKIE, CART_COOKIE_MAX_AGE_SECONDS, HAS_CART_COOKIE } from '@/lib/shop/cartCookie'
 
 import type { NextRequest } from 'next/server'
 
@@ -23,8 +23,15 @@ function hasLocalePrefix(pathname: string): boolean {
   return PREFIXED_LOCALES.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
 }
 
+function markCart(request: NextRequest, response: NextResponse): NextResponse {
+  if (request.cookies.has(CART_COOKIE) && !request.cookies.has(HAS_CART_COOKIE)) {
+    response.cookies.set(HAS_CART_COOKIE, '1', { maxAge: CART_COOKIE_MAX_AGE_SECONDS, path: '/', sameSite: 'lax' })
+  }
+  return response
+}
+
 /**
- * Four unrelated jobs, kept in one function because Next only supports one
+ * Five unrelated jobs, kept in one function because Next only supports one
  * such file per project. It is `middleware.ts`, the older name for `proxy.ts`,
  * because a proxy always runs on Node.js, which the Cloudflare adapter supports
  * only experimentally; middleware runs on the edge runtime, which it supports fully.
@@ -50,6 +57,9 @@ function hasLocalePrefix(pathname: string): boolean {
  *    every locale uniformly, including Hebrew, so an unprefixed request is
  *    rewritten onto /he/... — invisibly to the visitor, who never sees a
  *    /he in the URL.
+ *
+ * 5. A visitor with a cart gets a mark that the header's script can read
+ *    (src/lib/shop/cartCookie.ts).
  */
 export function middleware(request: NextRequest): NextResponse | undefined {
   const { pathname } = request.nextUrl
@@ -75,20 +85,25 @@ export function middleware(request: NextRequest): NextResponse | undefined {
     const url = request.nextUrl.clone()
     url.pathname = storedPage
     url.search = ''
-    return NextResponse.rewrite(url)
+    return markCart(request, NextResponse.rewrite(url))
   }
 
   if (!hasLocalePrefix(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = `/${DEFAULT_LOCALE}${pathname}`
-    return NextResponse.rewrite(url)
+    return markCart(request, NextResponse.rewrite(url))
   }
 
-  return undefined
+  return markCart(request, NextResponse.next())
 }
 
 export const config = {
-  // Paths with a file extension are static files and skip the middleware — except the
-  // legacy sites' own page addresses, which all end in .html or .asp.
-  matcher: ['/api/dev-(.*)', '/((?!admin|api|_next|favicon.ico|media/|.*\\.(?![hH][tT][mM][lL]$|[aA][sS][pP]$)).*)'],
+  // Everything but the admin, the API and the files the site really has. Cloudflare answers for a file in public/
+  // before this runs, and `next start` does not, so a new one there is added here. An address with a dot that is no
+  // file of ours is robots looking for passwords and backups (/.env, /dump.sql): left out, each one is rendered and
+  // stored as a page of its own. The legacy sites' own page addresses all end in .html or .asp.
+  matcher: [
+    '/api/dev-(.*)',
+    '/((?!(?:admin|api|_next)(?:/|$)|media/|brand/|logo\\.png$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)',
+  ],
 }

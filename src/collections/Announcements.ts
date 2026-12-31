@@ -4,7 +4,7 @@ import { newsLinkFields } from './fields/newsLinkFields.ts'
 import { newsOverviewFields } from './fields/newsOverviewFields.ts'
 import { newsPictureFields } from './fields/newsPictureFields.ts'
 import { computeDisplayTitleBeforeChange } from './hooks/displayTitle.ts'
-import { revalidateStorefront } from './hooks/revalidateStorefront.ts'
+import { revalidateHomepage } from './hooks/revalidateStorefront.ts'
 import { requiredInAtLeastOneLocale } from './validators/requiredInAtLeastOneLocale.ts'
 
 import type { CollectionConfig } from 'payload'
@@ -26,8 +26,8 @@ export const Announcements: CollectionConfig = {
   },
   defaultSort: '-startsAt',
   hooks: {
-    afterChange: [revalidateStorefront],
-    afterDelete: [revalidateStorefront],
+    afterChange: [revalidateHomepage],
+    afterDelete: [revalidateHomepage],
     beforeChange: [computeDisplayTitleBeforeChange('announcements')],
   },
   fields: [
