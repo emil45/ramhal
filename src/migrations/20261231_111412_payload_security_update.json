@@ -2584,6 +2584,12 @@
           "notNull": false,
           "default": "'recordings'"
         },
+        "_objectkey": {
+          "name": "_objectkey",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "title": {
           "name": "title",
           "type": "varchar",
@@ -5484,6 +5490,12 @@
           "primaryKey": false,
           "notNull": false,
           "default": "''"
+        },
+        "_objectkey": {
+          "name": "_objectkey",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -9664,6 +9676,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d1b802a1-ba6b-4f8f-9cfd-5ea77ccc8556",
+  "id": "2ecf9c4f-4db7-4e21-8436-bf99409e2257",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

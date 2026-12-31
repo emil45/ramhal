@@ -437,6 +437,7 @@ export interface Category {
 export interface Media {
   id: number;
   prefix?: string | null;
+  _objectKey?: string | null;
   /**
    * תיאור קצר של מה שרואים בתמונה, לקוראי מסך ולגוגל.
    */
@@ -653,6 +654,7 @@ export interface Recording {
   id: number;
   _recordings_recordings_order?: string | null;
   prefix?: string | null;
+  _objectKey?: string | null;
   title: string;
   series: number | RecordingSeries;
   /**
@@ -1385,6 +1387,7 @@ export interface RecordingSeriesSelect<T extends boolean = true> {
 export interface RecordingsSelect<T extends boolean = true> {
   _recordings_recordings_order?: T;
   prefix?: T;
+  _objectKey?: T;
   title?: T;
   series?: T;
   durationSeconds?: T;
@@ -1583,6 +1586,7 @@ export interface ArticlesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   prefix?: T;
+  _objectKey?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;

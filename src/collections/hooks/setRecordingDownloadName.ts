@@ -19,7 +19,7 @@ export const setRecordingDownloadName: CollectionAfterChangeHook<Recording> = as
   const unchanged = operation === 'update' && previousDoc.filename === doc.filename && previousDoc.title === doc.title
   if (unchanged) return doc
 
-  const key = [doc.prefix, doc.filename].filter(Boolean).join('/')
+  const key = [doc.prefix, doc._objectKey, doc.filename].filter(Boolean).join('/')
   const client = new S3Client({
     endpoint: storage.endpoint,
     region: storage.region,
