@@ -34,6 +34,7 @@ import * as migration_20261230_174402_series_lesson_count_optional from './20261
 import * as migration_20261230_174633_contact_more_phones from './20261230_174633_contact_more_phones';
 import * as migration_20261230_175200_site_header from './20261230_175200_site_header';
 import * as migration_20261231_054314_home_page from './20261231_054314_home_page';
+import * as migration_20261231_111412_payload_security_update from './20261231_111412_payload_security_update';
 
 export const migrations = [
   {
@@ -214,6 +215,11 @@ export const migrations = [
   {
     up: migration_20261231_054314_home_page.up,
     down: migration_20261231_054314_home_page.down,
-    name: '20261231_054314_home_page'
+    name: '20261231_054314_home_page',
+  },
+  {
+    up: migration_20261231_111412_payload_security_update.up,
+    down: migration_20261231_111412_payload_security_update.down,
+    name: '20261231_111412_payload_security_update'
   },
 ];

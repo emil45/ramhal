@@ -49,6 +49,7 @@ import { getPublicMediaUrl, readMediaStorageSettings } from './lib/platform/medi
 import { assertDevelopmentDoesNotUseNeon, PRODUCTION_ONE_OFF_OVERRIDE } from './lib/platform/refuseProductionDatabase.ts'
 import { currentDatabaseRequest, runsOnCloudflareWorkers } from './lib/platform/cloudflareWorkers.ts'
 import { createRequestScopedPool } from './lib/platform/requestScopedPool.ts'
+import { checkSessionsAgainstUsers } from './lib/auth/adminSession.ts'
 import { signInCallbackUrl, signInOnEveryAddress } from './lib/auth/signInAddress.ts'
 import { readServerUrl } from './lib/platform/serverUrl.ts'
 
@@ -73,6 +74,7 @@ function storageForCollection(prefix?: string) {
   }
 }
 const serverUrl = readServerUrl()
+const GOOGLE_STRATEGY_NAME = 'google'
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token'
 
 // The order here is the order of the admin navigation: Payload lists the groups
@@ -150,6 +152,8 @@ export default buildConfig({
   editor: lexicalEditor({ admin: { placeholder: 'כותבים כאן…' } }),
   collections,
   globals,
+  // Nothing here uses it, and it is one more public way to ask the database questions.
+  graphQL: { disable: true },
   secret: requireEnv('PAYLOAD_SECRET'),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -195,7 +199,7 @@ export default buildConfig({
     // into /admin, in every environment, which is why readGoogleSignInConfig
     // requires both variables instead of allowing an unconfigured deployment.
     OAuth2Plugin({
-      strategyName: 'google',
+      strategyName: GOOGLE_STRATEGY_NAME,
       serverURL: serverUrl,
       clientId: googleSignIn.clientId,
       clientSecret: googleSignIn.clientSecret,
@@ -239,6 +243,7 @@ export default buildConfig({
       // Never reflects the provider's error back to the browser.
       failureRedirect: () => '/admin',
     }),
+    checkSessionsAgainstUsers(GOOGLE_STRATEGY_NAME),
     signInOnEveryAddress(serverUrl),
   ],
   // Hebrew is the root locale; English and French are prefixed. The scheme

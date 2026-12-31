@@ -5,7 +5,7 @@
       "allowed": {
         "origins": ["https://ramhal.ramhal.workers.dev", "https://www.ramhal.com"],
         "methods": ["PUT"],
-        "headers": ["Content-Type"]
+        "headers": ["Content-Type", "If-None-Match"]
       },
       "maxAgeSeconds": 3600
     }

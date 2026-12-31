@@ -55,6 +55,8 @@ export const Media: CollectionConfig = {
       defaultValue: '',
       admin: { hidden: true, readOnly: true },
     },
+    // The folder of its own that each upload gets in the bucket, so that no file can replace another.
+    { name: '_objectKey', type: 'text', label: 'מזהה הקובץ באחסון', admin: { hidden: true, readOnly: true } },
     {
       name: 'alt',
       type: 'text',
