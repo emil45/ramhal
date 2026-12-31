@@ -36,6 +36,7 @@ import * as migration_20261230_175200_site_header from './20261230_175200_site_h
 import * as migration_20261231_054314_home_page from './20261231_054314_home_page';
 import * as migration_20261231_111412_payload_security_update from './20261231_111412_payload_security_update';
 import * as migration_20261231_165614_schedule_weekdays_and_teacher from './20261231_165614_schedule_weekdays_and_teacher';
+import * as migration_20261231_201751_site_logo from './20261231_201751_site_logo';
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261231_165614_schedule_weekdays_and_teacher.up,
     down: migration_20261231_165614_schedule_weekdays_and_teacher.down,
     name: '20261231_165614_schedule_weekdays_and_teacher',
+  },
+  {
+    up: migration_20261231_201751_site_logo.up,
+    down: migration_20261231_201751_site_logo.down,
+    name: '20261231_201751_site_logo'
   },
 ];

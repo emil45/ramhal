@@ -4,6 +4,7 @@ import { getDictionary } from '../app/(frontend)/dictionary.ts'
 import { revalidateStorefront } from '../collections/hooks/revalidateStorefront.ts'
 import { DEFAULT_LOGO_SIZE } from '../lib/content/logoSize.ts'
 import { LONGEST_MENU_NAME, MENU_PAGES } from '../lib/content/menuNames.ts'
+import { LOGO_MIME_TYPES } from '../lib/content/siteLogo.ts'
 import { DEFAULT_LOCALE, isLocale } from '../lib/locale/locale.ts'
 import { localePath } from '../lib/locale/routes.ts'
 
@@ -29,20 +30,31 @@ function menuNameField(page: MenuPage): Field {
   }
 }
 
-// The size of the logo and the names of the menu's links. Which pages the menu
+// The logo, its size and the names of the menu's links. Which pages the menu
 // holds, and their order, are fixed in the Header component.
 export const SiteHeader: GlobalConfig = {
   slug: 'siteHeader',
-  label: 'לוגו ותפריט',
+  label: 'לוגו ותפריט עליון',
   admin: {
-    group: 'הגדרות',
-    description: 'גודל הלוגו ושמות הכפתורים בראש האתר. שמירה מעדכנת מיד את האתר.',
+    group: 'דף הבית',
+    description: 'הלוגו, הגודל שלו ושמות הכפתורים בראש כל עמודי האתר. שמירה מעדכנת מיד את האתר.',
     preview: (_header, { locale }) => (isLocale(locale) ? localePath(locale, '/') : null),
   },
   hooks: {
     afterChange: [revalidateStorefront],
   },
   fields: [
+    {
+      name: 'logo',
+      type: 'upload',
+      label: 'החלפת הלוגו',
+      relationTo: 'media',
+      filterOptions: { mimeType: { in: LOGO_MIME_TYPES } },
+      admin: {
+        description:
+          'כל עוד אין כאן תמונה, מוצג הלוגו הנוכחי של המכון. תמונה שמעלים כאן מחליפה אותו בראש האתר ובתחתיתו, והסרת התמונה מחזירה אותו. מומלץ קובץ PNG עם רקע שקוף, כי תחתית האתר כהה.',
+      },
+    },
     {
       name: 'logoSize',
       type: 'radio',

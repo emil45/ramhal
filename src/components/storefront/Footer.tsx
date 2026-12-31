@@ -1,7 +1,7 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
 
+import { SiteLogoImage } from '@/components/storefront/SiteLogoImage'
 import { SocialIcon } from '@/components/storefront/SocialIcon'
 import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { phoneHref } from '@/lib/content/phoneHref'
@@ -13,7 +13,7 @@ import type { Dictionary } from '@/app/(frontend)/dictionary'
 import type { Locale } from '@/lib/locale/locale'
 
 export async function Footer({ dict, locale }: { dict: Dictionary; locale: Locale }) {
-  const [contact, socialLinks, { menuNames }, { tagline }] = await Promise.all([
+  const [contact, socialLinks, { logo, menuNames }, { tagline }] = await Promise.all([
     getContactDetails(locale),
     getSocialLinks(locale),
     getSiteHeader(locale),
@@ -35,7 +35,7 @@ export async function Footer({ dict, locale }: { dict: Dictionary; locale: Local
     <footer className="site-footer">
       <div className="page-container grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
         <div className="site-footer-brand">
-          <Image src="/logo.png" alt="" width={362} height={512} className="h-20 w-auto" />
+          <SiteLogoImage logo={logo} className="h-20 max-w-40" />
           <div className="flex flex-col gap-1">
             <p className="font-medium text-paper">{dict.nav.home}</p>
             <p className="max-w-sm text-base leading-relaxed text-paper/75">{tagline}</p>
