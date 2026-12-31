@@ -3,6 +3,8 @@ import 'server-only'
 import config from '@payload-config'
 import { commitTransaction, getPayload, initTransaction, killTransaction, ValidationError } from 'payload'
 
+import { announceNewOrder } from '@/lib/shop/announceNewOrder'
+
 import type { Order } from '@/payload-types'
 import type { PaymentConfirmation } from '@/lib/payment/paymentProvider'
 import type { PaymentStatus } from '@/lib/shop/orderStatus'
@@ -68,6 +70,7 @@ async function recordProviderVerdict(
   const payload = await getPayload({ config })
   const req = { payload }
   const startedTransaction = await initTransaction(req)
+  let newlyPaidOrder: Order | null = null
 
   try {
     const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, req })
@@ -80,9 +83,10 @@ async function recordProviderVerdict(
 
     if (verdict === 'paid') {
       if (order.paymentStatus !== 'paid') {
-        await payload.update({
+        newlyPaidOrder = await payload.update({
           collection: 'orders',
           id: orderId,
+          depth: 0,
           data: { paymentStatus: 'paid', paidAt: new Date().toISOString(), fulfilmentStatus: 'new' },
           req,
         })
@@ -92,12 +96,14 @@ async function recordProviderVerdict(
     }
 
     if (startedTransaction) await commitTransaction(req)
-    return 'applied'
   } catch (error) {
     if (startedTransaction) await killTransaction(req)
     if (isDuplicateProviderEvent(error)) return 'already-processed'
     throw error
   }
+
+  if (newlyPaidOrder) await announceNewOrder(payload, newlyPaidOrder)
+  return 'applied'
 }
 
 function isDuplicateProviderEvent(error: unknown): boolean {

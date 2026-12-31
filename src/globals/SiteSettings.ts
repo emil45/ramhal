@@ -83,6 +83,7 @@ export const SiteSettings: GlobalConfig = {
           name: 'email',
           type: 'email',
           label: 'דוא"ל',
+          admin: { description: 'מופיע באתר. לכתובת הזאת נשלחת גם הודעה על כל הזמנה חדשה ששולמה.' },
         },
       ],
     },

@@ -1950,6 +1950,9 @@ export interface SiteSetting {
      * מופיע בעמוד ׳צור קשר׳. שדה ריק לא מוצג.
      */
     openingHours?: string | null;
+    /**
+     * מופיע באתר. לכתובת הזאת נשלחת גם הודעה על כל הזמנה חדשה ששולמה.
+     */
     email?: string | null;
   };
   socialLinks?:
