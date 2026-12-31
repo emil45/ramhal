@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server'
 import legacyRedirects from '@/lib/locale/legacyRedirects.json'
 import { DEFAULT_LOCALE } from '@/lib/locale/locale'
 import { findLegacyRedirect } from '@/lib/locale/legacyRedirects'
+import { storedPageFor } from '@/lib/locale/storedPageFor'
+import { CART_COOKIE } from '@/lib/shop/cartCookie'
 
 import type { NextRequest } from 'next/server'
 
@@ -22,7 +24,7 @@ function hasLocalePrefix(pathname: string): boolean {
 }
 
 /**
- * Three unrelated jobs, kept in one function because Next only supports one
+ * Four unrelated jobs, kept in one function because Next only supports one
  * such file per project. It is `middleware.ts`, the older name for `proxy.ts`,
  * because a proxy always runs on Node.js, which the Cloudflare adapter supports
  * only experimentally; middleware runs on the edge runtime, which it supports fully.
@@ -40,7 +42,11 @@ function hasLocalePrefix(pathname: string): boolean {
  *    (src/lib/locale/legacyRedirects.json). A legacy URL with
  *    no equivalent falls through and 404s.
  *
- * 3. Hebrew-at-the-root locale routing: app/(frontend)/[locale] handles
+ * 3. An address no page can have, and the cart of a visitor without one, are
+ *    answered with a stored page: rendering them would wake the database, and
+ *    robots ask for them day and night (src/lib/locale/storedPageFor.ts).
+ *
+ * 4. Hebrew-at-the-root locale routing: app/(frontend)/[locale] handles
  *    every locale uniformly, including Hebrew, so an unprefixed request is
  *    rewritten onto /he/... — invisibly to the visitor, who never sees a
  *    /he in the URL.
@@ -62,6 +68,14 @@ export function middleware(request: NextRequest): NextResponse | undefined {
     url.pathname = legacyTarget
     url.search = ''
     return NextResponse.redirect(url, 301)
+  }
+
+  const storedPage = storedPageFor(pathname, request.cookies.has(CART_COOKIE))
+  if (storedPage) {
+    const url = request.nextUrl.clone()
+    url.pathname = storedPage
+    url.search = ''
+    return NextResponse.rewrite(url)
   }
 
   if (!hasLocalePrefix(pathname)) {

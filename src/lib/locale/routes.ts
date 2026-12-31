@@ -26,8 +26,16 @@ export function cataloguePath(locale: Locale): string {
   return localePath(locale, `/${CATALOGUE_SEGMENT[locale]}`)
 }
 
+// The two stored pages the middleware shows at other addresses; nothing links to them.
+export const EMPTY_CART_SEGMENT = 'empty-cart'
+export const MISSING_PAGE_SEGMENT = 'missing-page'
+
+const CART_SEGMENT = 'cart'
+const CHECKOUT_SEGMENT = 'checkout'
+const CHECKOUT_RETURN_SEGMENT = 'return'
+
 const SHARED_PAGE_SEGMENTS = [
-  'beit-ramhal', 'cart', 'contact', 'courses', 'donate', 'press', 'privacy', 'questions-and-answers', 'rabbi-chriqui', 'ramhal',
+  'beit-ramhal', CART_SEGMENT, 'contact', 'courses', 'donate', 'press', 'privacy', 'questions-and-answers', 'rabbi-chriqui', 'ramhal',
   'recordings',
 ]
 
@@ -37,6 +45,7 @@ export function localizedPagePath(current: Locale, target: Locale, segments: rea
   const section = rawSection ? decodeURIComponent(rawSection) : ''
   if (section === CATALOGUE_SEGMENT[current]) return cataloguePath(target)
   if (section === BOOK_SEGMENT[current] && slug) return bookPath(target, slug)
+  if (section === EMPTY_CART_SEGMENT) return cartPath(target)
   if (segments.length === 1 && SHARED_PAGE_SEGMENTS.includes(section)) return localePath(target, `/${section}`)
   // Recorded series are one language each and shared by every site, so the same address works in all three.
   const seriesSlug = segments[2]
@@ -44,6 +53,28 @@ export function localizedPagePath(current: Locale, target: Locale, segments: rea
     return recordedSeriesPath(target, seriesSlug)
   }
   return localePath(target, '/')
+}
+
+// Pages of one visitor's order. Each is followed by the order's own token or reference.
+const ORDER_SECTIONS = ['order', 'mock-payment']
+
+/** Whether a page could exist at this path inside a locale. A book or a series that does not exist still passes: only the database knows. */
+export function isPossiblePage(locale: Locale, segments: readonly string[]): boolean {
+  const [section, second] = segments
+  if (section === undefined) return true
+  if (segments.length === 1) return [...SHARED_PAGE_SEGMENTS, CHECKOUT_SEGMENT, CATALOGUE_SEGMENT[locale]].includes(section)
+  if (segments.length === 2) return [...ORDER_SECTIONS, BOOK_SEGMENT[locale]].includes(section)
+  if (segments.length === 3) {
+    return (
+      (section === RECORDINGS_SEGMENT && second === RECORDED_SERIES_SEGMENT) ||
+      (section === CHECKOUT_SEGMENT && second === CHECKOUT_RETURN_SEGMENT)
+    )
+  }
+  return false
+}
+
+export function cartPath(locale: Locale): string {
+  return localePath(locale, `/${CART_SEGMENT}`)
 }
 
 export function coursesPath(locale: Locale): string {

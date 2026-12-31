@@ -7,6 +7,7 @@ import { getPayload } from 'payload'
 
 import { findBookColor } from '@/lib/books/bookColors'
 import { bookPrices } from '@/lib/shop/bookPrices'
+import { CART_COOKIE } from '@/lib/shop/cartCookie'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 
 import type { BookPrice } from '@/lib/shop/bookPrices'
@@ -14,9 +15,8 @@ import type { BookColor } from '@/lib/books/bookColors'
 import type { Book, Cart } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
 
-// httpOnly, server-only session cookie — not localStorage, so checkout and
-// the shipping calculation can both read the cart from the server.
-const CART_COOKIE = 'ramhal_cart_session'
+// The cart is an httpOnly, server-only session cookie — not localStorage, so checkout and
+// the shipping calculation can both read it from the server.
 const CART_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 180 // 180 days
 
 export type CartLine = {
