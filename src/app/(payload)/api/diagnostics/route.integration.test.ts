@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { SignJWT } from 'jose'
 import { createHash, randomUUID } from 'node:crypto'
 import { getPayload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { GET } from './route'
 
@@ -25,6 +25,8 @@ beforeAll(async () => {
     data: { email: `diagnostics-test-${randomUUID()}@example.invalid`, role: 'editor' },
   })
 
+  vi.stubEnv('ADMIN_ALLOWED_EMAILS', adminUser.email)
+
   const sessionId = randomUUID()
   await payload.update({
     collection: 'users',
@@ -44,6 +46,7 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  vi.unstubAllEnvs()
   const payload = await getPayload({ config })
   await payload.delete({ collection: 'users', id: adminUser.id })
 })

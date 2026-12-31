@@ -1,5 +1,7 @@
 import { allowOnlyListedAdmins } from './hooks/allowOnlyListedAdmins.ts'
 
+import { readServerUrl } from '../lib/platform/serverUrl.ts'
+
 import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
@@ -14,7 +16,11 @@ export const Users: CollectionConfig = {
   // anymore: this was originally a deliberate
   // break-glass path, reversed at Emanuel's explicit instruction after
   // production briefly carried a real password.
-  auth: { disableLocalStrategy: { enableFields: true } },
+  auth: {
+    disableLocalStrategy: { enableFields: true },
+    // Payload's default sends the session over an unencrypted connection too. Local development has no other.
+    cookies: { sameSite: 'Lax', secure: readServerUrl().startsWith('https://') },
+  },
   admin: {
     group: 'הגדרות',
     description: 'מי רשאי להיכנס למערכת. הכניסה היא בחשבון גוגל בלבד.',
