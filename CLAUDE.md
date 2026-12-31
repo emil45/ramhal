@@ -209,7 +209,7 @@ the server started while an editor works.
   `wrangler secret bulk`, because the checkout fails while only one is set; with neither the check is off. A fault at
   Cloudflare lets the order through and is logged. The Worker's entry also refuses an address that sends over 60 forms a minute
   (`submissionLimit.ts`). Never turn on Bot Fight Mode: it cannot be told to spare the payment notices from Make and PayPal.
-- **A live stream opens a small window by itself** in the corner of every page but the cart to the receipt
+- **A live stream opens a small window by itself** at the top right of every page but the cart to the receipt
   (`LiveStreamWindow`). Open pages ask `/api/live-stream` every two minutes; the Worker's entry answers it without the server
   or the database, and asks YouTube at most once a minute (`src/lib/platform/liveStreamAnswer.ts`), within the free daily
   allowance. It needs the Worker secret `YOUTUBE_API_KEY`; without it no stream is shown. `next dev` never shows it.
