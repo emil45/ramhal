@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { Footer } from '@/components/storefront/Footer'
 import { Header } from '@/components/storefront/Header'
+import { LiveStreamWindow } from '@/components/storefront/LiveStreamWindow'
 import { NewSiteNotice } from '@/components/storefront/NewSiteNotice'
 import { DirectionProvider } from '@/components/ui/direction'
 import { getDictionary } from '@/app/(frontend)/dictionary'
@@ -78,6 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           <Header dict={dict} locale={locale} />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer dict={dict} locale={locale} />
+          <LiveStreamWindow closeLabel={dict.liveStream.close} liveLabel={dict.liveStream.live} />
         </DirectionProvider>
       </body>
     </html>

@@ -106,3 +106,10 @@ export function donatePath(locale: Locale): string {
 export function questionsPath(locale: Locale): string {
   return localePath(locale, '/questions-and-answers')
 }
+
+/** The pages from the cart to the receipt, where nothing should distract from paying. */
+const PURCHASE_SEGMENTS = ['cart', 'checkout', 'mock-payment', 'order']
+
+export function isPurchaseSection(section: string | undefined): boolean {
+  return section !== undefined && PURCHASE_SEGMENTS.includes(section)
+}
