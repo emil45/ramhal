@@ -87,6 +87,7 @@ describe('localizedPagePath', () => {
 
   it('keeps shared pages and falls back to home for payment links', () => {
     expect(localizedPagePath('en', 'fr', ['cart'])).toBe('/fr/cart')
+    expect(localizedPagePath('en', 'fr', ['empty-cart'])).toBe('/fr/cart')
     expect(localizedPagePath('he', 'en', ['order', 'token'])).toBe('/en')
   })
 })

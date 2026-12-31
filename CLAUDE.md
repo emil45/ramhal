@@ -123,6 +123,9 @@ the server started while an editor works.
   SKIP_STOREFRONT_REVALIDATION` or the hook throws.
 - Only the visitor's own pages (cart, checkout, order, mock payment), admin and the API render per
   request.
+- **Robots must not wake the database**: Neon's free hours are limited. The middleware answers an address no page can
+  have, and `/cart` without a cart, with one stored page each (`src/lib/locale/storedPageFor.ts`). A new page must be
+  added to `isPossiblePage` (`routes.ts`), or it answers "not found".
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,

@@ -1,15 +1,14 @@
-import { ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { CartDelivery } from '@/components/storefront/CartDelivery'
 import { CartLineControls } from '@/components/storefront/CartLineControls'
+import { ClosedCart } from '@/components/storefront/ClosedCart'
 import { CoverImage } from '@/components/storefront/CoverImage'
-import { OrderingClosedNotice } from '@/components/storefront/OrderingClosedNotice'
+import { EmptyCart } from '@/components/storefront/EmptyCart'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Separator } from '@/components/ui/separator'
 import { getDictionary } from '@/app/(frontend)/dictionary'
 import { collectBookImages } from '@/lib/books/bookImages'
@@ -21,7 +20,7 @@ import { deliveryOptions, ISRAEL_COUNTRY_CODE, isRegisteredMailFree, pickDeliver
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { formatPrice, roundMoney, selectPrice } from '@/lib/shop/price'
-import { bookPath, cataloguePath, localePath } from '@/lib/locale/routes'
+import { bookPath, localePath } from '@/lib/locale/routes'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
 import { getCartLines } from '@/lib/shop/serverCart'
 import { cn } from '@/lib/utils'
@@ -36,37 +35,13 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
 
   const dict = getDictionary(locale)
 
-  if (!isOnlineOrderingOpen(locale)) {
-    return (
-      <div className="page-container transaction-page">
-        <SectionHeading as="h1">{dict.cart.title}</SectionHeading>
-        <OrderingClosedNotice dict={dict} locale={locale} />
-      </div>
-    )
-  }
+  if (!isOnlineOrderingOpen(locale)) return <ClosedCart dict={dict} locale={locale} />
 
   const { currency } = LOCALE_CONFIG[locale]
 
   const [lines, rates, shippingRules] = await Promise.all([getCartLines(locale), getExchangeRates(), getShippingRules()])
 
-  if (lines.length === 0) {
-    return (
-      <div className="page-container transaction-page">
-        <SectionHeading as="h1">{dict.cart.title}</SectionHeading>
-        <Empty className="border border-border bg-paper-quiet py-16">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ShoppingBag />
-            </EmptyMedia>
-            <EmptyTitle className="type-subheading!">{dict.cart.empty}</EmptyTitle>
-          </EmptyHeader>
-          <Link href={cataloguePath(locale)} className={buttonVariants({ size: 'lg' })}>
-            {dict.cart.browse}
-          </Link>
-        </Empty>
-      </div>
-    )
-  }
+  if (lines.length === 0) return <EmptyCart dict={dict} locale={locale} />
 
   const { country, delivery: requestedMethod } = await searchParams
   const { countries, countryCode } = await getDestinationChoice(locale, shippingRules, country)
