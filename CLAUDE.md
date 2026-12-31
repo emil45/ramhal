@@ -204,6 +204,10 @@ the server started while an editor works.
   In Israel the customer picks registered mail, a courier or free pickup, each at one price per order; registered mail is
   free when the books alone come to more than the saved threshold. Abroad it is by country and number of books, never free,
   and closed in every language until `abroad.isOpen` is ticked. The rates there are a draft until the institute sets them.
+- **A paid order is emailed** to the contact address in ׳הגדרות האתר׳ (`src/lib/shop/announceNewOrder.ts`), once, when its
+  payment is confirmed; an unpaid checkout sends nothing. Cloudflare Email Service sends it from `orders.ramhal.com`, a
+  subdomain of its own because the institute's mailboxes on `ramhal.com` are at another company: never turn on Email
+  Routing or change the MX of `ramhal.com`. The Workers plan includes 3,000 emails a month. A failure is only logged.
 - **Robots at the checkout**: Cloudflare Turnstile (free, widget `ramhal-checkout`) must pass before an order is created
   (`src/lib/shop/botCheck.ts`). Both its keys are Worker secrets, set or removed in one step with
   `wrangler secret bulk`, because the checkout fails while only one is set; with neither the check is off. A fault at
