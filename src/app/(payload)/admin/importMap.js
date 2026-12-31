@@ -17,6 +17,7 @@ import { ShekelPriceCell as ShekelPriceCell_e08a5ca9abdf18c7e94d722ceea05ab4 } f
 import { PricePreview as PricePreview_1460c48b201553b2b3a44b18eb8bd40c } from '../../../components/admin/PricePreview'
 import { StockSwitchCell as StockSwitchCell_3777ad37fbe449e9c3140d5b7f415e86 } from '../../../components/admin/StockSwitchCell'
 import { CoverThumbnail as CoverThumbnail_d182782dca98d2714f9c94f6bbab659e } from '../../../components/admin/CoverThumbnail'
+import { WeekdaysField as WeekdaysField_e013f249ba90d11f47399613d48dbb69 } from '../../../components/admin/WeekdaysField'
 import { SwatchField as SwatchField_4a5f4a1e2a32af2381d291c2ea792a16 } from '../../../components/admin/SwatchField'
 import { ColorRowLabel as ColorRowLabel_4673ac1f44b6ffdfedd94c386f83b8c1 } from '../../../components/admin/ColorRowLabel'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -85,6 +86,7 @@ export const importMap = {
   "/components/admin/PricePreview#PricePreview": PricePreview_1460c48b201553b2b3a44b18eb8bd40c,
   "/components/admin/StockSwitchCell#StockSwitchCell": StockSwitchCell_3777ad37fbe449e9c3140d5b7f415e86,
   "/components/admin/CoverThumbnail#CoverThumbnail": CoverThumbnail_d182782dca98d2714f9c94f6bbab659e,
+  "/components/admin/WeekdaysField#WeekdaysField": WeekdaysField_e013f249ba90d11f47399613d48dbb69,
   "/components/admin/SwatchField#SwatchField": SwatchField_4a5f4a1e2a32af2381d291c2ea792a16,
   "/components/admin/ColorRowLabel#ColorRowLabel": ColorRowLabel_4673ac1f44b6ffdfedd94c386f83b8c1,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

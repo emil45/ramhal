@@ -8,6 +8,7 @@ import { HebrewToday } from '@/components/storefront/HebrewToday'
 import { LessonCard } from '@/components/storefront/LessonCard'
 import { NewsShowcase } from '@/components/storefront/NewsShowcase'
 import { ProductCard } from '@/components/storefront/ProductCard'
+import { ScheduleSection } from '@/components/storefront/ScheduleSection'
 import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { PageImage } from '@/components/storefront/blocks/PageImage'
 import { buttonVariants } from '@/components/ui/button'
@@ -231,49 +232,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         </section>
       ) : null}
 
-      {(schedule.shiurim?.length ?? 0) > 0 || (schedule.prayers?.length ?? 0) > 0 ? (
-        <section id="schedule" className="schedule-section">
-          <div className="page-container grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-            <div>
-              <p className="eyebrow">{dict.nav.beitRamhal}</p>
-              <h2 className="type-title mt-3">{dict.home.visitTitle}</h2>
-              <p className="mt-3 text-muted-foreground">{dict.home.visitIntroduction}</p>
-            </div>
-            <div className="schedule-plate grid gap-8 sm:grid-cols-2">
-              {[
-                {
-                  title: dict.home.shiurimTitle,
-                  items: (schedule.shiurim ?? []).map((item) => ({
-                    title: `${item.title} · ${item.days}`,
-                    time: item.time,
-                  })),
-                },
-                {
-                  title: dict.home.prayersTitle,
-                  items: (schedule.prayers ?? []).map((item) => ({ title: item.name, time: item.time })),
-                },
-              ]
-                .filter((group) => group.items.length > 0)
-                .map((group) => (
-                  <div key={group.title}>
-                    <h3 className="type-subheading mb-2 text-teal-deep">{group.title}</h3>
-                    <ul>
-                      {group.items.map((item, index) => (
-                        <li
-                          key={index}
-                          className="schedule-row"
-                        >
-                          <span>{item.title}</span>
-                          <span className="schedule-time">{item.time}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <ScheduleSection schedule={schedule} dict={dict} locale={locale} />
     </div>
   )
 }

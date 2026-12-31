@@ -1796,12 +1796,13 @@ export interface CoursesPage {
 export interface Schedule {
   id: number;
   /**
-   * בשדה "ימים" כותבים למשל א׳–ה׳. בשדה "שעה" אפשר לכתוב גם טקסט חופשי, למשל "בין מנחה לערבית".
+   * לוחצים על הימים שבהם השיעור מתקיים. בשדה "שעה" אפשר לכתוב גם טקסט חופשי, למשל "בין מנחה לערבית".
    */
   shiurim?:
     | {
         title: string;
-        days: string;
+        teacher?: string | null;
+        weekdays: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'shabbat')[];
         time: string;
         id?: string | null;
       }[]
@@ -2007,7 +2008,8 @@ export interface ScheduleSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
-        days?: T;
+        teacher?: T;
+        weekdays?: T;
         time?: T;
         id?: T;
       };

@@ -52,9 +52,9 @@ async function seedSchedule(payload: Payload): Promise<void> {
     locale: 'he',
     data: {
       shiurim: [
-        { title: 'דרך ה׳', days: 'א׳–ה׳', time: 'בין מנחה לערבית' },
-        { title: 'אדיר במרום', days: 'יום ג׳', time: '20:30' },
-        { title: 'תיקונים חדשים', days: 'יום ה׳', time: '21:00' },
+        { title: 'דרך ה׳', weekdays: ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday'], time: 'בין מנחה לערבית' },
+        { title: 'אדיר במרום', weekdays: ['tuesday'], time: '20:30' },
+        { title: 'תיקונים חדשים', weekdays: ['thursday'], time: '21:00' },
       ],
       prayers: [
         { name: 'שחרית', time: 'נץ החמה' },
