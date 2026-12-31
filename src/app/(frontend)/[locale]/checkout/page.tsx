@@ -9,6 +9,7 @@ import { SectionHeading } from '@/components/storefront/SectionHeading'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { titleWithColor } from '@/lib/books/bookColors'
+import { readBotCheckConfig } from '@/lib/shop/botCheckConfig'
 import { cartBookCount, cartSubtotal } from '@/lib/shop/cart'
 import { readDeliveryMethod } from '@/lib/shop/deliveryMethod'
 import { getDestinationChoice } from '@/lib/shop/destinationData'
@@ -90,6 +91,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
         <CheckoutForm
           countries={destination.countries}
           currency={currency}
+          botCheckSiteKey={readBotCheckConfig(process.env)?.siteKey ?? null}
           bookCount={cartBookCount(lines)}
           defaultCountry={destination.countryCode}
           defaultDeliveryMethod={readDeliveryMethod(delivery)}

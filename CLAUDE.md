@@ -194,6 +194,10 @@ the server started while an editor works.
   In Israel the customer picks registered mail, a courier or free pickup, each at one price per order; registered mail is
   free when the books alone come to more than the saved threshold. Abroad it is by country and number of books, never free,
   and closed in every language until `abroad.isOpen` is ticked. The rates there are a draft until the institute sets them.
+- **Robots at the checkout**: Cloudflare Turnstile (free, widget `ramhal-checkout`) must pass before an order is created
+  (`src/lib/shop/botCheck.ts`). Its site key is a `var`, its secret a Worker secret; with neither set the check is off. A fault at
+  Cloudflare lets the order through and is logged. The Worker's entry also refuses an address that sends over 60 forms a minute
+  (`submissionLimit.ts`). Never turn on Bot Fight Mode: it cannot be told to spare the payment notices from Make and PayPal.
 - **Online ordering is open per language** (`src/lib/shop/onlineOrdering.ts`): closed in English and French until
   shipping abroad is priced. The pages show a contact line instead, and `addToCart` and `placeOrder` refuse too.
 - **Search**: Postgres full-text with a custom Hebrew configuration plus `pg_trgm`.

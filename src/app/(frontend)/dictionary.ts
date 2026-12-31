@@ -172,6 +172,7 @@ const DICTIONARIES = {
       paymentUnavailable: 'תשלום מקוון זמין כרגע רק באתר העברי, בשקלים. להזמנה צרו קשר עם המכון.',
       errors: { required: 'שדה חובה', invalid: 'הערך אינו תקין' },
       problems: {
+        botCheckRefused: 'לא הצלחנו לוודא שההזמנה נשלחה בידי אדם. המתינו כמה שניות ונסו שוב. אם זה חוזר, רעננו את העמוד או צרו קשר עם המכון.',
         emptyCart: 'העגלה ריקה.',
         orderingClosed: 'ההזמנה באתר תיפתח בקרוב. להזמנת ספר צרו קשר עם המכון.',
         bookNotPurchasable: (title: string) => `הספר "${title}" אינו זמין עוד לרכישה. הסירו אותו מהעגלה כדי להמשיך.`,
@@ -429,6 +430,7 @@ const DICTIONARIES = {
       paymentUnavailable: 'Online payment is not yet available in this currency. To order, please contact the institute.',
       errors: { required: 'Required', invalid: 'This value is not valid' },
       problems: {
+        botCheckRefused: 'We could not confirm that a person sent this order. Wait a few seconds and try again. If it happens again, reload the page or contact the institute.',
         emptyCart: 'Your cart is empty.',
         orderingClosed: 'Online ordering opens soon. Contact us to order.',
         bookNotPurchasable: (title: string) => `"${title}" is no longer available for purchase. Remove it from your cart to continue.`,
@@ -686,6 +688,7 @@ const DICTIONARIES = {
       paymentUnavailable: 'Le paiement en ligne n’est pas encore disponible dans cette devise. Pour commander, contactez l’institut.',
       errors: { required: 'Obligatoire', invalid: "Cette valeur n'est pas valide" },
       problems: {
+        botCheckRefused: 'Nous n’avons pas pu vérifier que la commande vient d’une personne. Patientez quelques secondes et réessayez. Si cela se répète, rechargez la page ou contactez l’institut.',
         emptyCart: 'Votre panier est vide.',
         orderingClosed: 'La commande en ligne ouvre bientôt. Contactez-nous pour commander.',
         bookNotPurchasable: (title: string) => `« ${title} » n’est plus disponible à l’achat. Retirez-le de votre panier pour continuer.`,

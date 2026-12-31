@@ -5,10 +5,13 @@ import { isResizedImageRequest, serveResizedImage } from './src/lib/platform/res
 import { frameSharePicture, requestedShareFit } from './src/lib/platform/sharePicture.ts'
 import { redirectToHttps, withSecurityHeaders } from './src/lib/platform/secureTransport.ts'
 import { withStoredPageHeaders } from './src/lib/platform/storedPageHeaders.ts'
+import { refuseTooManySubmissions } from './src/lib/platform/submissionLimit.ts'
 
 export * from './.open-next/worker.js'
 
 async function answer(request, env, context) {
+  const refusal = await refuseTooManySubmissions(request, env.SUBMISSION_LIMITER)
+  if (refusal) return refusal
   if (!isResizedImageRequest(request)) return withStoredPageHeaders(await site.fetch(request, env, context))
   const shareFit = requestedShareFit(request)
   return serveResizedImage(request, {

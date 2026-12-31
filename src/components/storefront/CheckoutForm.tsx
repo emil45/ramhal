@@ -6,6 +6,7 @@ import { useActionState, useEffect, useState } from 'react'
 
 import { submitCheckout } from '@/app/(frontend)/checkoutActions'
 import { getDictionary } from '@/app/(frontend)/dictionary'
+import { CheckoutBotCheck } from '@/components/storefront/CheckoutBotCheck'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
@@ -18,17 +19,18 @@ import { localePath } from '@/lib/locale/routes'
 import { deliveryOptions, pickDeliveryOption } from '@/lib/shop/shipping'
 
 import type { Currency } from '@/lib/shop/currency'
-import type { CheckoutActionState } from '@/app/(frontend)/checkoutActions'
+import type { CheckoutActionProblem, CheckoutActionState } from '@/app/(frontend)/checkoutActions'
 import type { CheckoutFormField } from '@/lib/shop/checkoutForm'
 import type { ComponentProps } from 'react'
 import type { Locale } from '@/lib/locale/locale'
-import type { PlaceOrderProblem } from '@/lib/shop/placeOrder'
 import type { DeliveryMethod } from '@/lib/shop/deliveryMethod'
 import type { ExchangeRates } from '@/lib/shop/exchangeRates'
 import type { ShippingRules } from '@/lib/shop/shipping'
 
 type CheckoutFormProps = {
   bookCount: number
+  /** Null when this deployment has no bot check. */
+  botCheckSiteKey: string | null
   countries: { code: string; name: string }[]
   currency: Currency
   defaultCountry: string | undefined
@@ -43,6 +45,7 @@ type CheckoutFormProps = {
 
 export function CheckoutForm({
   bookCount,
+  botCheckSiteKey,
   countries,
   currency,
   defaultCountry,
@@ -197,6 +200,7 @@ export function CheckoutForm({
           )}
         </CardContent>
         <CardFooter className="flex-col items-stretch gap-3">
+          {botCheckSiteKey && <CheckoutBotCheck locale={locale} siteKey={botCheckSiteKey} submission={state} />}
           <Button type="submit" size="lg" disabled={isPending}>
             {isPending ? dict.checkout.submitting : dict.checkout.submit}
           </Button>
@@ -223,9 +227,11 @@ function TextField({ error, label, name, ...inputProps }: TextFieldProps) {
   )
 }
 
-function problemMessage(problem: PlaceOrderProblem, dict: ReturnType<typeof getDictionary>): string {
+function problemMessage(problem: CheckoutActionProblem, dict: ReturnType<typeof getDictionary>): string {
   const { problems } = dict.checkout
   switch (problem.kind) {
+    case 'bot-check-refused':
+      return problems.botCheckRefused
     case 'empty-cart':
       return problems.emptyCart
     case 'ordering-closed':

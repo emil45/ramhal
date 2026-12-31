@@ -35,6 +35,8 @@
   // there before a save. It holds its own copy of the database password: change it there too, with
   // `wrangler hyperdrive update`.
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "4725b4695e6242b3aba948ffe7317e9f" }],
+  // How much one visitor may send in a minute (cart and checkout) before being refused. Reading pages is not counted.
+  "ratelimits": [{ "name": "SUBMISSION_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
   // Everything secret is a Worker secret (`wrangler secret put`). See .env.example for each variable.
   "vars": {
     "APP_ENV": "demo",
