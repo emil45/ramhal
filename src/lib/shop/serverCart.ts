@@ -7,17 +7,13 @@ import { getPayload } from 'payload'
 
 import { findBookColor } from '@/lib/books/bookColors'
 import { bookPrices } from '@/lib/shop/bookPrices'
-import { CART_COOKIE } from '@/lib/shop/cartCookie'
+import { CART_COOKIE, CART_COOKIE_MAX_AGE_SECONDS } from '@/lib/shop/cartCookie'
 import { getExchangeRates } from '@/lib/shop/exchangeRatesData'
 
 import type { BookPrice } from '@/lib/shop/bookPrices'
 import type { BookColor } from '@/lib/books/bookColors'
 import type { Book, Cart } from '@/payload-types'
 import type { Locale } from '@/lib/locale/locale'
-
-// The cart is an httpOnly, server-only session cookie — not localStorage, so checkout and
-// the shipping calculation can both read it from the server.
-const CART_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 180 // 180 days
 
 export type CartLine = {
   book: Book & { prices: BookPrice[] }
@@ -39,8 +35,10 @@ async function readSessionId(): Promise<string | null> {
   return store.get(CART_COOKIE)?.value ?? null
 }
 
-/** Creates the session cookie if missing. Only callable from a Server
- * Action or Route Handler. */
+/** Creates the session cookie if missing. The cart is an httpOnly, server-only
+ * session cookie — not localStorage, so checkout and the shipping calculation
+ * can both read it from the server. Only callable from a Server Action or
+ * Route Handler. */
 export async function getOrCreateSessionId(): Promise<string> {
   const store = await cookies()
   const existing = store.get(CART_COOKIE)?.value
