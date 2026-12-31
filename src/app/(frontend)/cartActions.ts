@@ -65,6 +65,9 @@ export async function addToCart(bookId: number, locale: string, quantity: number
 }
 
 export async function updateCartQuantity(line: CartLineKey, quantity: number): Promise<ActionResult> {
+  // The browser sends this number, and part of a book would be charged at part of its price.
+  if (!Number.isInteger(quantity)) return { ok: false, error: 'invalid-quantity' }
+
   const payload = await getPayload({ config })
   const cart = await getOrCreateCart()
   const items = toItemInput(cart.items ?? []).filter((item) => (isLine(item, line) ? quantity > 0 : true))
