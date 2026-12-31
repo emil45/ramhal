@@ -26,7 +26,7 @@ function readClosedStream(): string | null {
 /** Undefined when the site could not find out, which says nothing about the stream being watched. */
 async function askForLiveStream(): Promise<LiveStream | null | undefined> {
   try {
-    const response = await fetch(LIVE_STREAM_PATH)
+    const response = await fetch(LIVE_STREAM_PATH, { cache: 'no-store' })
     return response.ok ? readLiveStreamAnswer(await response.json()) : undefined
   } catch {
     // The visitor's connection dropped; the next round asks again.
