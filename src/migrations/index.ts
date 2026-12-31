@@ -35,6 +35,7 @@ import * as migration_20261230_174633_contact_more_phones from './20261230_17463
 import * as migration_20261230_175200_site_header from './20261230_175200_site_header';
 import * as migration_20261231_054314_home_page from './20261231_054314_home_page';
 import * as migration_20261231_111412_payload_security_update from './20261231_111412_payload_security_update';
+import * as migration_20261231_165614_schedule_weekdays_and_teacher from './20261231_165614_schedule_weekdays_and_teacher';
 
 export const migrations = [
   {
@@ -220,6 +221,11 @@ export const migrations = [
   {
     up: migration_20261231_111412_payload_security_update.up,
     down: migration_20261231_111412_payload_security_update.down,
-    name: '20261231_111412_payload_security_update'
+    name: '20261231_111412_payload_security_update',
+  },
+  {
+    up: migration_20261231_165614_schedule_weekdays_and_teacher.up,
+    down: migration_20261231_165614_schedule_weekdays_and_teacher.down,
+    name: '20261231_165614_schedule_weekdays_and_teacher',
   },
 ];

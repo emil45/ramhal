@@ -1,7 +1,18 @@
 import { INLINE_ROWS_CLASS_NAME } from '../collections/fields/inlineRows.ts'
 import { revalidateStorefront } from '../collections/hooks/revalidateStorefront.ts'
 
+import type { Weekday } from '../lib/content/lessonDays.ts'
 import type { GlobalConfig } from 'payload'
+
+const WEEKDAY_OPTIONS: { label: string; value: Weekday }[] = [
+  { label: 'א׳', value: 'sunday' },
+  { label: 'ב׳', value: 'monday' },
+  { label: 'ג׳', value: 'tuesday' },
+  { label: 'ד׳', value: 'wednesday' },
+  { label: 'ה׳', value: 'thursday' },
+  { label: 'ו׳', value: 'friday' },
+  { label: 'שבת', value: 'shabbat' },
+]
 
 const ROW_LABEL_COMPONENT = '/components/admin/ScheduleRowLabel#ScheduleRowLabel'
 
@@ -22,7 +33,7 @@ export const Schedule: GlobalConfig = {
       admin: {
         className: INLINE_ROWS_CLASS_NAME,
         components: { RowLabel: ROW_LABEL_COMPONENT },
-        description: 'בשדה "ימים" כותבים למשל א׳–ה׳. בשדה "שעה" אפשר לכתוב גם טקסט חופשי, למשל "בין מנחה לערבית".',
+        description: 'לוחצים על הימים שבהם השיעור מתקיים. בשדה "שעה" אפשר לכתוב גם טקסט חופשי, למשל "בין מנחה לערבית".',
       },
       fields: [
         {
@@ -33,11 +44,19 @@ export const Schedule: GlobalConfig = {
           localized: true,
         },
         {
-          name: 'days',
+          name: 'teacher',
           type: 'text',
-          label: 'ימים',
-          required: true,
+          label: 'מגיד השיעור',
           localized: true,
+        },
+        {
+          name: 'weekdays',
+          type: 'select',
+          label: 'ימים',
+          hasMany: true,
+          required: true,
+          options: WEEKDAY_OPTIONS,
+          admin: { components: { Field: '/components/admin/WeekdaysField#WeekdaysField' } },
         },
         {
           name: 'time',

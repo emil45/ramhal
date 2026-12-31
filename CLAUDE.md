@@ -139,6 +139,9 @@ the server started while an editor works.
   `placeOrder` read the database. The `carts` table only serves carts from before 2027 (`legacyCart.ts`).
 - **Homepage visibility is manual**: an announcement or event stays until deleted. A recurring
   schedule and a dated event are different models, never one type with an optional date.
+- **The timetable** (׳לוח זמנים׳, `schedule`): the days of a lesson are picked, never typed, and `formatLessonDays`
+  (`src/lib/content/lessonDays.ts`) writes them in each language. A lesson or prayer without a name in a language is left
+  out there. The old text column `days` stays, unused, so the version before this can be rolled back to.
 - **Contact details live in ׳הגדרות האתר׳** (`siteSettings.contact`): the footer and `/contact` read them, hours included,
   as free text per language. Each of `morePhones` has its own WhatsApp tick,
   which puts a button beside that number. "Contact us" links go to
