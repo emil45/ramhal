@@ -8,7 +8,7 @@
 //   - the institute description (/מכון-רמח-ל), the mp3 archive (/mp3) and
 //     the CD/DVD listing (/CD-DVD.html): the owner decided none of them is carried over.
 export const PAGE_EQUIVALENCES = {
-  catalogue: ['/ספרים.html', '/ספרים-בצרפתית.html', '/ספרים-באנגלית.html', '/Category.html'],
+  catalogue: ['/ספרים.html', '/ספרי-הרמח-ל.html', '/ספרים-בצרפתית.html', '/ספרים-באנגלית.html', '/Category.html'],
   ramhal: ['/הרמח-ל.html', '/תולדות-הרמח-ל.html', '/תולדות-הרמח-ל-1-1.html', '/רמח-ל-ותורתו.html'],
   beitRamhal: ['/בית-רמח-ל.html'],
   rabbiChriqui: ['/הרב-מרדכי-שריקי-שליט-א.html'],
@@ -17,6 +17,7 @@ export const PAGE_EQUIVALENCES = {
   courses: [
     '/שיעורים-מוקלטים.html',
     '/שיעורים-על-חגים.html',
+    '/אדיר-במרום-לצפייה.html',
     '/תיקונים-חדשים-לרמח-ל-תיקוני-זוהר-תינייא.html',
     '/קנאת-ה-צבאות-לצפייה-ישירה.html',
     '/קל-ח-פתחי-חכמה-לצפייה.html',
