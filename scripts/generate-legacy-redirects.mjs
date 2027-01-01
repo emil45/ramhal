@@ -31,10 +31,11 @@ const OUTPUT_FILE = new URL('../src/lib/locale/legacyRedirects.json', import.met
 const LOCALE = 'he'
 
 // Not pages of the crawl, but URLs the crawled pages link to or the scraper paginates:
-// the site's own home address (`/site/index.asp`, `/?depart_id=…&lat=…`) and the
-// category listing's pagination endpoint (scripts/scrape/seeds.mjs, PAGINATION).
+// the site's own home address (`/site/index.asp`, `/?depart_id=…&lat=…`), the
+// category listing's pagination endpoint (scripts/scrape/seeds.mjs, PAGINATION) and the
+// list of one publisher's books, which Google still shows in its results.
 const HOME_ALIASES = ['/site/index.asp']
-const CATEGORY_LISTING_ALIASES = ['/site/detail/detail/detaildetail.asp']
+const CATEGORY_LISTING_ALIASES = ['/site/detail/detail/detaildetail.asp', '/site/shop/manufacture/manufacturecat.asp']
 
 const PAGE_TARGETS = {
   catalogue: cataloguePath,
