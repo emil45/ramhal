@@ -20,12 +20,15 @@ import { getEvents } from '@/lib/content/eventsData'
 import { getHomeOpening } from '@/lib/content/homeOpeningData'
 import { buildNewsStream } from '@/lib/content/homeStream'
 import { selectNewsShowcase } from '@/lib/content/newsShowcase'
+import { scriptJson } from '@/lib/content/organizationData'
 import { getPageBySlug } from '@/lib/content/pagesData'
 import { getSchedule } from '@/lib/content/scheduleData'
+import { websiteData } from '@/lib/content/websiteData'
 import { getCourses } from '@/lib/courses/coursesData'
-import { isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
+import { DEFAULT_LOCALE, isLocale, LOCALE_CONFIG } from '@/lib/locale/locale'
 import { pageAddresses } from '@/lib/locale/pageAddresses'
 import { bookPath, cataloguePath, coursesPath, localePath, recordingsPath } from '@/lib/locale/routes'
+import { readServerUrl } from '@/lib/platform/serverUrl'
 
 import type { Metadata } from 'next'
 
@@ -130,8 +133,16 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
     </figure>
   ) : null
 
+  const website =
+    locale === DEFAULT_LOCALE
+      ? websiteData({ name: dict.nav.home, url: new URL(localePath(locale, '/'), readServerUrl()).href })
+      : null
+
   return (
     <div>
+      {website ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(website) }} />
+      ) : null}
       {news.length > 0 ? <NewsShowcase items={news} dict={dict} locale={locale} intlTag={intlTag} /> : null}
 
       <section className="home-hero">
