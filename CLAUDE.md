@@ -195,6 +195,7 @@ the server started while an editor works.
 - **Search engines**: `/sitemap.xml` and `/robots.txt` come from `src/lib/locale/sitemap.ts`. Books and recorded
   series join the sitemap by themselves; a new fixed page is added to `CONTENT_PAGES` there.
   Each public page also names its main address and its other languages in its metadata (`pageAddresses`).
+  A book page gives its price to search engines too, only where it can be ordered (`bookData`).
 - **Prices and totals are computed server-side**; an order snapshots the price paid. Payment status
   and fulfilment status are separate. Payments sit behind `src/lib/payment/paymentProvider.ts`
   (`mock`, `paypal`, `grow`); `confirmPayment` asks the gateway, never trusts a return URL. Each order picks its provider

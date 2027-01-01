@@ -19,25 +19,50 @@ import { getDictionary } from '@/app/(frontend)/dictionary'
 import { shareCard } from '@/app/(frontend)/shareCard'
 import { isOutOfStock, isPurchasable, selectFeaturedBooks } from '@/lib/books/availability'
 import { collectBookImages } from '@/lib/books/bookImages'
+import { bookData } from '@/lib/books/bookData'
 import { bookPreviewUrl } from '@/lib/books/bookPreview'
+import { bookSearchText } from '@/lib/books/bookSearchText'
 import { getBookUrlSlugs, getCatalogueBookBySlug, getRelatedBooks } from '@/lib/books/booksData'
 import { shelfOf } from '@/lib/books/catalogueView'
 import { BOOK_SEGMENT, bookPath, cataloguePath, contactPath, recordedSeriesPath } from '@/lib/locale/routes'
 import { excerpt } from '@/lib/content/excerpt'
 import { getHomeOpening } from '@/lib/content/homeOpeningData'
+import { scriptJson } from '@/lib/content/organizationData'
 import { getCoursesForBook } from '@/lib/courses/coursesData'
 import { getRecordedSeriesForBook } from '@/lib/courses/recordingsData'
 import { isLocale, LOCALE_CONFIG, LOCALES } from '@/lib/locale/locale'
 import { pageAddresses } from '@/lib/locale/pageAddresses'
+import { readServerUrl } from '@/lib/platform/serverUrl'
 import { bookSharePicture } from '@/lib/platform/sharePicture'
 import { getShippingRules } from '@/lib/shop/shippingData'
 import { isOnlineOrderingOpen } from '@/lib/shop/onlineOrdering'
-import { formatPrice } from '@/lib/shop/price'
+import { formatPrice, selectPrice } from '@/lib/shop/price'
 import { selectSale } from '@/lib/shop/salePrice'
 
 import type { Metadata } from 'next'
+import type { CatalogueBookDetail } from '@/lib/books/booksData'
+import type { Locale } from '@/lib/locale/locale'
 
 const RELATED_BOOK_COUNT = 4
+
+function publisherOf(book: CatalogueBookDetail, locale: Locale): string | null {
+  return book.publisherName ?? (shelfOf(book) === 'institute' ? getDictionary(locale).book.publisherValue : null)
+}
+
+async function searchTextOf(book: CatalogueBookDetail, locale: Locale): Promise<string> {
+  const dict = getDictionary(locale)
+  const publisher = publisherOf(book, locale)
+  return bookSearchText({
+    title: book.displayTitle,
+    description: excerpt(book.description),
+    subtitle: book.subtitle,
+    facts: [
+      ...(book.bookLanguage === 'unknown' ? [] : [`${dict.book.language}: ${dict.bookLanguageLabel[book.bookLanguage]}`]),
+      ...(publisher ? [`${dict.book.publisher}: ${publisher}`] : []),
+    ],
+    tagline: (await getHomeOpening(locale)).tagline,
+  })
+}
 
 export async function generateStaticParams() {
   const slugs = await getBookUrlSlugs()
@@ -54,8 +79,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[bookWor
   const [cover] = collectBookImages(book.cover, book.gallery)
   return {
     title: book.displayTitle,
-    // `||`, because a subtitle an editor cleared is saved as an empty text.
-    description: excerpt(book.description) || book.subtitle || (await getHomeOpening(locale)).tagline,
+    description: await searchTextOf(book, locale),
     openGraph: shareCard(locale, bookSharePicture(cover)),
     alternates: pageAddresses(locale, (target) => bookPath(target, book.urlSlug)),
   }
@@ -75,17 +99,18 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   const dict = getDictionary(locale)
   const book = await getCatalogueBookBySlug(locale, slug)
   if (!book) notFound()
-  const [courses, recordedSeries, relatedCandidates, shippingRules] = await Promise.all([
+  const [courses, recordedSeries, relatedCandidates, shippingRules, searchText] = await Promise.all([
     getCoursesForBook(locale, book.id),
     getRecordedSeriesForBook(book.id),
     getRelatedBooks(locale, book),
     getShippingRules(),
+    searchTextOf(book, locale),
   ])
 
   const { currency } = LOCALE_CONFIG[locale]
   const relatedBooks = selectFeaturedBooks(relatedCandidates, currency, RELATED_BOOK_COUNT)
   const sale = selectSale(book, currency)
-  const publisher = book.publisherName ?? (shelfOf(book) === 'institute' ? dict.book.publisherValue : null)
+  const publisher = publisherOf(book, locale)
   const purchasable = isPurchasable(book, currency)
   const unavailable = isOutOfStock(book)
     ? { title: dict.book.outOfStockTitle, body: dict.book.outOfStockBody }
@@ -95,10 +120,21 @@ export default async function BookPage({ params }: PageProps<'/[locale]/[bookWor
   const colors = (book.colors ?? []).flatMap((color) =>
     color.id ? [{ id: color.id, name: color.name, swatch: color.swatch, images: collectBookImages(null, color.images) }] : [],
   )
+  const serverUrl = readServerUrl()
+  const structuredData = bookData({
+    name: book.displayTitle,
+    description: searchText,
+    url: new URL(bookPath(locale, book.urlSlug), serverUrl).href,
+    imageUrl: images[0]?.url ? new URL(images[0].url, serverUrl).href : null,
+    isbn: book.isbn,
+    publisher,
+    priceInShekels: purchasable && isOnlineOrderingOpen(locale) ? selectPrice(book, 'ILS') : null,
+  })
   const imageOf = (position: number, total: number) => dict.book.imageOf(position, total)
 
   return (
     <BookColorProvider firstColorId={colors[0]?.id ?? null}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(structuredData) }} />
       <div className="page-container book-detail">
         <nav aria-label={dict.book.breadcrumbLabel} className="mb-4 text-sm text-muted-foreground md:mb-8">
           <ol className="flex flex-wrap items-center gap-1.5">
