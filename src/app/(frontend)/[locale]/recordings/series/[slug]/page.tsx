@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/recordin
   const dict = getDictionary(locale)
   return {
     title: `${found.series.title} · ${dict.recordings.title}`,
+    description: `${found.series.title} · ${dict.recordings.teacher} · ${dict.recordings.topics[found.series.topic]} · ${describeSeries(found.series, dict.recordings)}. ${dict.recordings.lead}`,
     alternates: pageAddresses(locale, (target) => recordedSeriesPath(target, found.series.slug)),
   }
 }
